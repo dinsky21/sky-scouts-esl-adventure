@@ -15,6 +15,7 @@
     if(!/^[a-z0-9-]+$/.test(game.id)||games.has(game.id)||!areas[game.area]||typeof game.start!=='function')throw Error('Invalid arcade entry: '+game.id);
     games.set(game.id,game);
   }
+  let selectedArea='all';
   function catalog(parent,flightHref){
     const featured=[
       {id:'flight',icon:'🛩️',area:'classic',title:['Spelling Flight','飛行拼字'],help:['Steer through the letter gates.','穿過正確的字母飛行門。'],href:flightHref},
@@ -23,20 +24,20 @@
     const list=featured.concat([...games.values()]);
     const categories=Object.keys(areas).filter(k=>list.some(game=>game.area===k));
     parent.className='arc-catalog';
-    parent.innerHTML='<div class="arc-heading"><h2>'+pair('Game hangar','遊戲大廳')+'</h2><span>'+pair(list.length+' games',list.length+' 款遊戲')+'</span></div><div class="arc-filters" role="group">'+[['all',['All','全部']],...categories.map(k=>[k,areas[k]])].map(([key,title])=>'<button type="button" data-area="'+key+'" aria-pressed="'+(key==='all')+'">'+pair(...title)+'</button>').join('')+'</div><div class="arc-grid"></div>';
+    parent.innerHTML='<div class="arc-heading"><h2>'+pair('Game hangar','遊戲大廳')+'</h2><span>'+pair(list.length+' games',list.length+' 款遊戲')+'</span></div><div class="arc-filters" role="group">'+[['all',['All','全部']],...categories.map(k=>[k,areas[k]])].map(([key,title])=>'<button type="button" data-area="'+key+'" aria-pressed="'+(key===selectedArea)+'">'+pair(...title)+'</button>').join('')+'</div><div class="arc-grid"></div>';
     const grid=parent.querySelector('.arc-grid');
     function render(area){
       grid.innerHTML=list.filter(item=>area==='all'||item.area===area).map(item=>{
         const saved=Sky.arcadeRead(item.id);
-        return '<a class="arc-card cat-'+item.area+'" href="'+(item.href||'#game/'+item.id)+'"><span class="arc-cover" aria-hidden="true"><i>'+item.icon+'</i></span><span class="arc-card-title">'+pair(...item.title)+'</span>'+ (saved?.clears?'<span class="arc-check" aria-label="'+Guide.label('Cleared','已完成')+'">✓</span>':'')+'</a>';
+        return '<a class="arc-card cat-'+item.area+'" href="'+(item.href||'#game/'+item.id)+'"><span class="arc-cover" aria-hidden="true"><i>'+item.icon+'</i></span><span class="arc-card-title">'+pair(...item.title)+'</span>'+ (saved?.index>0&&saved.index<3?'<span class="arc-check">'+saved.index+' / 3</span>':saved?.clears?'<span class="arc-check" aria-label="'+Guide.label('Cleared','已完成')+'">✓</span>':'')+'</a>';
       }).join('');
     }
     parent.querySelector('.arc-filters').onclick=e=>{
       const btn=e.target.closest('[data-area]');if(!btn)return;
       for(const it of parent.querySelectorAll('[data-area]'))it.setAttribute('aria-pressed',String(it===btn));
-      render(btn.dataset.area);
+      selectedArea=btn.dataset.area;render(selectedArea);
     };
-    render('all');
+    render(selectedArea);
   }
   function play(root,id){
     const game=games.get(id);
@@ -47,9 +48,9 @@
     function show(){
       stopRound();stopRound=()=>{};Radio.stopSpeech();
       const over=state.index===3;
-      const top='<div class="arc-top"><a class="mini" href="#home">'+pair('Game hangar','遊戲大廳')+'</a><span>'+pair(...areas[game.area])+'</span></div>';
+      const top='<div class="arc-top"><a class="mini" href="#hangar">'+pair('Game hangar','遊戲大廳')+'</a><span>'+pair(...areas[game.area])+'</span></div>';
       root.innerHTML='<section class="arc-room cat-'+game.area+'">'+top+'<div class="arc-gamehead"><span aria-hidden="true" class="arc-bug">'+game.icon+'</span><h1>'+pair(...game.title)+'</h1><span class="arc-round">'+(over?'✓':(state.index+1)+' / 3')+'</span></div>'+(over?
-        '<div class="arc-victory"><span aria-hidden="true">🏆</span><h2>'+pair('Three rounds cleared!','三回合通關！')+'</h2><button class="primary-action" data-replay>'+pair('Play again','再玩一次')+'</button> <a class="mini" href="#home">'+pair('Choose a game','選下一款遊戲')+'</a></div>':
+        '<div class="arc-victory"><span aria-hidden="true">🏆</span><h2>'+pair('Three rounds cleared!','三回合通關！')+'</h2><button class="primary-action" data-replay>'+pair('Play again','再玩一次')+'</button> <a class="mini" href="#hangar">'+pair('Choose a game','選下一款遊戲')+'</a></div>':
         '<p class="arc-rule">'+pair(...game.help)+'</p><div class="arc-stage"></div><div class="arc-foot"><span class="arc-feedback" aria-live="polite"></span><button class="mini" data-retry>'+pair('Restart round','本回合重來')+'</button><button class="primary-action" data-next hidden></button></div>')+'</section>';
       if(over){root.querySelector('[data-replay]').onclick=()=>{state=fresh();save();show();};return;}
       const stage=root.querySelector('.arc-stage'), note=root.querySelector('.arc-feedback'),next=root.querySelector('[data-next]'),retry=root.querySelector('[data-retry]');

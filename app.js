@@ -259,6 +259,7 @@
     if(view==='simulator'){const list=words.map(w=>w.word);const n=Math.max(0,list.findIndex(w=>encodeURIComponent(w)===id));const end=()=>{location.hash='home';};closeSimulator=SkySimulator.open(['Island airstrip','海島機場'],Math.floor(Math.random()*90),()=>{location.hash='simulator/'+encodeURIComponent(list[(n+1)%list.length]);},end,list[n]);}
     pageTitle(current,id);
     if(page){root.focus({preventScroll:true});window.scrollTo(0,0);}
+    if(view==='hangar')root.querySelector('.arc-catalog')?.scrollIntoView({block:'start'});
     page=current;previousHash=location.hash||'#home';
     updateMusic();
   }

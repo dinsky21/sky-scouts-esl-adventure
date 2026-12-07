@@ -280,6 +280,143 @@
     p.tools.append(wordButton,show,p.button('First letter','首字提示',()=>{const f=positions[0];start=f;draw(f);p.status('Start here. Find the last letter.','從這個字母開始，找最後一個字母。');}));
     draw();p.status(n+' letters · '+g.word.definition,n+' 個字母 · '+g.word.zh);g.speak(g.word.word);
   }
-  register('crate-trail',startWarehouse);register('key-maze',startMaze);register('sky-mosaic',startMosaic);
-  register('spring-pipes',startPipes);register('mirror-beam',startMirror);register('word-trail',startWordTrail);
+  function startBridges(g){
+    const p=puzzle(g,'island-bridges','Tap two islands in a straight line to cycle through one, two, or no bridges. Match each number and connect the whole map. Bridges cannot cross.','點同列或同行的兩座島，切換一座橋、兩座橋或拆除。每座島的橋數須剛好符合數字，所有小島要相通，橋不能交叉。');
+    const maps=[
+      {points:[[0,0],[4,0],[0,4],[4,4]],links:[[0,1,1],[0,2,2],[1,3,1],[2,3,1]]},
+      {points:[[0,0],[2,0],[4,0],[0,4],[2,4],[4,4]],links:[[0,1,1],[1,2,2],[0,3,1],[1,4,1],[2,5,1],[3,4,1],[4,5,2]]},
+      {points:[[0,0],[2,0],[4,0],[0,2],[4,2],[0,4],[2,4],[4,4]],links:[[0,1,1],[1,2,1],[0,3,2],[3,5,1],[5,6,1],[6,7,2],[7,4,1],[4,2,1],[3,4,1]]}
+    ];
+    const {points,links}=maps[variant(g)],target=points.map(()=>0);links.forEach(([a,b,n])=>{target[a]+=n;target[b]+=n;});
+    const edges=new Map();
+    for(let a=0;a<points.length;a++)for(let b=a+1;b<points.length;b++){
+      const [ax,ay]=points[a],[bx,by]=points[b];if(ax!==bx&&ay!==by)continue;
+      const blocked=points.some(([x,y],i)=>i!==a&&i!==b&&((ay===by&&y===ay&&x>Math.min(ax,bx)&&x<Math.max(ax,bx))||(ax===bx&&x===ax&&y>Math.min(ay,by)&&y<Math.max(ay,by))));
+      if(!blocked)edges.set(a+'-'+b,{a,b,n:0});
+    }
+    let chosen=-1;
+    function crossing(e,f){
+      const [a,b,c,d]=[e.a,e.b,f.a,f.b].map(i=>points[i]);
+      const h=a[1]===b[1],h2=c[1]===d[1];if(h===h2)return false;
+      const [h0,h1,v0,v1]=h?[a,b,c,d]:[c,d,a,b];
+      return v0[0]>Math.min(h0[0],h1[0])&&v0[0]<Math.max(h0[0],h1[0])&&h0[1]>Math.min(v0[1],v1[1])&&h0[1]<Math.max(v0[1],v1[1]);
+    }
+    const loc=n=>13+n*18.5;
+    function draw(focus=-1){
+      p.board.replaceChildren();p.board.className='ap-board ap-archipelago';
+      const degrees=points.map(()=>0),neighbors=points.map(()=>[]);
+      for(const e of edges.values()){
+        if(!e.n)continue;degrees[e.a]+=e.n;degrees[e.b]+=e.n;neighbors[e.a].push(e.b);neighbors[e.b].push(e.a);
+        const [a,b]=[points[e.a],points[e.b]],h=a[1]===b[1],line=el('span','ap-bridge-line '+(h?'ap-h':'ap-v')+(e.n===2?' ap-double':''));
+        line.style.left=loc(Math.min(a[0],b[0]))+'%';line.style.top=loc(Math.min(a[1],b[1]))+'%';line.style[h?'width':'height']=Math.abs(loc(h?a[0]:a[1])-loc(h?b[0]:b[1]))+'%';p.board.append(line);
+      }
+      points.forEach(([x,y],i)=>{
+        const b=el('button','ap-island'+(chosen===i?' ap-island-selected':'')+(degrees[i]===target[i]?' ap-island-done':''));
+        b.type='button';b.style.left=loc(x)+'%';b.style.top=loc(y)+'%';b.dataset.island=i;
+        b.innerHTML='<b>'+target[i]+'</b><small>'+degrees[i]+' / '+target[i]+'</small>';
+        b.setAttribute('aria-label','Island '+(i+1)+', bridges '+degrees[i]+' of '+target[i]);b.setAttribute('aria-pressed',String(i===chosen));
+        b.addEventListener('click',()=>pick(i));p.board.append(b);
+      });
+      if(focus>=0)p.board.querySelector('[data-island="'+focus+'"]')?.focus({preventScroll:true});
+      if(degrees.every((n,i)=>n===target[i])){
+        const seen=new Set([0]),q=[0];while(q.length){for(const j of neighbors[q.pop()])if(!seen.has(j)){seen.add(j);q.push(j);}}
+        if(seen.size===points.length)p.solved();else p.status('All numbers match. Connect the separate island groups.','數字都正確了，請把分開的島群接起來。');
+      }
+    }
+    function pick(i){
+      if(chosen<0||chosen===i){chosen=chosen===i?-1:i;draw(i);p.status('Choose a second island on the same row or column.','再點同一橫列或直行上的另一座島。');return;}
+      const e=edges.get(Math.min(chosen,i)+'-'+Math.max(chosen,i));
+      if(!e){chosen=i;draw(i);p.status('A bridge must go straight to the next island.','橋要沿直線連到相鄰小島，中間不能跳過其他島嶼。');return;}
+      const n=(e.n+1)%3;
+      if(n&&Array.from(edges.values()).some(f=>f.n&&crossing(e,f))){chosen=-1;draw(i);p.status('Two bridges would cross here.','這裡的橋會交叉，請改選另一對島。');return;}
+      e.n=n;chosen=-1;draw(i);
+      if(p.root.contains(p.board))p.status('The small count shows bridges built / bridges needed.','小數字代表已建橋數／需要的橋數。');
+    }
+    p.tools.append(p.button('Clear bridges','拆除全部',()=>{for(const e of edges.values())e.n=0;chosen=-1;draw();p.status('Choose two islands to start a bridge.','點兩座島開始搭橋。');}));
+    draw();p.status('Start with an island that has only two possible neighbors.','先從只有兩個可能鄰居的小島開始。');
+  }
+  function runs(bits){
+    const result=[];let n=0;for(const x of [...bits,false]){if(x)n++;else if(n){result.push(n);n=0;}}
+    return result.length?result:[0];
+  }
+  function startPicross(g){
+    const p=puzzle(g,'pixel-picross','The clues count consecutive painted squares. Leave at least one gap between two groups. Match every row and column.','數字表示連續塗色的格數。兩組之間至少留一格，橫列與直行要同時符合。');
+    const art=[['00100','01110','11111','01110','00100'],['01010','11111','11111','01110','00100'],['00011','00011','00110','11100','11000']][variant(g)];
+    const rows=art.map(s=>runs([...s].map(c=>c==='1'))),cols=Array.from({length:5},(_,c)=>runs(art.map(s=>s[c]==='1')));
+    const values=Array(25).fill(0);let mode=1;
+    function match(n,i){return n.join(',')===i.join(',');}
+    const paint=p.button('Paint','塗色',()=>{mode=1;updateMode();}),cross=p.button('Mark X','標記 X',()=>{mode=2;updateMode();});
+    function updateMode(){paint.setAttribute('aria-pressed',String(mode===1));cross.setAttribute('aria-pressed',String(mode===2));}
+    function draw(focus=-1){
+      p.board.className='ap-board ap-picross';p.board.replaceChildren();
+      const rowDone=rows.map((x,r)=>match(x,runs(values.slice(r*5,r*5+5).map(v=>v===1))));
+      const colDone=cols.map((x,c)=>match(x,runs(art.map((_,r)=>values[r*5+c]===1))));
+      const corner=el('span','ap-clue ap-corner');corner.textContent='▦';p.board.append(corner);
+      cols.forEach((nums,i)=>{const n=el('span','ap-clue'+(colDone[i]?' ap-clue-done':''));n.textContent=nums.join(' ');n.setAttribute('aria-label','Column '+(i+1)+': '+nums.join(', '));p.board.append(n);});
+      rows.forEach((nums,r)=>{
+        const clue=el('span','ap-clue'+(rowDone[r]?' ap-clue-done':''));clue.textContent=nums.join(' ');clue.setAttribute('aria-label','Row '+(r+1)+': '+nums.join(', '));p.board.append(clue);
+        for(let c=0;c<5;c++){
+          const i=r*5+c,v=values[i];
+          const b=cell(p.board,v===2?'×':'','Row '+(r+1)+' column '+(c+1)+': '+['empty','painted','marked X'][v],()=>{values[i]=values[i]===mode?0:mode;draw(i);},'ap-pixel ap-val-'+v);b.dataset.pixel=i;b.setAttribute('aria-pressed',String(v===1));
+        }
+      });
+      if(rowDone.every(Boolean)&&colDone.every(Boolean)){p.solved();return;}
+      if(focus>=0)p.board.querySelector('[data-pixel="'+focus+'"]')?.focus({preventScroll:true});
+      p.status(rowDone.filter(Boolean).length+' / 5 rows · '+colDone.filter(Boolean).length+' / 5 columns',rowDone.filter(Boolean).length+' / 5 橫列 · '+colDone.filter(Boolean).length+' / 5 直行');
+    }
+    p.tools.append(paint,cross,p.button('Reset','重來',()=>{values.fill(0);draw();}));updateMode();draw();
+  }
+  function startPacking(g){
+    const p=puzzle(g,'quilt-pack','Choose a fabric piece. Turn it if needed, then tap where its gold dot should land. Cover all squares without overlap. Choose a placed piece to lift it.','先選一片布，必要時旋轉，再點墊子上要對齊金點的位置。不可重疊；點已鋪好的布片可拿起。');
+    const patterns=[['AABB','ACCB','ADCB','DDCC'],['AABB','ACCB','ADDB','CCDD'],['ABBB','AABC','DAC C'.replace(' ',''),'DDDC']][variant(g)];
+    const all=[...new Set(patterns.join(''))],colors=['#d78a63','#72a88b','#9091bd','#d2b35f'];
+    function normalize(cells){
+      const sorted=cells.map(x=>[...x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+      const [r,c]=sorted[0];return sorted.map(([y,x])=>[y-r,x-c]);
+    }
+    const pieces=all.map((ch,i)=>{
+      const points=[];patterns.forEach((row,r)=>[...row].forEach((v,c)=>{if(v===ch)points.push([r,c]);}));
+      return {name:ch,color:colors[i],base:normalize(points),turn:(i+variant(g)+1)%4,placed:null};
+    });
+    function shape(piece){
+      let cells=piece.base;for(let i=0;i<piece.turn;i++)cells=normalize(cells.map(([r,c])=>[c,-r]));return cells;
+    }
+    let selected=0;
+    const tray=el('div','ap-swatches');p.tools.append(tray);
+    function miniature(piece){
+      const coords=shape(piece),minC=Math.min(...coords.map(x=>x[1])),maxC=Math.max(...coords.map(x=>x[1])),maxR=Math.max(...coords.map(x=>x[0]));
+      const sample=el('span','ap-mini-shape');sample.style.gridTemplateColumns='repeat('+(maxC-minC+1)+',9px)';sample.style.gridTemplateRows='repeat('+(maxR+1)+',9px)';
+      coords.forEach(([r,c],i)=>{const q=el('i',i?'':'ap-dot');q.style.gridRow=r+1;q.style.gridColumn=c-minC+1;q.style.backgroundColor=piece.color;sample.append(q);});return sample;
+    }
+    function repaint(){
+      tray.replaceChildren();
+      pieces.forEach((piece,i)=>{
+        const b=el('button','ap-swatch'+(selected===i?' ap-chosen':'')+(piece.placed?' ap-laid':''));b.type='button';b.dataset.piece=piece.name;
+        b.setAttribute('aria-label','Piece '+piece.name+(piece.placed?' · lift':' · select'));b.setAttribute('aria-pressed',String(selected===i));
+        const label=el('b');label.textContent=piece.name+(piece.placed?' ✓':'');b.append(miniature(piece),label);b.addEventListener('click',()=>{piece.placed=null;selected=i;repaint();p.status('Tap a square for the gold dot.','點一下金點要放的位置。');});tray.append(b);
+      });
+      grid(p.board,4,'ap-patchwork');
+      for(let i=0;i<16;i++){
+        const occupant=pieces.find(piece=>piece.placed?.includes(i));
+        const b=cell(p.board,occupant?.name||'','Square '+(Math.floor(i/4)+1)+','+(i%4+1)+(occupant?' · piece '+occupant.name:''),()=>place(i),occupant?'ap-sewn':'');b.dataset.square=i;
+        if(occupant)b.style.backgroundColor=occupant.color;
+      }
+    }
+    function place(i){
+      if(selected<0){
+        const q=pieces.findIndex(t=>t.placed?.includes(i));if(q<0)return;pieces[q].placed=null;selected=q;repaint();return;
+      }
+      const piece=pieces[selected],r=Math.floor(i/4),c=i%4,points=shape(piece).map(([yy,xx])=>[r+yy,c+xx]);
+      if(points.some(([yy,xx])=>!inBounds(yy,xx,4,4)||pieces.some(other=>other.placed?.includes(yy*4+xx)))){p.status('This piece hangs over the edge or overlaps another. Rotate it or choose another anchor.','這片布超出邊界或與其他布重疊。試著旋轉或換個金點位置。');return;}
+      piece.placed=points.map(([yy,xx])=>yy*4+xx);selected=pieces.findIndex(q=>!q.placed);
+      if(selected===-1){p.solved();return;}
+      repaint();p.status('Piece '+pieces[selected].name+' is ready.', '接著放入 '+pieces[selected].name+' 號拼片。');
+    }
+    p.tools.append(p.button('↻ Turn piece','↻ 轉動拼片',()=>{if(selected>=0){const piece=pieces[selected];piece.turn=(piece.turn+1)%4;repaint();}}),
+      p.button('Start over','重新鋪設',()=>{pieces.forEach((piece,i)=>{piece.turn=(i+variant(g)+1)%4;piece.placed=null;});selected=0;repaint();p.status('Choose where to place A.','選擇 A 片的位置。');}));
+    repaint();p.status('The gold dot marks the square you tap.','金點是你要在墊子上點選的位置。');
+  }
+  register('crate-trail',startWarehouse);register('sky-mosaic',startMosaic);register('spring-pipes',startPipes);
+  register('mirror-beam',startMirror);register('word-trail',startWordTrail);register('quilt-pack',startPacking);
+  register('island-bridges',startBridges);register('pixel-picross',startPicross);register('key-maze',startMaze);
 })();

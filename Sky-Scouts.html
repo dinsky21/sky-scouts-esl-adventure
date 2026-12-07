@@ -489,6 +489,8 @@ body[data-guide-mode=both] .sm-aircraft {padding-bottom:24px}
 .aka-input.is-held,.aka-input:active{transform:translateY(2px);background:#d9ede2;box-shadow:none}.aka-input:focus-visible,.aka-canvas:focus-visible{outline:3px solid #d18c36;outline-offset:2px}
 @media(max-width:450px){.aka-controls{gap:4px}.aka-input{padding:6px 8px;min-width:49px;font-size:.79rem}.aka-next{font-size:.74rem}}
 .aka-letterline{margin-right:auto}.aka-hear{border:1px solid #abc0b1;background:#fffdf2;color:#305f50;border-radius:8px;min-width:38px;min-height:35px;font:bold 20px/1 sans-serif;cursor:pointer}
+.aka-hear{display:inline-flex;align-items:center;justify-content:center;gap:4px;font:750 .82rem/1.2 system-ui,sans-serif;padding:5px 8px;min-height:40px}
+.aka-hear[hidden]{display:none}.aka-hear:disabled{opacity:.55}.aka-controls>.aka-input{touch-action:none;font-family:inherit;font-weight:750;line-height:1.2}
 
 </style>
 <style>
@@ -529,6 +531,18 @@ body[data-guide-mode=both] .sm-aircraft {padding-bottom:24px}
 .ap-glass{display:block;width:91%;height:12%;position:absolute;left:50%;top:50%;border:1px solid #e2efe8;border-radius:4px;background:linear-gradient(#a6d5df,#e2f7eb 55%,#70a7b3 60%)}
 .ap-optic-marker{position:relative;font-size:clamp(1.15rem,5vw,2rem)}.ap-hint-cell{outline:3px dashed #efc254!important;outline-offset:-4px}
 .ap-thicket{--ap-deep:#496c55;--ap-wash:#e4ead2;gap:2px;width:min(100%,450px);padding:5px}.ap-thicket .ap-cell{font-size:clamp(.72rem,3.3vw,1.12rem)!important;border-radius:3px}.ap-thicket .ap-letter-on{background:#f4cf7c;box-shadow:inset 0 0 0 2px #ab8040}
+.ap-archipelago{max-width:355px;aspect-ratio:1;position:relative;border:3px solid #527777;border-bottom-width:5px;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(-13deg,transparent 0 36px,#a0d4c848 36px 38px,transparent 38px 48px),linear-gradient(146deg,#78b7b4,#b8d7c6 61%,#77aaa8)}
+.ap-island{position:absolute;transform:translate(-50%,-50%);z-index:2;min-width:40px;min-height:40px;width:16%;height:15%;max-width:54px;max-height:54px;display:grid;align-content:center;justify-items:center;gap:0;line-height:1;border:2px solid #8d8659;border-radius:47% 53% 42% 45%;background:radial-gradient(ellipse at 35% 15%,#e8ecae,#a8c47e 70%,#dfca88 72%);color:#294a40;box-shadow:0 3px 0 #638b79,0 0 0 4px #c7e5ce99}
+.ap-island b{font-size:clamp(.95rem,4.4vw,1.3rem)}.ap-island small{font:650 .65rem/1.1 system-ui,sans-serif}.ap-island-done{border-color:#37715a}.ap-island-selected{outline:4px solid #b8752c;outline-offset:3px}
+.ap-bridge-line{display:block;position:absolute;background:#a4764f;border:1px solid #715b43;z-index:1}.ap-h{height:5px;transform:translateY(-50%)}.ap-v{width:5px;transform:translateX(-50%)}.ap-h.ap-double{height:12px;border:0;background:linear-gradient(#916b4e 0 35%,transparent 36% 64%,#916b4e 65%)}.ap-v.ap-double{width:12px;border:0;background:linear-gradient(90deg,#916b4e 0 35%,transparent 36% 64%,#916b4e 65%)}
+.ap-picross{display:grid;grid-template-columns:.78fr repeat(5,minmax(0,1fr));gap:3px;align-items:stretch;padding:8px;max-width:330px;background:#ded9ca;border:2px solid #877a83;border-radius:12px}
+.ap-pixel{border-radius:3px;background:#faf7e8;border:1px solid #c4baa9}.ap-val-1{background:linear-gradient(135deg,#8473a4,#675782);border:1px solid #665a77}.ap-val-2{color:#92899a;background:#eeeae3}
+.ap-clue{display:grid;align-items:center;justify-items:center;min-height:30px;white-space:pre-line;color:#554961;font-weight:750;background:#f3ebd8;border-radius:4px}.ap-clue-done{background:#d4ddc7;color:#385e4d}.ap-tools .ap-action[aria-pressed=true]{background:#ddd8ed;color:#443757;border-color:#847599}
+.ap-swatches{display:flex;flex:1 1 100%;justify-content:center;align-items:stretch;gap:.33rem}.ap-swatch{display:flex;align-items:center;gap:.35rem;justify-content:center;min-width:48px;min-height:43px;border:1px solid #b6a991;border-radius:6px;background:#f8f4df;padding:4px;color:#5c4f41}.ap-swatch.ap-chosen{border:2px solid #826031;background:#ffe5a9}.ap-laid{background:#e0e6d4}
+.ap-mini-shape{display:grid;gap:0}.ap-mini-shape i{position:relative;border:1px solid #fff9}.ap-mini-shape .ap-dot::after{content:'';display:block;position:absolute;inset:1px;border-radius:50%;background:#ffda5d;outline:1px solid #805b2a}
+.ap-patchwork{max-width:300px;gap:3px;--ap-deep:#917e64;--ap-wash:#f7e7c7}.ap-patchwork .ap-cell{border:1px dashed #aa9979;background-image:repeating-linear-gradient(45deg,transparent 0 4px,#cfbf971f 4px 5px);color:#364841}
+.ap-patchwork .ap-sewn{border:2px dashed #ffefce;color:#fff8dc;text-shadow:0 1px 2px #364139}
+@media(max-width:440px){.ap-action{padding:.42rem .6rem;font-size:.84rem!important}.ap-thicket{gap:1px;padding:3px}.ap-tools{gap:.3rem}.ap-board{margin:.58rem auto}.ap-quiz{padding:.75rem}.ap-quiz .ap-answer{min-height:42px}}
 
 </style>
 <style>
@@ -539,6 +553,133 @@ body[data-guide-mode=both] .sm-aircraft {padding-bottom:24px}
 .tb-board .tm-ok{background:#266858;color:white}.tb-board .tm-near{background:#ffe5a5}.tb-board .tm-no{background:#d6d5ce}.tb-board .domino{max-width:240px;display:flex;align-items:center;flex-direction:column;gap:4px;color:#26343d}.tb-board .domino small{display:block;line-height:1.3;border-top:1px dashed #a6a99d;font-weight:500;padding-top:4px}
 .tb-board .dropboard{display:grid;grid-template-columns:repeat(4,minmax(0,64px));gap:4px;justify-content:center;background:#385766;padding:.65rem;border-radius:14px;width:fit-content;margin:auto}.dropboard .port{background:#d2e7de;border-radius:50%;aspect-ratio:1;min-width:32px;display:grid;place-items:center;font-size:1.15rem;color:#214451}.tb-board .port.sun{background:#ffda82}.tb-board .port.cloud{background:#bdc6ef}.dropboard button{min-width:0;padding:0}.tb-board .stack{display:grid;justify-items:center;align-content:end;border-bottom:4px solid #506c65;padding:.5rem;min-width:64px;min-height:140px;gap:3px}.tb-board .stack small{background:#e4dcc4;width:45px;text-align:center;border-radius:4px}
 .press-board .grid16{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:5px;max-width:510px;width:100%;margin:auto}.press-board .grid16 button{padding:4px;font-size:clamp(.82rem,1.7vw,1rem)}.press-board .picked,.tb-board .picked{background:#ffe0a2;border-color:#a76d33}.press-board .ticket{border:2px dashed #c59965;background:#fff5dc;border-radius:12px;padding:12px;text-align:center}.press-board .city{background:linear-gradient(170deg,#34516c,#253946);padding:1.1rem;border:6px solid #758a84;border-radius:16px;text-align:center;color:#fff0b5}.press-board .city button{min-width:32px;padding:3px;background:transparent;color:#ffe69a;box-shadow:none;font-family:monospace;font-size:1.45rem;border:1px solid #9f9673}.press-board .train-car{background:#ddf0ef;border:2px solid #497885;border-bottom:5px solid #325463}.press-board .flagged{background:#ffdc91}.press-board .dug{background:#d0e4c8}.press-board .schedule{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+
+</style>
+<style>
+.sa-board {
+  --sa-ink:#322946;--sa-line:#7a6890;--sa-paper:#fffaf0;--sa-accent:#d4b3f1;
+  color:var(--sa-ink);background:#fbf6ed;border:2px solid var(--sa-line);border-radius:14px;
+  padding:clamp(12px,2.5vw,25px);display:grid;gap:15px;min-width:0;isolation:isolate;
+}
+.sa-board *{box-sizing:border-box}
+.sa-board button.sa-btn{
+  min-height:44px;padding:8px 13px;cursor:pointer;font:inherit;font-weight:750;line-height:1.25;
+  border-radius:9px;border:1.5px solid var(--sa-line);border-bottom-width:3px;background:var(--sa-paper);
+  color:var(--sa-ink);touch-action:manipulation;overflow-wrap:anywhere;
+}
+.sa-board button.sa-btn:enabled:hover{filter:brightness(.95)}
+.sa-board button.sa-btn:active:enabled{transform:translateY(1px)}
+.sa-board button.sa-btn:disabled{opacity:.50;cursor:default}
+.sa-board button.sa-primary{background:var(--sa-accent)}
+.sa-board :is(button,input,summary):focus-visible{outline:3px solid #007993;outline-offset:3px}
+.sa-row,.sa-focus,.sa-transport,.sa-run-info,.sa-wallet,.sa-patch-controls,.sa-market-actions,.sa-pair-foot{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px}
+.sa-focus{justify-content:space-between;border-bottom:1px solid #d4c7d1;padding-bottom:10px;gap:10px}
+.sa-focus>strong{font-size:clamp(1.28rem,3.5vw,2rem);line-height:1.18;color:var(--sa-ink);overflow-wrap:anywhere}
+.sa-board .sa-listen{font-size:.9rem}
+.sa-board [hidden]{display:none!important}
+.sa-copy{vertical-align:middle}
+.sa-board .sa-instrument{display:grid;justify-items:center;gap:12px;background:linear-gradient(135deg,#5c3e63,#392f52);border:3px solid #513b58;border-radius:14px;padding:15px}
+.sa-lights{display:flex;gap:6px;align-items:center}
+.sa-lights i{height:12px;width:12px;border-radius:8px;background:#8d7291;box-shadow:inset 0 1px 2px #2c2039}
+.sa-lights .on{background:#f8d77f;box-shadow:0 0 7px #e6a54e}.sa-lights b{color:white;margin-left:5px}
+.sa-board button.sa-drum{display:grid;place-items:center;min-width:min(220px,82%);padding:15px 20px;
+  border:3px solid #744642;border-bottom:9px solid #7e484c;border-radius:50%/24%;
+  background:repeating-linear-gradient(45deg,#fbcc96 0 13px,#f5c08c 13px 26px);color:#462d38}
+.sa-drum-face{font-size:3.1rem;line-height:1.1}
+.sa-echo{background:#28283f;--sa-ink:#302644;--sa-line:#695d7a;--sa-paper:#fff7db;--sa-accent:#dfc4f4}
+.sa-sequence{color:#f9dea8;font:800 22px/1.2 var(--mono,monospace);letter-spacing:.12em;text-align:center}
+.sa-padgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sa-board .sa-lantern{display:grid;justify-items:center;gap:7px;min-height:100px;border:3px solid #373346;
+  border-radius:45% 45% 20% 20%/27% 27% 18% 18%;box-shadow:inset 0 -9px 0 #31334422}
+.sa-lantern b{font-size:1.65rem}.sa-board .l0{background:#f5c982}.sa-board .l1{background:#a7d5f0}
+.sa-board .l2{background:#eec9da}.sa-board .l3{background:#b0ddbb}
+.sa-board .sa-lantern.lit{outline:4px solid #fff2ac;outline-offset:0;box-shadow:0 0 21px #fce69b8c}
+.sa-transcript{background:#fff7d9;color:#493954;border-radius:8px;padding:8px 12px;text-align:center;font-weight:750}
+.sa-record-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sa-board .sa-record{
+  min-height:110px;background:repeating-radial-gradient(ellipse at 50% 50%,#35475c 0px,#35475c 4px,#445a6a 5px,#35475c 7px);
+  color:#fff3c8;border:2px solid #283846;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;text-align:center
+}
+.sa-record>span[aria-hidden]{font-size:1.55rem}.sa-board .sa-record.revealed{background:#f5ddac;color:#383142}
+.sa-board .sa-record.matched:disabled{background:#cedfcc;color:#274539;border-color:#547b67;opacity:1}
+.sa-subtitles{background:#e5eee8;--sa-line:#69877d;--sa-accent:#9fd6ba;--sa-ink:#243e3c}
+.sa-edit-bed{display:flex;align-items:stretch;gap:6px;padding:17px 8px;background:repeating-linear-gradient(90deg,#c0ba98 0 7px,#2d4546 7px 17px) top/100% 6px no-repeat,
+  repeating-linear-gradient(90deg,#c0ba98 0 7px,#2d4546 7px 17px) bottom/100% 6px no-repeat,#2d4546;border-radius:8px}
+.sa-film-slot{display:grid;flex:1;min-width:0;place-items:center;text-align:center;overflow-wrap:anywhere;
+  min-height:63px;padding:4px;border:1px dashed #8fa9a1;border-radius:5px;color:#efefdb;font-weight:680}
+.sa-film-slot.filled{background:#fff4d2;color:#293b38;border-style:solid}
+.sa-strips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.sa-board .sa-strip{background:#fff6d9;border-left:5px dashed #76938c}
+.sa-morse{background:#efe2c2;--sa-line:#836646;--sa-accent:#f0bd65;--sa-ink:#493d32}
+.sa-paperword,.sa-signal{font-family:var(--mono,monospace);font-weight:800;text-align:center}
+.sa-paperword{padding:15px 8px;background:repeating-linear-gradient(0deg,#fff5cc 0 25px,#dace9d 26px);font-size:clamp(1.12rem,3.7vw,1.7rem);overflow-wrap:anywhere}
+.sa-signal{border-radius:9px;background:#354545;color:#f5d17d;font-size:1.4rem;min-height:43px;padding:5px 10px;letter-spacing:.15em}
+.sa-board .sa-key{background:#373d40;border-color:#58554c;color:#ffefc5}
+.sa-codebook summary{font-weight:bold;cursor:pointer;padding:8px 0}
+.sa-codebook>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:5px;font:1rem var(--mono,monospace)}
+.sa-codebook span{padding:4px 6px;background:#fff5d7;border:1px solid #d5c49a;border-radius:4px}
+.sa-runway{background:#292840;--sa-ink:#30283f;--sa-line:#766f8f;--sa-accent:#f1c375;--sa-paper:#faf0d7}
+.sa-run-info{justify-content:space-between;color:#efe7ff;font-weight:bold}.sa-hit{flex:1;max-width:320px}.sa-progress{font-family:var(--mono,monospace)}
+.sa-runlane{height:clamp(168px,27vw,238px);overflow:hidden;position:relative;border:1px solid #9087bc;border-radius:12px;
+  background:linear-gradient(90deg,#34395230,#40365d33),repeating-linear-gradient(0deg,#45435f 0 1px,transparent 1px 20px),#252b42}
+.sa-hitline{position:absolute;z-index:0;top:61%;height:25%;left:0;right:0;background:#8070ba40;border-block:2px solid #8e7abc}
+.sa-runlane.in-time .sa-hitline,.sa-runlane.selfpaced .sa-hitline{background:#75d7bf35;border-color:#a9eacc}
+.sa-run-note{position:absolute;display:block;left:6%;right:6%;border:2px solid #e9ccb0;border-radius:9px;transform:translateY(-50%);
+ color:#302e3a;background:#fce7b5;text-align:center;font-weight:800;padding:8px;font-size:clamp(.95rem,2.2vw,1.25rem)}
+.sa-auction{background:#faeed7;--sa-line:#a27f50;--sa-accent:#f5be5f}
+.sa-wallet{justify-content:space-between;font-weight:bold}.sa-wallet strong{font-size:1.28rem}
+.sa-lot{text-align:center;background:linear-gradient(135deg,#6e4b56,#493348);color:white;border:3px solid #a27660;border-radius:10px;padding:15px}
+.sa-lot p{font-size:clamp(1rem,2.25vw,1.3rem);line-height:1.5;margin:6px 0 10px}.sa-lot small{color:#f6d699}
+.sa-purchases{display:grid;gap:4px;color:#3b6152;font-size:.9rem}
+.sa-purchases:empty{display:none}
+.sa-switchboard{--sa-accent:#9cddc8;--sa-line:#657f78;background:#e3efde}
+.sa-circuit{display:block;width:100%;height:auto;max-height:200px;background:radial-gradient(circle at 1px 1px,#6b8c8f38 1px,transparent 1.5px) 0 0/13px 13px,#203f43;border-radius:12px}
+.sa-patch-controls b,.sa-station b{border-radius:50%;padding:2px 7px;background:#315850;color:#fff7dc}
+.sa-stations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.sa-board .sa-station{display:grid;justify-items:center;align-content:start;gap:6px;font-size:.92rem}
+.sa-station em{font-size:.85rem;font-style:normal}
+.sa-loop{background:#e3e8f2;--sa-line:#727b9e;--sa-accent:#b9c9f0}
+.sa-orders{margin:0;padding-left:1.7rem;font-weight:680;line-height:1.5}
+.sa-tape{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:9px;border-radius:10px;background:#2e3950}
+.sa-board .sa-reel{min-width:0;padding:6px 2px;display:grid;justify-items:center;gap:4px;background:#3d4861;color:#d5dbea;border:2px solid #5f6983;border-radius:3px}
+.sa-reel b{font-family:var(--mono,monospace);font-size:clamp(.67rem,2vw,1.25rem);letter-spacing:.04em}
+.sa-board .sa-reel.in-loop{color:#e2fff6;background:#2c6364;border-color:#8bd3bf}
+.sa-board .sa-reel.playing{background:#ffe5a6;border-color:#ffc754;color:#3c3e4e}
+.sa-reel span{font-size:.78rem;overflow-wrap:anywhere}
+.sa-sliders{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sa-sliders label{display:grid;gap:3px;min-width:0;text-align:center;font-size:.9rem;font-weight:700}
+.sa-sliders input{width:100%;height:38px;margin:0;accent-color:#397c7d;touch-action:pan-y}
+@media(max-width:560px){
+  .sa-padgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sa-board .sa-lantern{min-height:70px;padding:6px;gap:2px}
+  .sa-record-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sa-board .sa-record{min-height:84px;font-size:.88rem}
+  .sa-stations{grid-template-columns:1fr}.sa-board .sa-station{display:flex;align-items:center;text-align:left;gap:8px}.sa-station em{margin-left:auto}
+  .sa-edit-bed{gap:3px}.sa-film-slot{font-size:.8rem}.sa-focus{gap:5px}.sa-circuit{min-height:103px}
+  .sa-board{gap:11px}.sa-row .sa-btn,.sa-market-actions .sa-btn,.sa-patch-controls .sa-btn{padding:7px 9px}
+}
+
+</style>
+<style>
+.field-lab{--fld-ink:#173e41;--fld-aqua:#1d6b65;--fld-line:#8da99a;--fld-paper:#fffdf1;display:grid;gap:12px;color:var(--fld-ink);font-size:clamp(.93rem,2vw,1.05rem);line-height:1.38}
+.field-lab *{box-sizing:border-box}.field-lab .guide-pair{min-width:0}.field-lab button{background:var(--fld-paper);color:var(--fld-ink);border:1.5px solid var(--fld-line);border-radius:10px;min-height:42px;padding:.4rem .69rem;line-height:1.3;font-weight:700;box-shadow:0 2px 0 #627c7044;overflow-wrap:anywhere}
+.field-lab button:hover:enabled{border-color:#357b6b}.field-lab .fld-selected,.field-lab button[aria-pressed=true]{background:#dff5d5;border-color:var(--fld-aqua);box-shadow:inset 0 0 0 1px var(--fld-aqua)}
+.field-lab button:disabled{opacity:.52;cursor:default;box-shadow:none}.field-lab button:focus-visible,.field-lab input:focus-visible{outline:3px solid #a64918;outline-offset:2px}
+.fld-brief{background:#fffff4de;border:1px solid #adc8ac;border-radius:12px;padding:10px 13px;display:flex;align-items:center;gap:10px}.fld-brief>div{flex:1}.fld-brief>.fld-icon{font-size:1.45rem}.fld-brief>button{min-width:42px;flex:none}
+.fld-icon{display:block;line-height:1.15;filter:drop-shadow(0 2px 0 #44583e22)}.fld-controls,.fld-actions,.fld-dial{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:7px}.fld-controls output,.fld-dial output{font-weight:800;font-variant-numeric:tabular-nums}
+.field-lab h3,.field-lab h4{color:inherit;margin:0}.fld-actions>button{flex:1;min-width:0}.fld-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.fld-course{display:grid;place-items:center;border-radius:13px;background:repeating-linear-gradient(0deg,#f5f2d9 0 23px,#cdd9bb 24px),#f0edd5;border:1px solid #c2b78d;padding:7px}
+.fld-gridmap{width:min(100%,360px);display:grid;grid-template-columns:20px repeat(4,1fr);gap:3px}.fld-gridmap i{align-self:center;text-align:center;font:700 .8rem monospace;color:#496d5a}.fld-gridmap b{display:grid;place-items:center;min-height:37px;background:linear-gradient(145deg,#b4cf80,#cedd98);border:1px solid #96b470;border-radius:6px;color:#508354;font-size:1.35rem}.fld-gridmap .fld-water{background:repeating-linear-gradient(-12deg,#91cfd7 0 9px,#abdfe0 10px 13px);color:#397c90;border-color:#7cb6c5}.fld-gridmap .fld-goal{background:#ffe4a1;border:2px dashed #d49738}
+.fld-tape{min-height:39px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px;border:2px dashed #9ab9a0;border-radius:10px;background:#f5f9e5;padding:4px;font-size:.92em}.fld-tape b{background:#e1ecd1;border-radius:4px;min-width:24px;text-align:center}.fld-tape b.fld-lit{background:#ffc763}
+.fld-budget-balance{font:bold 1.6rem monospace;text-align:center}.fld-triple,.fld-twocol,.fld-shelves,.fld-chain{display:grid;gap:8px}.fld-triple,.fld-shelves{grid-template-columns:repeat(3,minmax(0,1fr))}.fld-triple section,.fld-twocol section{display:grid;align-content:space-between;gap:8px;text-align:center;padding:12px 6px;background:var(--fld-paper);border:1px solid #d4bd8e;border-radius:12px}.fld-triple section>.fld-icon{font-size:clamp(1.8rem,6vw,3rem)}.fld-triple section>div:last-child{display:flex;justify-content:center;gap:5px}.fld-triple button{min-width:38px;padding:4px}.fld-pips{color:#946826;letter-spacing:3px}
+.fld-archive{display:flex;align-items:center;justify-content:center;gap:20px;color:#fff7d9;border-radius:14px;padding:20px 12px;border:7px solid #615043;background:repeating-linear-gradient(90deg,#2c393f 0 12px,#2d3d42 13px 22px);box-shadow:inset 0 0 0 2px #c99d64}.fld-portrait{font-size:clamp(2.8rem,10vw,5rem);border:1px solid #dcbc85;border-radius:9px;background:#c9a9803b;padding:.4em}.fld-archive output{display:block;margin-top:3px;color:#ffe0a1;font:bold clamp(2rem,6vw,3.3rem) monospace;letter-spacing:2px}.fld-slider{display:grid;justify-content:stretch;text-align:center;gap:6px;font-size:.88rem;font-weight:700}.fld-slider input{margin:0;width:100%;accent-color:#427d68;min-height:31px}
+.fld-biome{height:134px;border-radius:13px;overflow:hidden;position:relative;background:linear-gradient(#badeec 0 60%,#abd78c 61%);border:1px solid #98b49e}.fld-biome.env-0{background:linear-gradient(#b3d4dd 0 60%,#e8f2ec 61%)}.fld-biome.rain-0:not(.env-0){background:linear-gradient(#f8d799 0 60%,#e8b775 61%)}.fld-biome.rain-2:not(.env-0){background:linear-gradient(#b0cdcb 0 60%,#6ab67f 61%)}.fld-biome>span{position:absolute;left:12%;top:10px;font-size:35px}.fld-biome>b{position:absolute;font-size:clamp(46px,8vw,74px);left:32%;bottom:5px;letter-spacing:-11px;white-space:nowrap}.fld-biome>i{position:absolute;bottom:8px;left:20%;font-size:39px;font-style:normal}.fld-twocol{grid-template-columns:repeat(2,minmax(0,1fr))}.fld-dial{flex-wrap:nowrap;gap:4px}.fld-dial output{min-width:4em}.fld-dial button{padding:.35rem;min-width:34px}
+.fld-chain{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.fld-chain section{position:relative;border:1px solid #b0ba83;border-radius:11px;background:linear-gradient(#fffae3,#e7efc9);padding:14px 5px;text-align:center}.fld-chain section+section:before{content:'›';position:absolute;left:-13px;top:36%;color:#5d885c;font-size:20px;font-weight:900}.fld-chain .fld-icon{font-size:clamp(2rem,6vw,3rem)}.fld-energy-pips{color:#a4670e;min-height:28px;letter-spacing:3px}.fld-chain section.fld-pulse{animation:fld-charge .6s ease}.fld-chain section b,.fld-shelves b{font-size:.88em;display:block}.fld-shore{border-radius:15px;overflow:hidden;border:1px solid #a2a982;background:linear-gradient(#bddce5 0 38%,#78c2c9 39% 62%,#f0d9a3 63%);padding:8px 4px 13px}.fld-rail{position:relative;height:81px;border-top:5px solid #826e51}.fld-rail span{position:absolute;top:0;font-size:2.25rem;transform:translateX(-50%);transition:left .25s ease}.fld-rail span:after{content:'';display:block;margin:auto;width:2px;height:20px;background:#566b61}.fld-beach-items{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.fld-beach-items button{background:#fff6dfdb;padding:.35rem .12rem}.fld-beach-items .fld-icon{font-size:1.68rem}.fld-beach-items small{font-size:.7rem}
+.fld-strata{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);background:linear-gradient(#bfd9d6 30%,#8dc7c9 65%,#69abb8);border:1px solid #8da791;border-radius:12px;overflow:hidden}.fld-strata section{align-self:start;min-width:0}.fld-strata h4{text-align:center;padding:7px;background:#67916e;color:#fff}.fld-strata section>div{padding:4px 5px;background:#c6aa78}.fld-strata section .bed-woods{background:#b59d76}.fld-strata section .bed-lake{background:#abb69d}.fld-strata section .bed-sea{background:#bcac99}.fld-strata section .bed-bare{background:#b7a999}.fld-strata button{width:100%;display:flex;align-items:center;gap:7px;text-align:left;background:#fffae9e8;line-height:1.15}.fld-strata .fld-icon{font-size:1.42rem}.fld-river{align-self:center;text-align:center;color:#327f91;font-size:26px}
+.fld-newspaper{padding:15px 16px;border:1px solid #b2a98e;border-radius:3px;background:repeating-linear-gradient(16deg,#faf5e4 0 14px,#f7f2e4 15px 16px);box-shadow:3px 4px 0 #bdbb99}.fld-newspaper>small{font-weight:bold;text-transform:uppercase;letter-spacing:1px}.fld-newspaper h3{font-family:Georgia,serif;border-top:3px double #6f7667;border-bottom:1px solid #7e8677;margin:5px 0 10px;padding:6px 0;font-size:clamp(1.15rem,3vw,1.65rem)}.fld-copy{display:grid;gap:5px}.fld-copy button,.fld-clips button{border:1px dashed #9d9e81;background:#fff9df;border-radius:4px;text-align:left}.fld-cutout{height:30px;border:1px dashed #c2bba5;color:#9a9d85;text-align:center}.fld-clips{padding:6px;min-height:32px;margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;background:#dfe4ca;border-radius:5px}
+.fld-theatre{height:145px;position:relative;isolation:isolate;overflow:hidden;border:10px solid #74463c;border-radius:15px;background:linear-gradient(#ffdf9c 0 64%,#c88c5c 65%,#aa7655);box-shadow:inset 0 6px 20px #5a39273d}.fld-theatre:before,.fld-theatre:after{content:'';position:absolute;top:0;bottom:0;width:13%;background:repeating-linear-gradient(90deg,#913d43 0 12%,#ac4b4e 15% 38%,#d96b66 42% 50%);z-index:2}.fld-theatre:before{left:0;border-bottom-right-radius:60%}.fld-theatre:after{right:0;border-bottom-left-radius:60%}.fld-backdrop{position:absolute;bottom:16%;left:21%;font-size:43px;opacity:.65}.fld-actor{position:absolute;bottom:10%;left:43%;font-size:54px}.fld-prop{position:absolute;bottom:8%;left:58%;font-size:32px}.fld-cue>b{display:block;text-align:center;margin-bottom:7px}.fld-cue button .fld-icon{font-size:1.65rem}
+.fld-library{background:repeating-linear-gradient(90deg,#91613f 0 14px,#986642 15px 17px);border-radius:12px;padding:13px 8px 7px;color:#393d34}.fld-shelves section{border:3px solid #ac8056;background:#f5e1ac;min-width:0;display:grid;align-content:center;gap:5px;text-align:center;border-radius:4px;padding:7px 3px;min-height:100px}.fld-shelves .fld-current{border-color:#ffe796;background:#fff5c3;box-shadow:0 0 0 2px #514c38}.fld-shelves .fld-icon{font-size:2rem}.fld-shelves small{color:#6c715a}.fld-chute{font-size:24px;width:33.333%;text-align:center;transform:translateX(calc(var(--slot) * 100%));transition:transform .22s ease}.fld-library + .fld-controls output{padding-left:5px}
+@keyframes fld-charge{0%{transform:translateY(2px);background:#fff29c}60%{transform:translateY(-3px)}100%{transform:none}}
+@media(max-width:430px){.field-lab{gap:8px}.fld-brief{gap:6px;padding:7px}.fld-brief>.fld-icon{display:none}.fld-chain{gap:9px}.fld-chain section{padding:9px 2px}.fld-chain section+section:before{left:-9px}.fld-twocol{gap:4px}.fld-twocol section{padding:7px 2px}.fld-triple section{padding:8px 2px}.fld-actions>button{padding:.4rem .25rem}.fld-strata{grid-template-columns:minmax(0,1fr) 13px minmax(0,1fr)}.fld-strata section>div{padding:3px 2px}.fld-strata button{gap:2px;padding:.3rem;font-size:.83rem}.fld-controls{gap:5px}.fld-controls button{padding:.35rem .5rem}}
+@media(prefers-reduced-motion:reduce){.field-lab *{animation:none!important;transition:none!important}}
 
 </style>
 <style>
@@ -2926,6 +3067,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if(!/^[a-z0-9-]+$/.test(game.id)||games.has(game.id)||!areas[game.area]||typeof game.start!=='function')throw Error('Invalid arcade entry: '+game.id);
     games.set(game.id,game);
   }
+  let selectedArea='all';
   function catalog(parent,flightHref){
     const featured=[
       {id:'flight',icon:'🛩️',area:'classic',title:['Spelling Flight','飛行拼字'],help:['Steer through the letter gates.','穿過正確的字母飛行門。'],href:flightHref},
@@ -2934,20 +3076,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const list=featured.concat([...games.values()]);
     const categories=Object.keys(areas).filter(k=>list.some(game=>game.area===k));
     parent.className='arc-catalog';
-    parent.innerHTML='<div class="arc-heading"><h2>'+pair('Game hangar','遊戲大廳')+'</h2><span>'+pair(list.length+' games',list.length+' 款遊戲')+'</span></div><div class="arc-filters" role="group">'+[['all',['All','全部']],...categories.map(k=>[k,areas[k]])].map(([key,title])=>'<button type="button" data-area="'+key+'" aria-pressed="'+(key==='all')+'">'+pair(...title)+'</button>').join('')+'</div><div class="arc-grid"></div>';
+    parent.innerHTML='<div class="arc-heading"><h2>'+pair('Game hangar','遊戲大廳')+'</h2><span>'+pair(list.length+' games',list.length+' 款遊戲')+'</span></div><div class="arc-filters" role="group">'+[['all',['All','全部']],...categories.map(k=>[k,areas[k]])].map(([key,title])=>'<button type="button" data-area="'+key+'" aria-pressed="'+(key===selectedArea)+'">'+pair(...title)+'</button>').join('')+'</div><div class="arc-grid"></div>';
     const grid=parent.querySelector('.arc-grid');
     function render(area){
       grid.innerHTML=list.filter(item=>area==='all'||item.area===area).map(item=>{
         const saved=Sky.arcadeRead(item.id);
-        return '<a class="arc-card cat-'+item.area+'" href="'+(item.href||'#game/'+item.id)+'"><span class="arc-cover" aria-hidden="true"><i>'+item.icon+'</i></span><span class="arc-card-title">'+pair(...item.title)+'</span>'+ (saved?.clears?'<span class="arc-check" aria-label="'+Guide.label('Cleared','已完成')+'">✓</span>':'')+'</a>';
+        return '<a class="arc-card cat-'+item.area+'" href="'+(item.href||'#game/'+item.id)+'"><span class="arc-cover" aria-hidden="true"><i>'+item.icon+'</i></span><span class="arc-card-title">'+pair(...item.title)+'</span>'+ (saved?.index>0&&saved.index<3?'<span class="arc-check">'+saved.index+' / 3</span>':saved?.clears?'<span class="arc-check" aria-label="'+Guide.label('Cleared','已完成')+'">✓</span>':'')+'</a>';
       }).join('');
     }
     parent.querySelector('.arc-filters').onclick=e=>{
       const btn=e.target.closest('[data-area]');if(!btn)return;
       for(const it of parent.querySelectorAll('[data-area]'))it.setAttribute('aria-pressed',String(it===btn));
-      render(btn.dataset.area);
+      selectedArea=btn.dataset.area;render(selectedArea);
     };
-    render('all');
+    render(selectedArea);
   }
   function play(root,id){
     const game=games.get(id);
@@ -2958,9 +3100,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     function show(){
       stopRound();stopRound=()=>{};Radio.stopSpeech();
       const over=state.index===3;
-      const top='<div class="arc-top"><a class="mini" href="#home">'+pair('Game hangar','遊戲大廳')+'</a><span>'+pair(...areas[game.area])+'</span></div>';
+      const top='<div class="arc-top"><a class="mini" href="#hangar">'+pair('Game hangar','遊戲大廳')+'</a><span>'+pair(...areas[game.area])+'</span></div>';
       root.innerHTML='<section class="arc-room cat-'+game.area+'">'+top+'<div class="arc-gamehead"><span aria-hidden="true" class="arc-bug">'+game.icon+'</span><h1>'+pair(...game.title)+'</h1><span class="arc-round">'+(over?'✓':(state.index+1)+' / 3')+'</span></div>'+(over?
-        '<div class="arc-victory"><span aria-hidden="true">🏆</span><h2>'+pair('Three rounds cleared!','三回合通關！')+'</h2><button class="primary-action" data-replay>'+pair('Play again','再玩一次')+'</button> <a class="mini" href="#home">'+pair('Choose a game','選下一款遊戲')+'</a></div>':
+        '<div class="arc-victory"><span aria-hidden="true">🏆</span><h2>'+pair('Three rounds cleared!','三回合通關！')+'</h2><button class="primary-action" data-replay>'+pair('Play again','再玩一次')+'</button> <a class="mini" href="#hangar">'+pair('Choose a game','選下一款遊戲')+'</a></div>':
         '<p class="arc-rule">'+pair(...game.help)+'</p><div class="arc-stage"></div><div class="arc-foot"><span class="arc-feedback" aria-live="polite"></span><button class="mini" data-retry>'+pair('Restart round','本回合重來')+'</button><button class="primary-action" data-next hidden></button></div>')+'</section>';
       if(over){root.querySelector('[data-replay]').onclick=()=>{state=fresh();save();show();};return;}
       const stage=root.querySelector('.arc-stage'), note=root.querySelector('.arc-feedback'),next=root.querySelector('[data-next]'),retry=root.querySelector('[data-retry]');
@@ -3003,11 +3145,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const holder=document.createElement('div');holder.className='aka-letterline';holder.setAttribute('aria-hidden','true');
     const targetLabel=document.createElement('span');targetLabel.className='aka-next';
     targetLabel.setAttribute('role','status');
-    const audio=document.createElement('button');audio.type='button';audio.className='aka-hear';audio.textContent='♪';
-    audio.setAttribute('aria-label',window.Guide?.label?.('Hear '+g.word.word,'聽 '+g.word.word+' 的發音')||'Hear word');
+    const audio=document.createElement('button');audio.type='button';audio.className='aka-hear';audio.innerHTML='♪ '+g.pair('Hear word','聽單字');
     g.on(audio,'click',()=>g.speak(g.word.word));
-    strip.append(holder,targetLabel,audio);
-    let pos=0,finished=false;
+    const hint=document.createElement('button');hint.type='button';hint.className='aka-hear';hint.hidden=g.round!==3;hint.innerHTML=g.pair('Hint','提示');
+    g.on(hint,'click',()=>{if(!finished){hinted=true;update();}});
+    strip.append(holder,targetLabel,audio,hint);
+    let pos=0,finished=false,hinted=false;
     const tiles=[];
     for(const symbol of g.word.word.toUpperCase()){
       if(symbol===' '){const gap=document.createElement('i');gap.className='aka-space';holder.append(gap);continue;}
@@ -3043,11 +3186,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     g.on(window,'keyup',e=>{const id=keys.get(e.code);if(id)release(id,'k'+e.code);});
     panel.append(strip,canvas,dpad);g.stage.replaceChildren(panel);
     function update() {
-      tiles.forEach((tile,i)=>{tile.className=i<pos?'aka-filled':i===pos?'aka-current':'';});
-      targetLabel.innerHTML=pos===letters.length?'✓':g.pair('Next','下一個')+' <b>'+letters[pos]+'</b>';
+      const showNext=g.round!==3||hinted;
+      tiles.forEach((tile,i)=>{
+        tile.className=i<pos?'aka-filled':i===pos?'aka-current':'';
+        tile.textContent=g.round===1||i<pos||(i===pos&&showNext)?letters[i]:'·';
+      });
+      targetLabel.innerHTML=pos===letters.length?'✓':showNext?g.pair('Next','下一個')+' <b>'+letters[pos]+'</b>':g.pair('Spell by ear','聽音拼字');
+      hint.disabled=hinted||pos===letters.length;
       strip.dataset.index=pos;strip.dataset.target=letters[pos]||'';
     }
     update();
+    if(g.round===3)g.speak(g.word.word);
     return {
       ctx:canvas.getContext('2d'),canvas,w:600,h:340,buttons,
       index:()=>pos,next:()=>letters[pos],done:()=>finished||!g.alive(),
@@ -3060,9 +3209,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       },
       hit(ch) {
         if(finished||!g.alive())return false;
-        if(String(ch).toUpperCase()!==letters[pos]){g.note('Look for '+letters[pos]+'.','找 '+letters[pos]+'，再試一次。');return false;}
-        pos++;update();
-        if(pos===letters.length){finished=true;clear();g.win();}else g.note('Next letter: '+letters[pos]+'!','接下來找 '+letters[pos]+'！');
+        if(String(ch).toUpperCase()!==letters[pos]){
+          if(g.round===3&&!hinted)g.note('Try another letter. Hear the word again or tap Hint.','換一個字母；可再聽一次單字或點提示。');
+          else g.note('Look for '+letters[pos]+'.','找 '+letters[pos]+'，再試一次。');
+          return false;
+        }
+        pos++;hinted=false;update();
+        if(pos===letters.length){finished=true;clear();g.win();}
+        else if(g.round===3)g.note('Letter found! Keep spelling.','答對這一個字母了，繼續拼。');
+        else g.note('Next letter: '+letters[pos]+'!','接下來找 '+letters[pos]+'！');
         return true;
       },
       status:(en,zh)=>g.note(en,zh)
@@ -3279,6 +3434,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
   });
 })();
+
 (() => {
   'use strict';
   const limit=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -3301,6 +3457,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     c.beginPath();c.lineCap='round';c.strokeStyle=color;c.lineWidth=width;c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
   }
   Arcade.add({
+    // Mechanics reference: https://github.com/Farama-Foundation/Gymnasium/blob/main/gymnasium/envs/box2d/lunar_lander.py
     id:'action-lander', title:['Moon Mail','月球郵差'], area:'action', icon:'🚀',
     help:['Steer to the pad with the next letter. Hold the main engine to slow down before touchdown.','飛向下一個字母的停機坪，著陸前按住主引擎減速。'],
     start(g){
@@ -3359,6 +3516,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
   });
   Arcade.add({
+    // Mechanics reference: https://github.com/XY-Yue/DoodleJump
     id:'action-spring',title:['Canopy Springs','樹冠彈簧'],area:'action',icon:'🍄',
     help:['Jump onto the mushroom marked with the next letter. Steer in the air to land on its cap.','跳上標有下一個字母的蘑菇，在空中左右移動來對準菇傘。'],
     start(g){
@@ -3434,6 +3592,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
   });
   Arcade.add({
+    // Mechanics reference: https://github.com/k4zmu2a/SpaceCadetPinball/blob/master/SpaceCadetPinball/TFlipper.cpp and https://github.com/k4zmu2a/SpaceCadetPinball/blob/master/SpaceCadetPinball/TBumper.cpp
     id:'action-pinball',title:['Comet Pinball','彗星彈珠台'],area:'action',icon:'🪐',
     help:['When the ball reaches the paddles, flip it toward the bumper with the next letter. The ball comes back for another shot.','球回到下方翻板時，朝下一個字母的碰碰墊擊球。球會回來，可以再試。'],
     start(g){
@@ -3512,6 +3671,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
   });
 })();
+
 (() => {
 'use strict';
   const limit = (v,lo,hi) => Math.min(hi,Math.max(lo,v));
@@ -3531,6 +3691,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const release=e=>{if(e.pointerId===id){id=null;onEnd?.();}};
     g.on(k.canvas,'pointerup',release);g.on(k.canvas,'pointercancel',release);g.on(k.canvas,'lostpointercapture',release);k.canvas.style.touchAction='none';
   }
+  // Mechanics reference: https://github.com/bridge-mind/tideline
   Arcade.add({
     id:'action-fishing',title:['Lantern Lake','燈影湖釣字'],area:'action',icon:'🎣',
     help:['Steer the boat above the next letter fish. Cast once, then reel it back after it bites.','把船移到下一個字母魚的上方，按一下拋鉤，魚咬鉤後再按一下收線。'],
@@ -3592,18 +3753,19 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           else if(hookY>=310){mode='up';}
         }else if(mode==='up'){
           hookY-=201*dt;hookX+=(boat+15-hookX)*Math.min(1,dt*3);
-          if(hookY<=79){mode='ready';if(caught){const ch=caught.ch;caught=null;flash=1;const ok=k.hit(ch);if(ok){wave++;if(!k.done())stock();}else k.status('Release that fish. Look for '+k.next()+'.','把牠放回水裡，再找 '+k.next()+'。');}}
+          if(hookY<=79){mode='ready';if(caught){const ch=caught.ch;caught=null;flash=1;const ok=k.hit(ch);if(ok){wave++;if(!k.done())stock();}else k.status('Release that fish and try a different letter.','把牠放回水裡，再找另一隻字母魚。');}}
         }
         if(!k.done())draw(clock);
       });draw(0);
     }
   });
+  // Mechanics reference: https://github.com/tuler/slalom
   Arcade.add({
     id:'action-slalom',title:['Alpine Slalom','雪峰迴轉賽'],area:'action',icon:'⛷️',
     help:['Steer between the two poles under the next letter. Hold Brake for a slower turn.','滑進下一個字母下方的兩根旗桿之間；按住煞車可放慢轉彎。'],
     start(g) {
       const k=ActionKit.build(g,{theme:'#386da9',controls:[...sideControls(),control('brake',['Brake','煞車'],['Space','ArrowDown'])]});
-      const c=k.ctx;let x=300,vx=0,aim=null,t=0,gateY=54,travel=0,wave=0,choices=[],centers=[],spark=0;
+      const c=k.ctx;let x=300,vx=0,aim=null,gateY=54,travel=0,wave=0,choices=[],centers=[],spark=0;
       const skiy=263;
       function resetGates(){
         choices=k.options(3);
@@ -3663,7 +3825,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if(spark>0){for(let i=0;i<9;i++){const a=i*.8;ball(c,x+Math.cos(a)*(32-18*spark),skiy-22+Math.sin(a)*(32-18*spark),2+spark,2+spark,'#e5b64b');}}
       }
       g.frame(dt=>{
-        if(k.done())return;dt=Math.min(dt,.06);t+=dt;
+        if(k.done())return;dt=Math.min(dt,.06);
         const pressed=Number(k.held('right'))-Number(k.held('left'));
         if(pressed)aim=null;
         const target=pressed*269+(aim===null?0:limit((aim-x)*6,-269,269));
@@ -3674,14 +3836,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           const i=centers.findIndex(cx=>Math.abs(cx-x)<51);
           if(i>=0){
             if(k.hit(choices[i]))spark=1;
-            else k.status('Aim for '+k.next()+' on the next pass.','下個旗門瞄準 '+k.next()+'。');
-          }else k.status('Pass between the two poles marked '+k.next()+'.','滑進標示 '+k.next()+' 的兩根旗桿之間。');
+            else k.status('Aim for a different letter gate on the next pass.','下次試著滑進另一個字母旗門。');
+          }else k.status('Steer between both poles to pass through a gate.','從兩根旗桿之間滑過才算通過旗門。');
           if(k.done())return;wave++;resetGates();
         }
         draw();
       });draw();
     }
   });
+  // Mechanics reference: https://github.com/PrimitiveOS/kindle-primitive-switchyard
   Arcade.add({
     id:'action-rail',title:['Cedar Junction','杉林轉轍站'],area:'action',icon:'🚂',
     help:['Set switches A and B to send the cart to the next letter depot. Dispatch when the rails line up.','切換 A、B 兩個道岔，使軌道通往下一個字母車站，接著發車。'],
@@ -3784,7 +3947,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
               const dest=cart===1?0:cart===3?1:2;
               dist=tracks[cart].length;rolling=false;wait=.52;
               if(k.hit(letters[dest])){if(k.done())return;edge++;letters=k.options(3);aDown=edge%2===1;bDown=edge%3===1;}
-              else k.status('Try a different route to '+k.next()+'.','重新設定道岔，前往 '+k.next()+' 車站。');
+              else k.status('Check the switches and try a different depot.','重新設定道岔，讓列車通往另一個車站。');
             }
           }
         }
@@ -3794,6 +3957,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   });
 
 })();
+
 </script>
 <script>
 (() => {
@@ -4078,8 +4242,145 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     p.tools.append(wordButton,show,p.button('First letter','首字提示',()=>{const f=positions[0];start=f;draw(f);p.status('Start here. Find the last letter.','從這個字母開始，找最後一個字母。');}));
     draw();p.status(n+' letters · '+g.word.definition,n+' 個字母 · '+g.word.zh);g.speak(g.word.word);
   }
-  register('crate-trail',startWarehouse);register('key-maze',startMaze);register('sky-mosaic',startMosaic);
-  register('spring-pipes',startPipes);register('mirror-beam',startMirror);register('word-trail',startWordTrail);
+  function startBridges(g){
+    const p=puzzle(g,'island-bridges','Tap two islands in a straight line to cycle through one, two, or no bridges. Match each number and connect the whole map. Bridges cannot cross.','點同列或同行的兩座島，切換一座橋、兩座橋或拆除。每座島的橋數須剛好符合數字，所有小島要相通，橋不能交叉。');
+    const maps=[
+      {points:[[0,0],[4,0],[0,4],[4,4]],links:[[0,1,1],[0,2,2],[1,3,1],[2,3,1]]},
+      {points:[[0,0],[2,0],[4,0],[0,4],[2,4],[4,4]],links:[[0,1,1],[1,2,2],[0,3,1],[1,4,1],[2,5,1],[3,4,1],[4,5,2]]},
+      {points:[[0,0],[2,0],[4,0],[0,2],[4,2],[0,4],[2,4],[4,4]],links:[[0,1,1],[1,2,1],[0,3,2],[3,5,1],[5,6,1],[6,7,2],[7,4,1],[4,2,1],[3,4,1]]}
+    ];
+    const {points,links}=maps[variant(g)],target=points.map(()=>0);links.forEach(([a,b,n])=>{target[a]+=n;target[b]+=n;});
+    const edges=new Map();
+    for(let a=0;a<points.length;a++)for(let b=a+1;b<points.length;b++){
+      const [ax,ay]=points[a],[bx,by]=points[b];if(ax!==bx&&ay!==by)continue;
+      const blocked=points.some(([x,y],i)=>i!==a&&i!==b&&((ay===by&&y===ay&&x>Math.min(ax,bx)&&x<Math.max(ax,bx))||(ax===bx&&x===ax&&y>Math.min(ay,by)&&y<Math.max(ay,by))));
+      if(!blocked)edges.set(a+'-'+b,{a,b,n:0});
+    }
+    let chosen=-1;
+    function crossing(e,f){
+      const [a,b,c,d]=[e.a,e.b,f.a,f.b].map(i=>points[i]);
+      const h=a[1]===b[1],h2=c[1]===d[1];if(h===h2)return false;
+      const [h0,h1,v0,v1]=h?[a,b,c,d]:[c,d,a,b];
+      return v0[0]>Math.min(h0[0],h1[0])&&v0[0]<Math.max(h0[0],h1[0])&&h0[1]>Math.min(v0[1],v1[1])&&h0[1]<Math.max(v0[1],v1[1]);
+    }
+    const loc=n=>13+n*18.5;
+    function draw(focus=-1){
+      p.board.replaceChildren();p.board.className='ap-board ap-archipelago';
+      const degrees=points.map(()=>0),neighbors=points.map(()=>[]);
+      for(const e of edges.values()){
+        if(!e.n)continue;degrees[e.a]+=e.n;degrees[e.b]+=e.n;neighbors[e.a].push(e.b);neighbors[e.b].push(e.a);
+        const [a,b]=[points[e.a],points[e.b]],h=a[1]===b[1],line=el('span','ap-bridge-line '+(h?'ap-h':'ap-v')+(e.n===2?' ap-double':''));
+        line.style.left=loc(Math.min(a[0],b[0]))+'%';line.style.top=loc(Math.min(a[1],b[1]))+'%';line.style[h?'width':'height']=Math.abs(loc(h?a[0]:a[1])-loc(h?b[0]:b[1]))+'%';p.board.append(line);
+      }
+      points.forEach(([x,y],i)=>{
+        const b=el('button','ap-island'+(chosen===i?' ap-island-selected':'')+(degrees[i]===target[i]?' ap-island-done':''));
+        b.type='button';b.style.left=loc(x)+'%';b.style.top=loc(y)+'%';b.dataset.island=i;
+        b.innerHTML='<b>'+target[i]+'</b><small>'+degrees[i]+' / '+target[i]+'</small>';
+        b.setAttribute('aria-label','Island '+(i+1)+', bridges '+degrees[i]+' of '+target[i]);b.setAttribute('aria-pressed',String(i===chosen));
+        b.addEventListener('click',()=>pick(i));p.board.append(b);
+      });
+      if(focus>=0)p.board.querySelector('[data-island="'+focus+'"]')?.focus({preventScroll:true});
+      if(degrees.every((n,i)=>n===target[i])){
+        const seen=new Set([0]),q=[0];while(q.length){for(const j of neighbors[q.pop()])if(!seen.has(j)){seen.add(j);q.push(j);}}
+        if(seen.size===points.length)p.solved();else p.status('All numbers match. Connect the separate island groups.','數字都正確了，請把分開的島群接起來。');
+      }
+    }
+    function pick(i){
+      if(chosen<0||chosen===i){chosen=chosen===i?-1:i;draw(i);p.status('Choose a second island on the same row or column.','再點同一橫列或直行上的另一座島。');return;}
+      const e=edges.get(Math.min(chosen,i)+'-'+Math.max(chosen,i));
+      if(!e){chosen=i;draw(i);p.status('A bridge must go straight to the next island.','橋要沿直線連到相鄰小島，中間不能跳過其他島嶼。');return;}
+      const n=(e.n+1)%3;
+      if(n&&Array.from(edges.values()).some(f=>f.n&&crossing(e,f))){chosen=-1;draw(i);p.status('Two bridges would cross here.','這裡的橋會交叉，請改選另一對島。');return;}
+      e.n=n;chosen=-1;draw(i);
+      if(p.root.contains(p.board))p.status('The small count shows bridges built / bridges needed.','小數字代表已建橋數／需要的橋數。');
+    }
+    p.tools.append(p.button('Clear bridges','拆除全部',()=>{for(const e of edges.values())e.n=0;chosen=-1;draw();p.status('Choose two islands to start a bridge.','點兩座島開始搭橋。');}));
+    draw();p.status('Start with an island that has only two possible neighbors.','先從只有兩個可能鄰居的小島開始。');
+  }
+  function runs(bits){
+    const result=[];let n=0;for(const x of [...bits,false]){if(x)n++;else if(n){result.push(n);n=0;}}
+    return result.length?result:[0];
+  }
+  function startPicross(g){
+    const p=puzzle(g,'pixel-picross','The clues count consecutive painted squares. Leave at least one gap between two groups. Match every row and column.','數字表示連續塗色的格數。兩組之間至少留一格，橫列與直行要同時符合。');
+    const art=[['00100','01110','11111','01110','00100'],['01010','11111','11111','01110','00100'],['00011','00011','00110','11100','11000']][variant(g)];
+    const rows=art.map(s=>runs([...s].map(c=>c==='1'))),cols=Array.from({length:5},(_,c)=>runs(art.map(s=>s[c]==='1')));
+    const values=Array(25).fill(0);let mode=1;
+    function match(n,i){return n.join(',')===i.join(',');}
+    const paint=p.button('Paint','塗色',()=>{mode=1;updateMode();}),cross=p.button('Mark X','標記 X',()=>{mode=2;updateMode();});
+    function updateMode(){paint.setAttribute('aria-pressed',String(mode===1));cross.setAttribute('aria-pressed',String(mode===2));}
+    function draw(focus=-1){
+      p.board.className='ap-board ap-picross';p.board.replaceChildren();
+      const rowDone=rows.map((x,r)=>match(x,runs(values.slice(r*5,r*5+5).map(v=>v===1))));
+      const colDone=cols.map((x,c)=>match(x,runs(art.map((_,r)=>values[r*5+c]===1))));
+      const corner=el('span','ap-clue ap-corner');corner.textContent='▦';p.board.append(corner);
+      cols.forEach((nums,i)=>{const n=el('span','ap-clue'+(colDone[i]?' ap-clue-done':''));n.textContent=nums.join(' ');n.setAttribute('aria-label','Column '+(i+1)+': '+nums.join(', '));p.board.append(n);});
+      rows.forEach((nums,r)=>{
+        const clue=el('span','ap-clue'+(rowDone[r]?' ap-clue-done':''));clue.textContent=nums.join(' ');clue.setAttribute('aria-label','Row '+(r+1)+': '+nums.join(', '));p.board.append(clue);
+        for(let c=0;c<5;c++){
+          const i=r*5+c,v=values[i];
+          const b=cell(p.board,v===2?'×':'','Row '+(r+1)+' column '+(c+1)+': '+['empty','painted','marked X'][v],()=>{values[i]=values[i]===mode?0:mode;draw(i);},'ap-pixel ap-val-'+v);b.dataset.pixel=i;b.setAttribute('aria-pressed',String(v===1));
+        }
+      });
+      if(rowDone.every(Boolean)&&colDone.every(Boolean)){p.solved();return;}
+      if(focus>=0)p.board.querySelector('[data-pixel="'+focus+'"]')?.focus({preventScroll:true});
+      p.status(rowDone.filter(Boolean).length+' / 5 rows · '+colDone.filter(Boolean).length+' / 5 columns',rowDone.filter(Boolean).length+' / 5 橫列 · '+colDone.filter(Boolean).length+' / 5 直行');
+    }
+    p.tools.append(paint,cross,p.button('Reset','重來',()=>{values.fill(0);draw();}));updateMode();draw();
+  }
+  function startPacking(g){
+    const p=puzzle(g,'quilt-pack','Choose a fabric piece. Turn it if needed, then tap where its gold dot should land. Cover all squares without overlap. Choose a placed piece to lift it.','先選一片布，必要時旋轉，再點墊子上要對齊金點的位置。不可重疊；點已鋪好的布片可拿起。');
+    const patterns=[['AABB','ACCB','ADCB','DDCC'],['AABB','ACCB','ADDB','CCDD'],['ABBB','AABC','DAC C'.replace(' ',''),'DDDC']][variant(g)];
+    const all=[...new Set(patterns.join(''))],colors=['#d78a63','#72a88b','#9091bd','#d2b35f'];
+    function normalize(cells){
+      const sorted=cells.map(x=>[...x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+      const [r,c]=sorted[0];return sorted.map(([y,x])=>[y-r,x-c]);
+    }
+    const pieces=all.map((ch,i)=>{
+      const points=[];patterns.forEach((row,r)=>[...row].forEach((v,c)=>{if(v===ch)points.push([r,c]);}));
+      return {name:ch,color:colors[i],base:normalize(points),turn:(i+variant(g)+1)%4,placed:null};
+    });
+    function shape(piece){
+      let cells=piece.base;for(let i=0;i<piece.turn;i++)cells=normalize(cells.map(([r,c])=>[c,-r]));return cells;
+    }
+    let selected=0;
+    const tray=el('div','ap-swatches');p.tools.append(tray);
+    function miniature(piece){
+      const coords=shape(piece),minC=Math.min(...coords.map(x=>x[1])),maxC=Math.max(...coords.map(x=>x[1])),maxR=Math.max(...coords.map(x=>x[0]));
+      const sample=el('span','ap-mini-shape');sample.style.gridTemplateColumns='repeat('+(maxC-minC+1)+',9px)';sample.style.gridTemplateRows='repeat('+(maxR+1)+',9px)';
+      coords.forEach(([r,c],i)=>{const q=el('i',i?'':'ap-dot');q.style.gridRow=r+1;q.style.gridColumn=c-minC+1;q.style.backgroundColor=piece.color;sample.append(q);});return sample;
+    }
+    function repaint(){
+      tray.replaceChildren();
+      pieces.forEach((piece,i)=>{
+        const b=el('button','ap-swatch'+(selected===i?' ap-chosen':'')+(piece.placed?' ap-laid':''));b.type='button';b.dataset.piece=piece.name;
+        b.setAttribute('aria-label','Piece '+piece.name+(piece.placed?' · lift':' · select'));b.setAttribute('aria-pressed',String(selected===i));
+        const label=el('b');label.textContent=piece.name+(piece.placed?' ✓':'');b.append(miniature(piece),label);b.addEventListener('click',()=>{piece.placed=null;selected=i;repaint();p.status('Tap a square for the gold dot.','點一下金點要放的位置。');});tray.append(b);
+      });
+      grid(p.board,4,'ap-patchwork');
+      for(let i=0;i<16;i++){
+        const occupant=pieces.find(piece=>piece.placed?.includes(i));
+        const b=cell(p.board,occupant?.name||'','Square '+(Math.floor(i/4)+1)+','+(i%4+1)+(occupant?' · piece '+occupant.name:''),()=>place(i),occupant?'ap-sewn':'');b.dataset.square=i;
+        if(occupant)b.style.backgroundColor=occupant.color;
+      }
+    }
+    function place(i){
+      if(selected<0){
+        const q=pieces.findIndex(t=>t.placed?.includes(i));if(q<0)return;pieces[q].placed=null;selected=q;repaint();return;
+      }
+      const piece=pieces[selected],r=Math.floor(i/4),c=i%4,points=shape(piece).map(([yy,xx])=>[r+yy,c+xx]);
+      if(points.some(([yy,xx])=>!inBounds(yy,xx,4,4)||pieces.some(other=>other.placed?.includes(yy*4+xx)))){p.status('This piece hangs over the edge or overlaps another. Rotate it or choose another anchor.','這片布超出邊界或與其他布重疊。試著旋轉或換個金點位置。');return;}
+      piece.placed=points.map(([yy,xx])=>yy*4+xx);selected=pieces.findIndex(q=>!q.placed);
+      if(selected===-1){p.solved();return;}
+      repaint();p.status('Piece '+pieces[selected].name+' is ready.', '接著放入 '+pieces[selected].name+' 號拼片。');
+    }
+    p.tools.append(p.button('↻ Turn piece','↻ 轉動拼片',()=>{if(selected>=0){const piece=pieces[selected];piece.turn=(piece.turn+1)%4;repaint();}}),
+      p.button('Start over','重新鋪設',()=>{pieces.forEach((piece,i)=>{piece.turn=(i+variant(g)+1)%4;piece.placed=null;});selected=0;repaint();p.status('Choose where to place A.','選擇 A 片的位置。');}));
+    repaint();p.status('The gold dot marks the square you tap.','金點是你要在墊子上點選的位置。');
+  }
+  register('crate-trail',startWarehouse);register('sky-mosaic',startMosaic);register('spring-pipes',startPipes);
+  register('mirror-beam',startMirror);register('word-trail',startWordTrail);register('quilt-pack',startPacking);
+  register('island-bridges',startBridges);register('pixel-picross',startPicross);register('key-maze',startMaze);
 })();
 
 </script>
@@ -4150,6 +4451,672 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     function draw(){board.innerHTML=clue(g.word)+'<div class="tray">'+ear(g.word)+'</div><div class="rail">'+[...w].map((c,i)=>'<span class="seal">'+(i<n?c.toUpperCase():'·')+'</span>').join('')+'</div><div class="tray">'+dice.map((c,i)=>c?btn(i,'⚄ '+c.toUpperCase()):'<span>·</span>').join('')+'</div><div class="tray">'+btn('shake','🎲 '+g.pair('Shake remaining dice','重搖骰盅'),'ink')+'</div>';}
     listen(a=>{if(a==='hear')return g.speak(w);if(a==='shake'){roll();draw();return;}if(dice[+a]!==w[n]){g.note('Keep a die that comes next, or shake.','找下一個需要的字母，或重搖。');return;}dice[+a]='';n++;draw();if(n===w.length)g.win();});roll();draw();
   });
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
+
+  const soundGame = (id,en,zh,icon,helpEn,helpZh,start) =>
+    window.Arcade.add({id,title:[en,zh],area:'sound',icon,help:[helpEn,helpZh],start});
+  const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const button = (id,label,cls='',attrs='') => '<button type="button" class="sa-btn '+cls+'" data-sa="'+id+'" '+attrs+'>'+label+'</button>';
+  const q = (el,sel)=>el.querySelector(sel);
+  const p = (g,en,zh)=>g.pair(en,zh);
+  const text = (g,en,zh)=>'<span class="sa-copy">'+p(g,en,zh)+'</span>';
+  const listen = (g,label='Hear word',zh='聽單字')=>button('word','🔊 '+text(g,label,zh),'sa-listen');
+  function board(g,theme,body) {
+    const root=document.createElement('section');
+    root.className='sa-board sa-'+theme;root.innerHTML=body;
+    g.stage.replaceChildren(root);return root;
+  }
+  function actions(g,root,callback) {
+    g.on(root,'click',event=>{
+      const b=event.target.closest('[data-sa]');
+      if (!b || !root.contains(b) || b.disabled || root.dataset.won) return;
+      if (b.dataset.sa==='word') {g.speak(g.word.word);return;}
+      callback(b.dataset.sa,b);
+    });
+  }
+  function win(g,root) {
+    if(root.dataset.won || !g.alive())return;
+    root.dataset.won='1';g.win();
+  }
+  const rivals=(g,n)=>g.shuffle(g.words.filter(w=>w.word!==g.word.word)).slice(0,n);
+  const focused=(g)=>'<div class="sa-focus"><strong lang="en">'+esc(g.word.word)+'</strong>'+listen(g)+'</div>';
+  const terms=(g,n)=>g.shuffle([g.word,...rivals(g,n-1)]);
+  const letters=['A','B','C','D'];
+  let audio;
+  function tone(hz,seconds=.12,type='sine') {
+    if(document.hidden)return;
+    try {
+      const Engine=window.AudioContext||window.webkitAudioContext;
+      if(!Engine)return;
+      audio ||= new Engine();
+      if(audio.state==='suspended')audio.resume().catch(()=>{});
+      const start=audio.currentTime,o=audio.createOscillator(),gain=audio.createGain();
+      o.type=type;o.frequency.value=hz;
+      gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.11,start+.012);
+      gain.gain.exponentialRampToValueAtTime(.0001,start+seconds);
+      o.connect(gain);gain.connect(audio.destination);
+      o.onended=()=>{o.disconnect();gain.disconnect();};o.start(start);o.stop(start+seconds+.01);
+    } catch { /* Buttons and lights also give feedback. */ }
+  }
+  // Every queued clip belongs to this round; changing a loop or leaving invalidates its sequence.
+  function player(g) {
+    let ticket=0,usingAudio=false,timeout=0,wake=null;
+    const pause=ms=>new Promise(resolve=>{wake=resolve;timeout=setTimeout(()=>{wake=null;resolve();},ms);});
+    function stop(){
+      ++ticket;clearTimeout(timeout);if(wake){wake();wake=null;}
+      if(usingAudio)window.Radio?.stopSpeech?.();usingAudio=false;
+    }
+    async function play(items,onItem,onEnd) {
+      stop();const now=ticket;
+      for(let i=0;i<items.length;i++){
+        if(now!==ticket||!g.alive())return;
+        onItem(i);usingAudio=true;
+        let heard=false;
+        try{if(window.Radio?.speakToEnd)heard=await window.Radio.speakToEnd(items[i]);
+          else{g.speak(items[i]);await pause(1000);heard=true;}}catch{}
+        if(now!==ticket||!g.alive())return;
+        usingAudio=false;await pause(heard?190:850);
+      }
+      if(now===ticket&&g.alive())onEnd?.();
+    }
+    return {play,stop};
+  }
+
+  const counts={
+    decide:[2],different:[2,3],friendship:[2],glance:[1],proper:[2],relationship:[4],stare:[1],trade:[1],
+    believe:[2],delicious:[3],feast:[1],fond:[1],lesson:[2],remarkable:[4],snatch:[1],story:[2],
+    bury:[2],escape:[2],habitat:[3],journey:[2],nature:[2],peek:[1],restless:[2],spy:[1],
+    adult:[2],alive:[2],cover:[2],fur:[1],giant:[2],groom:[1],mammal:[2],offspring:[2]
+  };
+  soundGame('sa-drums','Syllable Drums','音節鼓手','🥁',
+    'Listen to the word. Drum once for every syllable, then check your beat.',
+    '聽單字，每個音節敲一下鼓，再檢查節奏。',g=>{
+    const w=g.word,n=counts[w.word.toLowerCase()];let beats=0;
+    const root=board(g,'drums',focused(g)+'<div class="sa-instrument"><div class="sa-lights"></div>'+
+      button('tap','<span class="sa-drum-face">🥁</span><span>'+p(g,'Tap the drum','敲鼓')+'</span>','sa-drum')+
+      '</div><div class="sa-row">'+button('clear',p(g,'Start over','重新敲鼓'))+
+      button('check',p(g,'Check my beat','檢查拍數'),'sa-primary')+'</div>');
+    const lights=q(root,'.sa-lights');
+    function draw(){lights.innerHTML=Array.from({length:6},(_,i)=>'<i class="'+(i<beats?'on':'')+'"></i>').join('')+
+      '<b aria-live="polite">'+beats+'</b>';}
+    draw();
+    actions(g,root,act=>{
+      if(act==='clear'){beats=0;draw();return;}
+      if(act==='tap'){
+        if(beats===6){g.note('Reset the drum to play again.','按「重新敲鼓」再試一次。');return;}
+        beats++;tone(108+beats*7,.16,'triangle');draw();return;
+      }
+      if(act==='check'){
+        if(n.includes(beats)){win(g,root);return;}
+        const tooFew=beats<Math.min(...n);
+        g.note(tooFew?'Listen again. Try another beat.':'Try fewer beats. Say the word slowly.',
+          tooFew?'再聽一次，試著多敲一拍。':'試著少敲幾拍，把單字慢慢唸一次。');
+        beats=0;draw();g.speak(w.word);
+      }
+    });
+  });
+
+  soundGame('sa-echo','Echo Lanterns','回聲燈陣','🏮',
+    'Watch and listen to the lanterns. Repeat their words in exactly the same order.',
+    '看燈光、聽單字，再依原來的順序點燈。',g=>{
+    const pads=terms(g,4),idx=pads.findIndex(w=>w.word===g.word.word);
+    const n=Math.min(5,2+g.round);
+    const sequence=g.shuffle([idx,...Array.from({length:n-1},()=>g.pick([0,1,2,3]))]);
+    const track=player(g);let cursor=0,demo=false,started=false;
+    const root=board(g,'echo','<div class="sa-sequence" aria-live="polite"></div><div class="sa-padgrid">'+
+      pads.map((w,i)=>button('pad','<b>'+['☀','☾','✦','☁'][i]+'</b><span lang="en">'+esc(w.word)+'</span>','sa-lantern l'+i,'data-i="'+i+'"')).join('')+
+      '</div><div class="sa-row">'+button('watch','▶ '+p(g,'Show sequence','播放順序'),'sa-primary')+
+      button('guide',p(g,'Show word strip','顯示單字順序'))+'</div><div class="sa-transcript" hidden></div>');
+    const keys=[...root.querySelectorAll('.sa-lantern')],strip=q(root,'.sa-transcript'),status=q(root,'.sa-sequence');
+    const progress=()=>{status.textContent=sequence.map((_,i)=>i<cursor?'●':'○').join('  ');};
+    function flash(i){keys.forEach((b,j)=>b.classList.toggle('lit',j===i));}
+    progress();
+    actions(g,root,(act,b)=>{
+      if(act==='guide'){
+        strip.hidden=!strip.hidden;strip.textContent=sequence.map(i=>pads[i].word).join(' → ');
+        b.innerHTML=p(g,strip.hidden?'Show word strip':'Hide word strip',strip.hidden?'顯示單字順序':'收起單字順序');
+        if(!strip.hidden){started=true;if(demo){track.stop();demo=false;flash(-1);cursor=0;progress();}}
+        return;
+      }
+      if(act==='watch'){
+        demo=true;started=true;cursor=0;progress();
+        track.play(sequence.map(i=>pads[i].word),step=>flash(sequence[step]),()=>{flash(-1);demo=false;progress();});
+        return;
+      }
+      if(act!=='pad'||demo)return;
+      const slot=Number(b.dataset.i);
+      if(!started){g.note('Play the sequence or open the word strip first.','先播放順序，或打開單字順序提示。');return;}
+      if(slot!==sequence[cursor]){
+        cursor=0;flash(-1);progress();g.note('Start from the first lantern. You can replay the sequence.','從第一盞燈重新開始，也可以重播。');return;
+      }
+      cursor++;flash(slot);progress();g.speak(pads[slot].word);
+      if(cursor===sequence.length)win(g,root);
+    });
+    return track.stop;
+  });
+
+  soundGame('sa-pairs','Memory Records','唱片記憶翻牌','💿',
+    'Flip two records. Match each English word to its meaning and clear all three pairs.',
+    '一次翻兩張唱片，配對英文單字和意思，找出全部三組。',g=>{
+    const picks=terms(g,3),deck=g.shuffle(picks.flatMap((w,i)=>[{w,id:i,kind:'word'},{w,id:i,kind:'clue'}]));
+    const seen=new Set();let open=[];
+    const root=board(g,'pairs','<div class="sa-record-grid"></div><div class="sa-row sa-pair-foot"></div>');
+    const grid=q(root,'.sa-record-grid'),foot=q(root,'.sa-pair-foot');
+    function draw(){
+      grid.innerHTML=deck.map((c,i)=>{
+        const done=seen.has(c.id),show=done||open.includes(i);
+        const content=show?(c.kind==='word'?'<strong lang="en">'+esc(c.w.word)+'</strong>':p(g,c.w.definition,c.w.zh)):
+          '<span aria-hidden="true">◉</span> '+p(g,'Record '+(i+1),'唱片 '+(i+1));
+        return button('flip',content,'sa-record '+(show?'revealed':'')+(done?' matched':''),'data-i="'+i+'" '+(done?'disabled':''));
+      }).join('');
+      foot.innerHTML='<b>'+p(g,seen.size+' / 3 pairs',seen.size+' / 3 組')+'</b>'+
+        (open.length===2?button('hide',p(g,'Turn them back','蓋回這兩張'),'sa-primary'):'');
+    }
+    draw();
+    actions(g,root,(act,b)=>{
+      if(act==='hide'){open=[];draw();q(root,'[data-sa=flip]:not(:disabled)')?.focus({preventScroll:true});return;}
+      const i=Number(b.dataset.i),c=deck[i];if(!c||open.includes(i)||seen.has(c.id))return;
+      if(open.length===2){g.note('Turn the two records back first.','先把這兩張唱片蓋回去。');return;}
+      open.push(i);g.speak(c.kind==='word'?c.w.word:c.w.definition);
+      if(open.length===2 && deck[open[0]].id===c.id){seen.add(c.id);open=[];}
+      draw();
+      if(seen.size===3){win(g,root);return;}
+      (open.length===2?q(root,'[data-sa=hide]'):q(root,'[data-sa=flip][data-i="'+i+'"]:not(:disabled)')||q(root,'[data-sa=flip]:not(:disabled)'))?.focus({preventScroll:true});
+    });
+  });
+
+  function phraseParts(sentence, count) {
+    const raw=String(sentence).trim().split(/\s+/),n=Math.min(count,raw.length);
+    return Array.from({length:n},(_,i)=>raw.slice(Math.round(i*raw.length/n),Math.round((i+1)*raw.length/n)).join(' '));
+  }
+  soundGame('sa-subtitles','Subtitle Splicer','字幕剪接室','🎞️',
+    'Hear the sentence. Edit the loose strips together to restore its original wording.',
+    '聽完整例句，把散開的字幕片段接回原來的順序。',g=>{
+    const parts=phraseParts(g.word.example,g.round===3?4:3);
+    const sorted=parts.map((_,i)=>i),bag=g.shuffle(sorted.slice());
+    if(bag.every((id,i)=>id===i))bag.push(bag.shift());
+    let edit=[];
+    const root=board(g,'subtitles','<div class="sa-row">'+button('example','▶ '+p(g,'Play original','播放原音'),'sa-primary')+
+      '</div><div class="sa-edit-bed"></div><div class="sa-strips"></div><div class="sa-row">'+
+      button('undo','↶ '+p(g,'Undo','上一步'))+button('cut',p(g,'Screen my cut','試映字幕'),'sa-primary')+'</div>');
+    function draw(){
+      const bed=q(root,'.sa-edit-bed');bed.innerHTML=parts.map((_,i)=>'<span class="sa-film-slot '+(i<edit.length?'filled':'')+'">'+
+        (i<edit.length?esc(parts[edit[i]]):'<i>···</i>')+'</span>').join('');
+      q(root,'.sa-strips').innerHTML=bag.map(id=>button('clip',esc(parts[id]),'sa-strip','data-i="'+id+'"'+(edit.includes(id)?' disabled':''))).join('');
+      q(root,'[data-sa=undo]').disabled=!edit.length;q(root,'[data-sa=cut]').disabled=edit.length!==parts.length;
+    }
+    draw();
+    actions(g,root,(act,b)=>{
+      if(act==='example'){g.speak(g.word.example);return;}
+      if(act==='clip'){const i=Number(b.dataset.i);if(!edit.includes(i))edit.push(i);}
+      else if(act==='undo')edit.pop();
+      else if(act==='cut'){
+        const first=edit.findIndex((id,i)=>id!==i);
+        if(first<0 && edit.length===parts.length){win(g,root);return;}
+        edit=edit.slice(0,first);
+        g.note('Listen for the next phrase. The opening you got right is still on the timeline.',
+          '再聽下一段。前面已經接對的字幕會留在軌道上。');g.speak(g.word.example);
+      }
+      draw();(q(root,'.sa-strip:not(:disabled)')||q(root,'[data-sa=cut]'))?.focus({preventScroll:true});
+    });
+  });
+
+  const morse={a:'.-',b:'-...',c:'-.-.',d:'-..',e:'.',f:'..-.',g:'--.',h:'....',i:'..',j:'.---',
+    k:'-.-',l:'.-..',m:'--',n:'-.',o:'---',p:'.--.',q:'--.-',r:'.-.',s:'...',t:'-',u:'..-',v:'...-',
+    w:'.--',x:'-..-',y:'-.--',z:'--..'};
+  const signal=code=>code.replace(/\./g,'•').replace(/-/g,'━');
+  soundGame('sa-morse','Morse Dispatch','摩斯電鍵台','📡',
+    'Hear the word. Send a dot-and-dash signal for each missing letter. The code book is yours to use.',
+    '聽單字，用短點和長劃補出空格裡的字母。需要時可以打開電碼本。',g=>{
+    const spelling=g.word.word.toLowerCase(),positions=g.shuffle([...spelling].map((v,i)=>/[a-z]/.test(v)?i:-1).filter(i=>i>=0))
+        .slice(0,2).sort((a,b)=>a-b);
+    let at=0,input='';
+    const root=board(g,'morse','<div class="sa-row">'+listen(g)+'<small>'+p(g,g.word.definition,g.word.zh)+'</small></div>'+
+      '<div class="sa-paperword" aria-live="polite"></div><div class="sa-signal" aria-live="polite"></div>'+
+      '<div class="sa-row">'+button('dot','• '+p(g,'Dot','短點'),'sa-key')+button('dash','━ '+p(g,'Dash','長劃'),'sa-key')+
+      button('erase','↶ '+p(g,'Erase','刪除'))+button('send',p(g,'Send letter','發送字母'),'sa-primary')+'</div>'+
+      '<details class="sa-codebook"><summary>'+p(g,'Morse code book','摩斯電碼本')+'</summary><div>'+
+      Object.entries(morse).map(([letter,code])=>'<span><b>'+letter.toUpperCase()+'</b> '+signal(code)+'</span>').join('')+
+      '</div></details>');
+    function draw(){
+      const shown=[...spelling].map((ch,i)=>positions.slice(at).includes(i)?(i===positions[at]?'▣':'_'):ch);
+      q(root,'.sa-paperword').textContent=shown.join(' ');
+      q(root,'.sa-signal').textContent=signal(input)||'· · ·';
+      q(root,'[data-sa=send]').disabled=!input;
+    }
+    draw();
+    actions(g,root,act=>{
+      if(act==='dot'||act==='dash'){if(input.length<4){input+=act==='dot'?'.':'-';tone(610,act==='dot'?.09:.27);}}
+      if(act==='erase')input=input.slice(0,-1);
+      if(act==='send'){
+        if(input===morse[spelling[positions[at]]]){
+          at++;input='';if(at===positions.length){win(g,root);return;}
+        }else{
+          const decoded=Object.keys(morse).find(letter=>morse[letter]===input);
+          g.note(decoded?'That signal spells '+decoded.toUpperCase()+'. Try the missing letter.':'Check the dots and dashes in the code book.',
+            decoded?'這串電碼是 '+decoded.toUpperCase()+'，再試試空格裡的字母。':'打開電碼本，再看看短點和長劃。');input='';
+        }
+      }
+      draw();
+    });
+  });
+
+  soundGame('sa-runway','Karaoke Runway','節拍朗讀跑道','🎤',
+    'Read each part of the sentence aloud. Tap when it reaches the glowing line, or choose your own pace.',
+    '把跑道上的例句片段唸出來，到達亮線就點拍。也可以切換成自己速度。',g=>{
+    const chunks=phraseParts(g.word.example,3);
+    let current=0,phase=0,running=false,manual=window.matchMedia('(prefers-reduced-motion: reduce)').matches,near=false;
+    const root=board(g,'runway','<div class="sa-transport">'+button('example','🔊 '+p(g,'Hear sentence','聽例句'))+
+      button('mode','','sa-mode')+'</div><div class="sa-runlane"><i class="sa-hitline"></i><span class="sa-run-note" lang="en"></span></div>'+
+      '<div class="sa-run-info"><span class="sa-progress"></span>'+button('beat','', 'sa-primary sa-hit')+'</div>');
+    const note=q(root,'.sa-run-note'),lane=q(root,'.sa-runlane'),tap=q(root,'[data-sa=beat]'),mode=q(root,'[data-sa=mode]');
+    function paint(){
+      note.textContent=chunks[current];note.style.top=manual?'73%':(12+phase*79)+'%';
+      q(root,'.sa-progress').textContent=(current+1)+' / '+chunks.length;
+      tap.innerHTML=manual?p(g,'I read this phrase','我唸完這一段了'):running?p(g,'Tap the beat','點拍'):p(g,'Start the beat','開始節拍');
+      mode.innerHTML=manual?p(g,'Try timed beat','切換跟拍'):p(g,'Use my own pace','用自己的速度');
+      lane.classList.toggle('selfpaced',manual);
+    }
+    function advance(){current++;if(current===chunks.length){win(g,root);return;}phase=0;near=false;lane.classList.remove('in-time');paint();}
+    paint();
+    g.frame(dt=>{
+      if(!running||manual||!g.alive()||root.dataset.won||document.hidden)return;
+      phase=(phase+dt/2.85)%1;
+      const okay=phase>=.64&&phase<=.91;
+      if(okay&&!near)tone(328,.075);
+      near=okay;lane.classList.toggle('in-time',okay);note.style.top=(12+phase*79)+'%';
+    });
+    actions(g,root,act=>{
+      if(act==='example'){running=false;phase=0;near=false;lane.classList.remove('in-time');paint();g.speak(g.word.example);return;}
+      if(act==='mode'){manual=!manual;running=false;phase=0;near=false;lane.classList.remove('in-time');paint();return;}
+      if(act!=='beat')return;
+      if(manual){advance();return;}
+      if(!running){running=true;phase=0;paint();return;}
+      if(near)advance();
+      else g.note('Tap as the phrase enters the bright band. The phrase will come around again.',
+        '片段進入亮帶時再點拍，這一段會自動再來一次。');
+    });
+  });
+
+  soundGame('sa-auction','Word Auction','單字拍賣會','🪙',
+    'Buy the definition and the example for your word. You have six coins. Wait for a lower price or pass on the wrong lots.',
+    '用六枚金幣買下目標單字的釋義和例句。你可以等降價，遇到不對的拍品就跳過。',g=>{
+    const others=rivals(g,3);
+    const lots=[{s:g.word.definition,good:true},{s:g.word.example,good:true},{s:others[0].definition},
+      {s:others[1].example},{s:others[2].definition}];
+    let market=[],index=0,price=4,coins=6,owned=[],over=false;
+    const root=board(g,'auction',focused(g)+'<div class="sa-wallet"></div><div class="sa-lot"><small></small><p lang="en"></p>'+
+      button('hear','🔊 '+p(g,'Hear lot','聽拍品'))+'</div><div class="sa-market-actions"></div><div class="sa-purchases"></div>');
+    function reset(){market=g.shuffle(lots.slice());index=0;price=4;coins=6;owned=[];over=false;draw();}
+    function draw(){
+      q(root,'.sa-wallet').innerHTML='<strong>🪙 '+coins+'</strong> <span>'+p(g,'Bought '+owned.length+' / 2','已買 '+owned.length+' / 2')+'</span>';
+      const lot=q(root,'.sa-lot'),bars=q(root,'.sa-market-actions');
+      lot.hidden=over;
+      if(over)bars.innerHTML=button('again',p(g,'Open another market','再開一場拍賣'),'sa-primary');
+      else {
+        q(lot,'small').innerHTML=p(g,'Lot '+(index+1)+' / '+market.length,'拍品 '+(index+1)+' / '+market.length);
+        q(lot,'p').textContent=market[index].s;
+        bars.innerHTML=button('buy','🪙 '+price+' · '+p(g,'Buy','買下'),'sa-primary','aria-label="'+esc('Buy / 買下 '+price)+'"')+
+          button('wait',p(g,'Wait for a discount','等降價'),'',price<=2?'disabled':'')+button('pass',p(g,'Pass','跳過'));
+      }
+      q(root,'.sa-purchases').innerHTML=owned.map(s=>'<span>✓ '+esc(s)+'</span>').join('');
+    }
+    function next(){
+      index++;price=4;
+      if(owned.length===2){win(g,root);return;}
+      if(index===market.length||coins<2){over=true;g.note('Open a fresh market. Save enough coins for both matching lots.',
+        '再開一場拍賣，預留買下兩個正確拍品的金幣。');}
+      draw();
+    }
+    reset();
+    actions(g,root,act=>{
+      if(act==='again'){reset();return;}
+      if(over)return;
+      const item=market[index];
+      if(act==='hear'){g.speak(item.s);return;}
+      if(act==='wait'){price=Math.max(2,price-1);tone(350+60*price);draw();q(root,'[data-sa=buy]')?.focus({preventScroll:true});return;}
+      if(act==='buy'){
+        if(coins<price){g.note('That price exceeds your coins. Wait for a discount or pass.','金幣不夠。可以等降價或跳過。');return;}
+        coins-=price;
+        if(item.good){owned.push(item.s);tone(620);}
+        else g.note('That lot belongs to another word. Check the meaning before bidding.','那是另一個單字的拍品。出價前先聽聽意思。');
+      }else if(act==='pass' && item.good)g.note('That was a matching lot. It can return in the next market.',
+        '剛才那個拍品符合目標，可以再開一場拍賣找回它。');
+      next();
+    });
+  });
+
+  soundGame('sa-switchboard','Signal Switchboard','電台轉接盤','☎️',
+    'Send the spoken word to the station with its definition. Set the two track switches, then send the signal.',
+    '把單字訊號送往符合釋義的電台。扳動兩個轉轍器，再發送訊號。',g=>{
+    const receivers=terms(g,3),target=receivers.findIndex(w=>w.word===g.word.word);
+    let one=target===0,two=false,flight=-1;
+    const root=board(g,'switchboard',focused(g)+'<canvas class="sa-circuit" width="620" height="178" role="img"></canvas>'+
+      '<div class="sa-patch-controls">'+button('one','')+button('two','')+button('send',p(g,'Send signal','傳送訊號'),'sa-primary')+'</div>'+
+      '<div class="sa-stations">'+receivers.map((w,i)=>button('station','<b>'+letters[i]+'</b><span>'+
+        p(g,w.definition,w.zh)+'</span><em aria-hidden="true">🔊</em>','sa-station','data-i="'+i+'"')).join('')+'</div>');
+    const c=q(root,'canvas'),ctx=c.getContext('2d');
+    const dest=()=>one?(two?2:1):0;
+    function rows(start){
+      const mid=one&&start<2?1-start:start;
+      return [start,start,mid,mid,two&&mid>0?3-mid:mid,two&&mid>0?3-mid:mid];
+    }
+    function draw(){
+      const xs=[35,145,235,338,428,567],ys=[35,89,143],paths=[];
+      if(ctx){
+        ctx.clearRect(0,0,620,178);
+        for(let start=0;start<3;start++){
+          const pts=rows(start).map((v,i)=>[xs[i],ys[v]]);paths.push(pts);
+          ctx.strokeStyle=start===0?'#66edcc':'#547a82';ctx.lineWidth=start===0?6:3;
+          ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
+        }
+        ctx.font='bold 18px sans-serif';ctx.textBaseline='middle';ctx.fillStyle='#ffe294';ctx.fillText('●',11,ys[0]);
+        for(let i=0;i<3;i++){ctx.fillStyle='#c5e0db';ctx.fillText(letters[i],578,ys[i]);}
+        if(flight>=0){
+          const f=Math.min(4.999,flight*5),j=Math.floor(f),fraction=f-j,[a,b]=[paths[0][j],paths[0][j+1]];
+          ctx.fillStyle='#ffcf62';ctx.beginPath();ctx.arc(a[0]+(b[0]-a[0])*fraction,a[1]+(b[1]-a[1])*fraction,9,0,Math.PI*2);ctx.fill();
+        }
+      }
+      c.setAttribute('aria-label','Signal route '+letters[dest()]+' / 訊號通往 '+letters[dest()]);
+      ['one','two'].forEach((id,i)=>{
+        const on=i===0?one:two,b=q(root,'[data-sa='+id+']');
+        b.innerHTML='<b>'+(i+1)+'</b> '+p(g,on?'Cross':'Straight',on?'交叉':'直走');b.setAttribute('aria-pressed',String(on));b.disabled=flight>=0;
+      });
+      q(root,'[data-sa=send]').disabled=flight>=0;
+    }
+    function arrived(){
+      flight=-1;draw();
+      if(dest()===target){win(g,root);return;}
+      g.note('Station '+letters[dest()]+' has a different meaning. Follow your signal line and try again.',
+        '電台 '+letters[dest()]+' 的意思不符合。沿著訊號線調整轉轍器再試。');
+    }
+    draw();
+    g.frame(dt=>{
+      if(flight<0||!g.alive()||root.dataset.won)return;
+      flight=Math.min(1,flight+dt/0.9);draw();if(flight>=1)arrived();
+    });
+    actions(g,root,(act,b)=>{
+      if(act==='station'){g.speak(receivers[Number(b.dataset.i)].definition);return;}
+      if(flight>=0)return;
+      if(act==='one')one=!one;if(act==='two')two=!two;
+      if(act==='send'){
+        if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){arrived();return;}
+        flight=0;tone(460);
+      }
+      draw();
+    });
+  });
+
+  soundGame('sa-loop','Loop Cutter','循環取樣剪輯','🎛️',
+    'Cut a two-word loop from the tape. Move its start and end to capture the two meanings in order.',
+    '從錄音帶剪出兩個連續的單字。移動起點和終點，依序對上兩個意思。',g=>{
+    const others=rivals(g,4),partner=others[0],pair=[g.word,partner],tape=others.slice(1);
+    const start=g.pick([0,1,2,3]);tape.splice(start,0,...pair);
+    let left=0,right=tape.length-1,reveal=false,lit=-1;
+    const playback=player(g);
+    const root=board(g,'loop','<ol class="sa-orders">'+pair.map(w=>'<li>'+p(g,w.definition,w.zh)+'</li>').join('')+'</ol>'+
+      '<div class="sa-tape"></div><div class="sa-sliders">'+['in','out'].map((name,i)=>'<label><span>'+
+      (i?p(g,'Loop end','循環終點'):p(g,'Loop start','循環起點'))+' <b data-bound="'+name+'"></b></span>'+
+      '<input type="range" data-edge="'+name+'" min="1" max="'+tape.length+'" value="'+(i?tape.length:1)+'"></label>').join('')+
+      '</div><div class="sa-row">'+button('full','▶ '+p(g,'Play tape','播放整帶'))+button('excerpt','↻ '+p(g,'Hear loop','聽取樣'))+
+      button('captions',p(g,'Word labels','單字標籤'))+button('save',p(g,'Save loop','儲存取樣'),'sa-primary')+'</div>');
+    const strip=q(root,'.sa-tape');
+    function paintTape(){
+      strip.innerHTML=tape.map((w,i)=>button('clip','<small>'+(i+1)+'</small><b aria-hidden="true">▁▅▃▇▂</b>'+
+        (reveal?'<span>'+esc(w.word)+'</span>':''),'sa-reel '+(i>=left&&i<=right?'in-loop ':'')+(i===lit?'playing':''),
+        'data-i="'+i+'" aria-label="'+esc((reveal?w.word:'Clip / 音段')+' '+(i+1))+'"')).join('');
+      q(root,'[data-bound=in]').textContent=left+1;q(root,'[data-bound=out]').textContent=right+1;
+      q(root,'[data-edge=in]').value=left+1;q(root,'[data-edge=out]').value=right+1;
+    }
+    paintTape();
+    function play(a,b){playback.play(tape.slice(a,b+1).map(w=>w.word),i=>{lit=a+i;paintTape();},()=>{lit=-1;paintTape();});}
+    g.on(root,'input',e=>{
+      if(!e.target.dataset.edge)return;
+      playback.stop();lit=-1;
+      const pos=Number(e.target.value)-1;
+      if(e.target.dataset.edge==='in'){left=pos;right=Math.max(right,left);}
+      else{right=pos;left=Math.min(left,right);}paintTape();
+    });
+    actions(g,root,(act,b)=>{
+      if(act==='full'){play(0,tape.length-1);return;}
+      if(act==='excerpt'){play(left,right);return;}
+      if(act==='clip'){const i=Number(b.dataset.i);play(i,i);return;}
+      if(act==='captions'){reveal=!reveal;b.setAttribute('aria-pressed',String(reveal));paintTape();return;}
+      if(act==='save'){
+        playback.stop();lit=-1;paintTape();
+        if(left===start && right===start+1){win(g,root);return;}
+        g.note(right-left!==1?'The loop needs exactly two clips.':'Listen again. Match the first meaning before setting the end.',
+          right-left!==1?'取樣剛好要包含兩段錄音。':'再聽一次。先對上第一個意思，再設定終點。');
+      }
+    });
+    return playback.stop;
+  });
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const A = window.Arcade;
+  function add(id,title,icon,help,play){
+    A.add({id,title,area:'field',icon,help,start(g){
+      const board = document.createElement('div');
+      board.className='field-lab field-'+id;
+      g.stage.replaceChildren(board);
+      const round=Math.max(0,Math.min(2,Number(g.round||1)-1));
+      const text=(en,zh)=>g.pair(en,zh);
+      const render=html=>{
+        const focus=board.contains(document.activeElement) && document.activeElement.dataset;
+        const key=focus?.act, idx=focus?.i;
+        board.innerHTML=html;
+        if(key) [...board.querySelectorAll('button:not(:disabled),input')].find(b=>b.dataset.act===key && b.dataset.i===idx)?.focus({preventScroll:true});
+      };
+      const button=(act,content,idx='',active=false,disabled=false)=>'<button type="button" data-act="'+act+'" data-i="'+idx+'"'+(active?' class="fld-selected" aria-pressed="true"':'')+(disabled?' disabled':'')+'>'+content+'</button>';
+      const em=s=>'<span class="fld-icon" aria-hidden="true">'+s+'</span>';
+      const head=(icon,en,zh)=>'<div class="fld-brief">'+em(icon)+'<div>'+text(en,zh)+'</div>'+button('hear','🔊 <span class="fld-sr">Listen / 朗讀</span>')+'</div>';
+      let input=()=>{}, speech='',done=false;
+      g.on(board,'click',e=>{
+        const b=e.target.closest('button[data-act]'); if(!b || !board.contains(b)||done||!g.alive())return;
+        if(b.dataset.act==='hear'){g.speak(speech);return;}
+        input(b.dataset.act,b.dataset.i);
+      });
+      function finish(){if(!done&&g.alive()){done=true;g.win();}}
+      return play({g,board,round,text,em,head,button,render,finish,note:(en,zh)=>g.note(en,zh),
+        listen:en=>{speech=en;},onInput:fn=>{input=fn;}});
+    }});
+  }
+  const arrows=['⬆','➡','⬇','⬅'];
+  const steps=[[0,-1],[1,0],[0,1],[-1,0]];
+  add('field-grid',['Map Courier','方格地圖郵差'],'🗺️',
+    ['Plan a route on the grid, then send the courier.','排好方格路線，再派出郵差。'],
+    ({g,board,round,text,em,head,button,render,finish,note,listen,onInput})=>{
+      const levels=[{start:[0,3],end:[2,1],water:[4,5,9,15]}, {start:[3,3],end:[0,1],water:[6,10,12,2]}, {start:[0,0],end:[3,2],water:[1,5,9,14]}];
+      const s=levels[round],coord=(x,y)=>'ABCD'[x]+String(y+1),target=coord(...s.end);
+      let pos=[...s.start],queue=[],active=false,index=0,elapsed=0;
+      const task='Deliver the letter to '+target+'. Stay on land.';
+      listen(task);
+      const draw=()=>render(head('✉️',task,'把信送到 '+target+'，避開水面。')+
+        '<div class="fld-course"><div class="fld-gridmap" role="img" aria-label="Map / 方格圖"><i></i>'+['A','B','C','D'].map(c=>'<i>'+c+'</i>').join('')+
+        [0,1,2,3].map(y=>'<i>'+(y+1)+'</i>'+[0,1,2,3].map(x=>{
+          const wet=s.water.includes(x+4*y),at=x===pos[0]&&y===pos[1],end=x===s.end[0]&&y===s.end[1];
+          return '<b class="'+(wet?'fld-water':end?'fld-goal':'')+'">'+(at?'🚲':end?'📮':wet?'≈':'·')+'</b>';
+        }).join('')).join('')+'</div></div><div class="fld-tape">'+(queue.map((d,i)=>'<b class="'+(i===index&&active?'fld-lit':'')+'">'+arrows[d]+'</b>').join('')||text('Route strip','路線紙帶'))+'</div>'+
+        '<div class="fld-controls">'+arrows.map((a,i)=>button('arrow',a+' <span class="fld-sr">'+['Up','Right','Down','Left'][i]+'</span>',i,false,active||queue.length>=14)).join('')+
+        button('undo',text('Undo','退一步'),'',false,active||!queue.length)+button('go',text('Deliver','出發'),'',false,active||!queue.length)+'</div>');
+      function advance(){
+        if(!active)return;
+        const d=steps[queue[index]],x=pos[0]+d[0],y=pos[1]+d[1];
+        if(x<0||x>3||y<0||y>3||s.water.includes(x+4*y)){
+          active=false;pos=[...s.start];queue.splice(index);note('Route blocked. Keep the safe steps and try a new turn.','這一步被擋住了。已留下安全路段，試試另一個轉彎。');draw();return;
+        }
+        pos=[x,y];index++;
+        if(index===queue.length){
+          active=false;
+          if(x===s.end[0]&&y===s.end[1]){draw();finish();return;}
+          note('You reached '+coord(x,y)+'. Add more steps to reach '+target+'.','你到達 '+coord(x,y)+'。再加幾步到 '+target+'。');
+          pos=[...s.start];
+        }
+        draw();
+      }
+      function handle(action,i){
+        if(active)return;
+        if(action==='arrow'&&queue.length<14)queue.push(+i);
+        if(action==='undo')queue.pop();
+        if(action==='go'&&queue.length){index=0;elapsed=.4;active=true;pos=[...s.start];}
+        draw();
+      }
+      onInput(handle);
+      g.frame(dt=>{if(active && (elapsed+=dt)>=.29){elapsed=0;advance();}});
+      g.on(board,'keydown',e=>{const i=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key);if(i>=0){e.preventDefault();handle('arrow',i);}});
+      draw();
+    });
+
+  add('field-budget',['Town Council','小鎮議事廳'],'🏘️',
+    ['Spend the town’s tokens on the projects that meet its needs.','用有限經費完成鎮上最需要的工程。'],
+    ({round,text,em,head,button,render,finish,note,listen,onInput})=>{
+      const cases=[
+        {story:['Rain washed soil into the creek. Plant two rows of grass and install one litter bin.','雨水把泥土沖進小溪。種兩排草來護土，再設一個垃圾桶。'],projects:[['🌾','Grass row','護土草帶'],['🗑️','Litter bin','垃圾桶'],['🎡','Ferris wheel','摩天輪']],need:[2,1,0]},
+        {story:['The library roof leaks in two places. The park has room for one shade tree.','圖書館屋頂有兩處漏水，公園還缺一棵遮蔭樹。'],projects:[['🌳','Shade tree','遮蔭樹'],['🛠️','Roof repair','修補屋頂'],['🎆','Fireworks','煙火']],need:[1,2,0]},
+        {story:['Farmers need one water tank. Two muddy paths need gravel so people can use them.','農民需要一座蓄水槽。有兩條泥路要鋪碎石才方便通行。'],projects:[['🎈','Balloon arch','氣球拱門'],['🚰','Water tank','蓄水槽'],['🪨','Gravel path','碎石路']],need:[0,1,2]}];
+      const v=cases[round],spent=[0,0,0],left=()=>3-spent.reduce((a,b)=>a+b,0);listen(v.story[0]);
+      function draw(){render(head('🏛️',...v.story)+'<div class="fld-budget-balance">🪙 '+left()+' / 3</div><div class="fld-triple">'+v.projects.map(([icon,en,zh],i)=>
+        '<section>'+em(icon)+'<b>'+text(en,zh)+'</b><div class="fld-pips">'+('●'.repeat(spent[i])+'○'.repeat(3-spent[i]))+'</div><div>'+button('minus','− <span class="fld-sr">'+en+'</span>',i,false,!spent[i])+button('plus','+ <span class="fld-sr">'+en+'</span>',i,false,!left())+'</div></section>').join('')+'</div><div class="fld-controls">'+button('fund',text('Fund the projects','執行預算'),'',false,left()>0)+'</div>');}
+      onInput((act,i)=>{i=+i;if(act==='plus'&&left())spent[i]++;if(act==='minus'&&spent[i])spent[i]--;if(act==='fund'){if(v.need.every((n,j)=>spent[j]===n)){finish();return;}const j=v.need.findIndex((n,k)=>spent[k]<n);note('The town still needs more for '+v.projects[j][1]+'. Move a token.','「'+v.projects[j][2]+'」的經費還不夠，挪一枚金幣過來。');}draw();});draw();
+    });
+
+  add('field-time',['Time Machine','時光放映機'],'🕰️',
+    ['Tune the time machine to recover a historic scene.','依據檔案線索校準年份，找回歷史畫面。'],
+    ({g,board,round,text,em,head,button,render,finish,note,listen,onInput})=>{
+      const events=[
+        [1903,'🛩️','The Wright brothers made a powered, controlled airplane flight in 1903. Set the year to see it.','萊特兄弟在 1903 年完成有動力、可控制的飛行。調到那一年去看看。','Orville and Wilbur Wright','奧維爾與威爾伯．萊特'],
+        [1921,'👩🏾‍✈️','In 1921 Bessie Coleman earned a pilot license in France. Find her year in the archive.','貝西．科爾曼於 1921 年在法國取得飛行執照。找到這一年的檔案。','Bessie Coleman','貝西．科爾曼'],
+        [1898,'🔬','Marie and Pierre Curie announced the discovery of radium in 1898. Find that year.','瑪麗與皮耶．居禮在 1898 年宣布發現鐳。找到那一年的資料。','Marie and Pierre Curie','瑪麗與皮耶．居禮']];
+      const [target,icon,en,zh,name,nzh]=events[round];let year=[1911,1909,1906][round];listen(en);
+      function draw(){render(head('🎞️',en,zh)+'<div class="fld-archive"><div class="fld-portrait">'+em(icon)+'</div><div><small>'+text('Archive reel','歷史膠卷')+'</small><h3>'+text(name,nzh)+'</h3><output>'+year+'</output></div></div>'+
+        '<label class="fld-slider">'+text('Set the year','設定年份')+'<input type="range" data-act="year" min="1895" max="1925" value="'+year+'"></label><div class="fld-controls">'+[-5,-1,1,5].map(n=>button('step',(n>0?'+':'')+n,n)).join('')+button('project',text('Project scene','放映畫面'))+'</div>');}
+      onInput((a,i)=>{if(a==='step'){year=Math.min(1925,Math.max(1895,year+(+i)));draw();}if(a==='project'){if(year===target)finish();else if(year<target)note('Too early. Turn forward in time.','太早了，把年份往後調。');else note('Too late. Turn back in time.','太晚了，把年份往前調。');}});
+      g.on(board,'input',e=>{if(e.target.dataset.act==='year'){year=Number(e.target.value);board.querySelector('output').textContent=year;}});draw();
+    });
+
+  add('field-weather',['Biome Weather Lab','棲地氣象艙'],'🌦️',
+    ['Set the climate. Watch how temperature and rainfall change the habitat.','調整氣溫和降水，觀察環境如何改變。'],
+    ({round,text,em,head,button,render,finish,note,listen,onInput})=>{
+      const climates=[['A tropical rain forest needs warm air and lots of rain.','熱帶雨林又暖又多雨。',2,2,'🦜'],['Make a hot desert for a cactus. Keep the air hot and the rain very low.','替仙人掌建立炎熱的沙漠，氣溫高而降水稀少。',2,0,'🌵'],['Make a cold Arctic desert. It is cold and gets very little rain or snow.','建立寒冷的北極荒漠，氣溫很低，雨雪也很少。',0,0,'🦊']];
+      const [en,zh,wantT,wantR,animal]=climates[round];let temp=1,rain=1;listen(en);
+      const temps=['−12°C','12°C','28°C'],rains=['10 cm','85 cm','240 cm'];
+      function draw(){const scene=temp===0?'🏔️':rain===0?'🏜️':rain===2?'🌴':'🌳';
+        render(head('🌦️',en,zh)+'<div class="fld-biome env-'+temp+' rain-'+rain+'"><span>'+(['☀️','🌥️','🌧️'][rain])+'</span><b>'+scene+scene+scene+'</b><i>'+animal+'</i></div><div class="fld-twocol">'+
+        [[text('Typical temperature','代表氣溫'),temps,temp,'temp'],[text('Water per year','年降水量'),rains,rain,'rain']].map(([name,labels,i,act])=>'<section><b>'+name+'</b><div class="fld-dial">'+button(act,'−',-1,false,i===0)+'<output>'+labels[i]+'</output>'+button(act,'+',1,false,i===2)+'</div></section>').join('')+'</div><div class="fld-controls">'+button('test',text('Test the habitat','測試棲地'))+'</div>');}
+      onInput((a,i)=>{if(a==='temp')temp=Math.max(0,Math.min(2,temp+(+i)));if(a==='rain')rain=Math.max(0,Math.min(2,rain+(+i)));if(a==='test'){if(temp===wantT&&rain===wantR){finish();return;}if(temp!==wantT)note(temp<wantT?'Make the air warmer.':'Make the air colder.',temp<wantT?'氣溫要再高些。':'氣溫要再低些。');else note(rain<wantR?'This habitat needs more rain.':'This habitat needs less rain or snow.',rain<wantR?'這種棲地需要更多雨水。':'這種棲地需要更少的雨雪。');}draw();});draw();
+    });
+
+  add('field-energy',['Energy Relay','能量接力站'],'☀️',
+    ['Move energy from sunlight through a living food chain.','讓陽光的能量透過食物鏈傳遞。'],
+    ({round,text,em,head,button,render,finish,note,listen,onInput})=>{
+      const chains=[
+        [['🌱','Grass','草'],['🦗','Grasshopper','蚱蜢'],['🐸','Frog','青蛙']],
+        [['🌿','Leaves','葉子'],['🐛','Caterpillar','毛毛蟲'],['🐦','Songbird','鳴禽']],
+        [['🌾','Grass','草'],['🐇','Rabbit','兔子'],['🦊','Fox','狐狸']]];
+      const c=chains[round],stock=[3,0,0,0],need=2;
+      const task='Help the '+c[2][1].toLowerCase()+' get two energy tokens. Plants capture sunlight. Animals get energy by eating.';
+      const ztask='把兩枚能量送到'+c[2][2]+'。植物靠日照獲得能量，動物靠取食獲得能量。';
+      listen(task);let pulse=-1;
+      function draw(){render(head('🔋',task,ztask)+'<div class="fld-chain">'+[['☀️','Sunlight','陽光'],...c].map(([ic,en,zh],i)=>'<section class="'+(pulse===i?'fld-pulse':'')+'">'+em(ic)+'<b>'+text(en,zh)+'</b><div class="fld-energy-pips">'+('●'.repeat(stock[i])||'–')+'</div></section>').join('')+'</div><div class="fld-actions">'+
+        [text('Catch sunlight','吸收陽光'),text(c[1][1]+' eats','讓'+c[1][2]+'進食'),text(c[2][1]+' eats','讓'+c[2][2]+'進食')].map((l,i)=>button('send',l,i)).join('')+'</div>');}
+      onInput((a,i)=>{if(a!=='send')return;i=+i;if(!stock[i]){const source=i===0?['sunlight','陽光']:c[i-1].slice(1);note('No energy here yet. Start with '+source[0]+'.','這一站還沒有能量，先從'+source[1]+'補充。');return;}stock[i]--;stock[i+1]++;pulse=i+1;draw();if(stock[3]>=need)finish();});draw();
+    });
+
+  add('field-coast',['Coastline Crane','海岸清理吊臂'],'🛟',
+    ['Move the crane above litter. Leave living things on the shore.','操作吊臂撿走垃圾，讓生物留在岸邊。'],
+    ({g,board,round,text,em,head,button,render,finish,note,listen,onInput})=>{
+      const sets=[
+        [['🥤','Cup','飲料杯',1],['🦀','Crab','螃蟹',0],['🥫','Can','空罐',1],['🐚','Living snail','活海螺',0],['🪼','Jellyfish','水母',0]],
+        [['🦞','Lobster','龍蝦',0],['🛍️','Plastic bag','塑膠袋',1],['🐢','Turtle','海龜',0],['🍼','Lost bottle','廢棄瓶子',1],['🐟','Fish','魚',0]],
+        [['🧃','Drink box','飲料盒',1],['🐟','Fish','魚',0],['🦀','Crab','螃蟹',0],['🐢','Turtle','海龜',0],['🛞','Old tire','廢輪胎',1]]];
+      const items=sets[round],removed=new Set();let slot=2;
+      const task='Keep this shore safe. Lift two pieces of litter and leave the animals in place.';
+      listen(task);
+      function draw(){render(head('🛟',task,'保護這片海岸。吊走兩件垃圾，把動物留在原地。')+
+        '<div class="fld-shore"><div class="fld-rail"><span style="left:'+((slot+.5)*20)+'%">🏗️</span></div><div class="fld-beach-items">'+items.map(([ic,en,zh],i)=>button('aim',removed.has(i)?'✓':em(ic)+'<small>'+text(en,zh)+'</small>',i,i===slot,removed.has(i))).join('')+'</div></div><div class="fld-controls">'+button('left','← <span class="fld-sr">Left</span>','',false,slot===0)+button('grab',text('Lower hook','放下吊鉤'))+button('right','→ <span class="fld-sr">Right</span>','',false,slot===4)+'<output>♻️ '+removed.size+' / 2</output></div>');}
+      function act(a,i){if(a==='aim')slot=+i;if(a==='left')slot=Math.max(0,slot-1);if(a==='right')slot=Math.min(4,slot+1);if(a==='grab'){if(removed.has(slot))return;if(!items[slot][3]){note('This animal belongs here. Move the hook to litter.','這是棲息在此的動物，請把吊鉤移向垃圾。');return;}removed.add(slot);}draw();if(removed.size===2)finish();}
+      g.on(board,'keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();act(e.key==='ArrowLeft'?'left':'right');}});onInput(act);draw();
+    });
+
+  add('field-strata',['Rock Record Bridge','地層證據橋'],'🪨',
+    ['Join two samples that give evidence of the same ancient habitat.','從兩側剖面連出能證明同一古環境的化石。'],
+    ({round,text,em,head,button,render,finish,note,listen,onInput})=>{
+      // A layer with no fossil is visible in only one of the river-cut exposures.
+      const beds={
+        sea:[['🐚','Sea snail shell','海螺化石'],['🪸','Ancient coral','古珊瑚化石']],
+        woods:[['🍃','Forest fern print','林下蕨葉痕'],['🪵','Forest tree trunk','森林樹幹化石']],
+        lake:[['🐟','Freshwater fish fossil','淡水魚化石'],['🐌','Lake snail shell','湖螺化石']],
+        bare:[['🪨','Plain rock','未見化石'],['🪨','Plain rock','未見化石']]};
+      const pairs=[['sea','The land was once under the sea.','這裡曾經是海洋。'],['woods','A forest once grew here.','這裡曾經有森林。'],['lake','A freshwater lake was once here.','這裡曾經有淡水湖。']];
+      const [needed,claim,zclaim]=pairs[round];
+      const left=['woods','lake','sea'],right=['woods','bare','lake','sea'];
+      let selected=[null,null];listen(claim+' Find one fossil on each cliff that supports this claim.');
+      function draw(){render(head('🪨',claim+' Find evidence on both cliffs.',zclaim+' 兩邊各找一件支持這個說法的化石。')+
+        '<div class="fld-strata">'+[left,right].map((list,side)=>'<section><h4>'+text(side?'East cliff':'West cliff',side?'東岩壁':'西岩壁')+'</h4>'+list.map((bed,i)=>{
+          const [ic,en,zh]=beds[bed][side];return '<div class="bed-'+bed+'">'+button('sample',em(ic)+text(en,zh),side+'-'+i,selected[side]===i)+'</div>';}).join('')+'</section>').join('<span class="fld-river" aria-hidden="true">≈</span>')+'</div><div class="fld-controls">'+button('bridge',text('Link the evidence','連接兩份證據'),'',false,selected.some(i=>i===null))+'</div>');}
+      onInput((a,i)=>{if(a==='sample'){const [side,j]=i.split('-').map(Number);selected[side]=j;draw();}if(a==='bridge'){if(left[selected[0]]===needed&&right[selected[1]]===needed){finish();return;}note('Look at what each fossil used to be. Its habitat matters more than its height on the cliff.','看看化石原本是什麼生物。牠住過哪裡，比岩層現在的高度更重要。');}});draw();
+    });
+
+  add('field-press',['Field Notes Press','野外小報社'],'📰',
+    ['Edit an original report. Print only details that support its headline.','編輯原創觀察報導，將支持主題的證據送印。'],
+    ({round,text,head,button,render,finish,note,listen,onInput})=>{
+      const reports=[
+        [['Eagle parents care for their young','親鷹照顧幼鷹'],[['The adult brings fish to the nest.','成鷹把魚帶回巢裡。',1],['I wear green boots.','我穿著綠色雨靴。',0],['The adult keeps the chicks warm.','成鷹替幼鷹保暖。',1]]],
+        [['The pond gives frogs what they need','池塘供應青蛙生活所需'],[['My notebook has blue lines.','我的筆記本有藍色橫線。',0],['Insects in the pond give frogs food.','池塘裡的昆蟲是青蛙的食物。',1],['Reeds give frogs a place to hide.','蘆葦是青蛙躲藏的地方。',1]]],
+        [['Neighbors protect the beach','居民一起保護海灘'],[['Neighbors pick up plastic bags.','居民撿起塑膠袋。',1],['They keep people away from turtle nests.','他們引導遊客遠離海龜巢。',1],['My bus has four wheels.','我的公車有四個輪子。',0]]]];
+      const [title,lines]=reports[round];const clipped=new Set();
+      listen(title[0]+'. '+lines.map(l=>l[0]).join(' '));
+      function draw(){render(head('✂️','Clip two details for the headline. You can tap a clipping to return it.','為標題剪下兩則相關細節。再點一次就能放回。')+
+        '<div class="fld-newspaper"><small>'+text('Original field report','原創觀察短文')+'</small><h3>'+text(...title)+'</h3><div class="fld-copy">'+lines.map(([en,zh],i)=>clipped.has(i)?'<div class="fld-cutout">✂</div>':button('clip',text(en,zh),i)).join('')+'</div><div class="fld-clips">'+[...clipped].map(i=>button('clip',text(lines[i][0],lines[i][1]),i,true)).join('')+'</div></div><div class="fld-controls">'+button('print',text('Print this edition','印製小報'),'',false,clipped.size!==2)+'</div>');}
+      onInput((a,i)=>{i=+i;if(a==='clip'){if(clipped.has(i))clipped.delete(i);else if(clipped.size===2)note('Return one clipping to make room.','先放回一則剪報騰出空間。');else clipped.add(i);draw();}if(a==='print'){if([...clipped].length===2 && [...clipped].every(j=>lines[j][2]))finish();else note('One detail belongs in a different report. Read the headline and return that clipping.','其中一則與標題無關。重讀標題，放回那張剪報。');}});draw();
+    });
+
+  add('field-theatre',['Pocket Playhouse','口袋劇場'],'🎭',
+    ['Read a tiny original play. Cast the actor, set the stage, and perform the event.','讀原創短劇、選角、設景，再演出文中發生的事。'],
+    ({g,round,text,em,head,button,render,finish,note,listen,onInput})=>{
+      const casts=[['🦊','Fox','狐狸'],['🐇','Rabbit','兔子'],['🐢','Turtle','烏龜']];
+      const sets=[['🌳','Woods','林地'],['🌾','Meadow','草地'],['🪷','Pond','池塘']];
+      const cues=[['🔔','Ring the bell','搖鈴'],['🧺','Lift the basket','提起籃子'],['🍃','Push the leaf','推動葉子']];
+      const plays=[
+        [['Fox waits in the meadow. When her friend arrives, Fox rings a bell.','狐狸在草地等朋友。朋友抵達時，狐狸搖響鈴鐺。'],[0,1,0]],
+        [['At the pond, Rabbit spots a basket on the path. He lifts it so the ducklings can pass.','在池塘邊，兔子看到步道上的籃子。他將籃子提起來，讓小鴨通過。'],[1,2,1]],
+        [['Turtle stops in the woods. A leaf blocks a little ant. Turtle pushes the leaf away.','烏龜在林地停下來。一片葉子擋住小螞蟻，烏龜把葉子推開。'],[2,0,2]]];
+      const [story,correct]=plays[round];let step=0,picks=[null,null,null];listen(story[0]);
+      const titles=[['Cast the lead','選擇主角'],['Roll in the backdrop','推入布景'],['Give the action cue','下達動作指令']];
+      const trays=[casts,sets,cues].map(items=>g.shuffle(items.map((_,i)=>i)));
+      function draw(){render(head('📜',...story)+'<div class="fld-theatre"><span class="fld-curtain"></span><div class="fld-backdrop">'+(picks[1]===null?'':sets[picks[1]][0].repeat(3))+'</div><div class="fld-actor">'+(picks[0]===null?'✦':casts[picks[0]][0])+'</div><div class="fld-prop">'+(picks[2]===null?'':cues[picks[2]][0])+'</div></div>'+
+        '<div class="fld-cue"><b>'+(step+1)+'/3 · '+text(...titles[step])+'</b><div class="fld-actions">'+trays[step].map(i=>{const [ic,en,zh]=[casts,sets,cues][step][i];return button('stage',em(ic)+text(en,zh),i);}).join('')+'</div></div>');}
+      onInput((a,i)=>{if(a!=='stage')return;i=+i;if(i!==correct[step]){const hints=[['Who does the action?','是誰做了這個動作？'],['Where does it happen?','故事發生在哪裡？'],['What does the character actually do?','角色在故事裡實際做了什麼？']];note(...hints[step]);return;}picks[step]=i;if(step===2){draw();finish();return;}step++;draw();});draw();
+    });
+
+  add('field-library',['Library Dispatch','故事書分送站'],'📚',
+    ['Turn the library sorter and send each original passage to its genre shelf.','轉動分類台，讓每段原創文字前往合適的文體書架。'],
+    ({g,round,text,em,head,button,render,finish,note,listen,onInput})=>{
+      const shelves=[['🦉','Fable','寓言'],['🛩️','Narrative nonfiction','敘事類非虛構'],['📖','Expository text','說明文']];
+      const stories=[
+        [['Crow laughs at slow Snail. Then Snail finds the lost seed. Crow learns to value every helper.','烏鴉取笑慢吞吞的蝸牛。蝸牛卻找到了遺失的種子。烏鴉學會珍惜每位幫手。',0],
+         ['In 1903, Orville Wright lay on the Flyer. The engine started, and the airplane lifted off.','1903 年，奧維爾．萊特趴在飛行者一號上。引擎啟動，飛機升空了。',1],
+         ['A globe is a round model of Earth. It shows land and water on a curved surface.','地球儀是地球的球形模型，在曲面上呈現陸地和水域。',2]],
+        [['Frog kept all the shade for herself. When she shared it, she gained a friend.','青蛙獨占陰涼處。後來她願意分享，也因此交到一位朋友。',0],
+         ['Bessie Coleman traveled to France to learn to fly. In 1921, she earned her pilot license.','貝西．科爾曼前往法國學飛行。1921 年，她取得了飛行執照。',1],
+         ['A pond holds still water. Frogs use its plants for shelter and find insects there.','池塘裡是平靜的水。青蛙在水生植物中藏身，也在那裡找到昆蟲。',2]],
+        [['Fox hid the last apple. When a storm came, Mouse shared her food. Fox learned to share, too.','狐狸藏起最後一顆蘋果。暴風雨來臨時，老鼠分享食物，狐狸也學會了分享。',0],
+         ['Marie Curie studied a mineral with Pierre. In 1898, they announced that they had found radium.','瑪麗．居禮與皮耶研究礦物。1898 年，兩人宣布發現了鐳。',1],
+         ['Earth has layers. The crust is thin. The mantle below it is much thicker.','地球有分層。地殼很薄，下方的地函厚得多。',2]]];
+      const parcels=g.shuffle(stories[round].slice());let index=0,shelf=0;const sent=[0,0,0];
+      const clues=[['A made-up story teaches a lesson.','虛構故事教人一個道理。'],['It tells true events in order.','依照順序敘述真實發生的事件。'],['It explains facts about a topic.','用事實解釋一個主題。']];
+      function draw(){const passage=parcels[index];listen(passage[0]);render(head('📘',passage[0],passage[1])+'<div class="fld-library"><div class="fld-shelves">'+shelves.map(([ic,en,zh],i)=>'<section class="'+(i===shelf?'fld-current':'')+'">'+em(ic)+'<b>'+text(en,zh)+'</b><small>'+('▣'.repeat(sent[i])||'—')+'</small></section>').join('')+'</div><div class="fld-chute" style="--slot:'+shelf+'">📗</div></div><div class="fld-controls">'+button('turn','← <span class="fld-sr">Previous shelf</span>',-1)+button('send',text('Send book','送出書本'))+button('turn','→ <span class="fld-sr">Next shelf</span>',1)+'<output>'+index+' / 3</output></div>');}
+      onInput((a,i)=>{if(a==='turn'){shelf=(shelf+(+i)+3)%3;draw();return;}if(a==='send'){const correct=parcels[index][2];if(shelf!==correct){note(...clues[correct]);return;}sent[shelf]++;index++;if(index===parcels.length){finish();return;}draw();}});draw();
+    });
 })();
 
 </script>
@@ -4415,6 +5382,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if(view==='simulator'){const list=words.map(w=>w.word);const n=Math.max(0,list.findIndex(w=>encodeURIComponent(w)===id));const end=()=>{location.hash='home';};closeSimulator=SkySimulator.open(['Island airstrip','海島機場'],Math.floor(Math.random()*90),()=>{location.hash='simulator/'+encodeURIComponent(list[(n+1)%list.length]);},end,list[n]);}
     pageTitle(current,id);
     if(page){root.focus({preventScroll:true});window.scrollTo(0,0);}
+    if(view==='hangar')root.querySelector('.arc-catalog')?.scrollIntoView({block:'start'});
     page=current;previousHash=location.hash||'#home';
     updateMusic();
   }

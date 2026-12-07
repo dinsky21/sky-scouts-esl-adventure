@@ -9,11 +9,12 @@
     const holder=document.createElement('div');holder.className='aka-letterline';holder.setAttribute('aria-hidden','true');
     const targetLabel=document.createElement('span');targetLabel.className='aka-next';
     targetLabel.setAttribute('role','status');
-    const audio=document.createElement('button');audio.type='button';audio.className='aka-hear';audio.textContent='♪';
-    audio.setAttribute('aria-label',window.Guide?.label?.('Hear '+g.word.word,'聽 '+g.word.word+' 的發音')||'Hear word');
+    const audio=document.createElement('button');audio.type='button';audio.className='aka-hear';audio.innerHTML='♪ '+g.pair('Hear word','聽單字');
     g.on(audio,'click',()=>g.speak(g.word.word));
-    strip.append(holder,targetLabel,audio);
-    let pos=0,finished=false;
+    const hint=document.createElement('button');hint.type='button';hint.className='aka-hear';hint.hidden=g.round!==3;hint.innerHTML=g.pair('Hint','提示');
+    g.on(hint,'click',()=>{if(!finished){hinted=true;update();}});
+    strip.append(holder,targetLabel,audio,hint);
+    let pos=0,finished=false,hinted=false;
     const tiles=[];
     for(const symbol of g.word.word.toUpperCase()){
       if(symbol===' '){const gap=document.createElement('i');gap.className='aka-space';holder.append(gap);continue;}
@@ -49,11 +50,17 @@
     g.on(window,'keyup',e=>{const id=keys.get(e.code);if(id)release(id,'k'+e.code);});
     panel.append(strip,canvas,dpad);g.stage.replaceChildren(panel);
     function update() {
-      tiles.forEach((tile,i)=>{tile.className=i<pos?'aka-filled':i===pos?'aka-current':'';});
-      targetLabel.innerHTML=pos===letters.length?'✓':g.pair('Next','下一個')+' <b>'+letters[pos]+'</b>';
+      const showNext=g.round!==3||hinted;
+      tiles.forEach((tile,i)=>{
+        tile.className=i<pos?'aka-filled':i===pos?'aka-current':'';
+        tile.textContent=g.round===1||i<pos||(i===pos&&showNext)?letters[i]:'·';
+      });
+      targetLabel.innerHTML=pos===letters.length?'✓':showNext?g.pair('Next','下一個')+' <b>'+letters[pos]+'</b>':g.pair('Spell by ear','聽音拼字');
+      hint.disabled=hinted||pos===letters.length;
       strip.dataset.index=pos;strip.dataset.target=letters[pos]||'';
     }
     update();
+    if(g.round===3)g.speak(g.word.word);
     return {
       ctx:canvas.getContext('2d'),canvas,w:600,h:340,buttons,
       index:()=>pos,next:()=>letters[pos],done:()=>finished||!g.alive(),
@@ -66,9 +73,15 @@
       },
       hit(ch) {
         if(finished||!g.alive())return false;
-        if(String(ch).toUpperCase()!==letters[pos]){g.note('Look for '+letters[pos]+'.','找 '+letters[pos]+'，再試一次。');return false;}
-        pos++;update();
-        if(pos===letters.length){finished=true;clear();g.win();}else g.note('Next letter: '+letters[pos]+'!','接下來找 '+letters[pos]+'！');
+        if(String(ch).toUpperCase()!==letters[pos]){
+          if(g.round===3&&!hinted)g.note('Try another letter. Hear the word again or tap Hint.','換一個字母；可再聽一次單字或點提示。');
+          else g.note('Look for '+letters[pos]+'.','找 '+letters[pos]+'，再試一次。');
+          return false;
+        }
+        pos++;hinted=false;update();
+        if(pos===letters.length){finished=true;clear();g.win();}
+        else if(g.round===3)g.note('Letter found! Keep spelling.','答對這一個字母了，繼續拼。');
+        else g.note('Next letter: '+letters[pos]+'!','接下來找 '+letters[pos]+'！');
         return true;
       },
       status:(en,zh)=>g.note(en,zh)
@@ -285,6 +298,7 @@
     }
   });
 })();
+
 (() => {
   'use strict';
   const limit=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -307,6 +321,7 @@
     c.beginPath();c.lineCap='round';c.strokeStyle=color;c.lineWidth=width;c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
   }
   Arcade.add({
+    // Mechanics reference: https://github.com/Farama-Foundation/Gymnasium/blob/main/gymnasium/envs/box2d/lunar_lander.py
     id:'action-lander', title:['Moon Mail','月球郵差'], area:'action', icon:'🚀',
     help:['Steer to the pad with the next letter. Hold the main engine to slow down before touchdown.','飛向下一個字母的停機坪，著陸前按住主引擎減速。'],
     start(g){
@@ -365,6 +380,7 @@
     }
   });
   Arcade.add({
+    // Mechanics reference: https://github.com/XY-Yue/DoodleJump
     id:'action-spring',title:['Canopy Springs','樹冠彈簧'],area:'action',icon:'🍄',
     help:['Jump onto the mushroom marked with the next letter. Steer in the air to land on its cap.','跳上標有下一個字母的蘑菇，在空中左右移動來對準菇傘。'],
     start(g){
@@ -440,6 +456,7 @@
     }
   });
   Arcade.add({
+    // Mechanics reference: https://github.com/k4zmu2a/SpaceCadetPinball/blob/master/SpaceCadetPinball/TFlipper.cpp and https://github.com/k4zmu2a/SpaceCadetPinball/blob/master/SpaceCadetPinball/TBumper.cpp
     id:'action-pinball',title:['Comet Pinball','彗星彈珠台'],area:'action',icon:'🪐',
     help:['When the ball reaches the paddles, flip it toward the bumper with the next letter. The ball comes back for another shot.','球回到下方翻板時，朝下一個字母的碰碰墊擊球。球會回來，可以再試。'],
     start(g){
@@ -518,6 +535,7 @@
     }
   });
 })();
+
 (() => {
 'use strict';
   const limit = (v,lo,hi) => Math.min(hi,Math.max(lo,v));
@@ -537,6 +555,7 @@
     const release=e=>{if(e.pointerId===id){id=null;onEnd?.();}};
     g.on(k.canvas,'pointerup',release);g.on(k.canvas,'pointercancel',release);g.on(k.canvas,'lostpointercapture',release);k.canvas.style.touchAction='none';
   }
+  // Mechanics reference: https://github.com/bridge-mind/tideline
   Arcade.add({
     id:'action-fishing',title:['Lantern Lake','燈影湖釣字'],area:'action',icon:'🎣',
     help:['Steer the boat above the next letter fish. Cast once, then reel it back after it bites.','把船移到下一個字母魚的上方，按一下拋鉤，魚咬鉤後再按一下收線。'],
@@ -598,18 +617,19 @@
           else if(hookY>=310){mode='up';}
         }else if(mode==='up'){
           hookY-=201*dt;hookX+=(boat+15-hookX)*Math.min(1,dt*3);
-          if(hookY<=79){mode='ready';if(caught){const ch=caught.ch;caught=null;flash=1;const ok=k.hit(ch);if(ok){wave++;if(!k.done())stock();}else k.status('Release that fish. Look for '+k.next()+'.','把牠放回水裡，再找 '+k.next()+'。');}}
+          if(hookY<=79){mode='ready';if(caught){const ch=caught.ch;caught=null;flash=1;const ok=k.hit(ch);if(ok){wave++;if(!k.done())stock();}else k.status('Release that fish and try a different letter.','把牠放回水裡，再找另一隻字母魚。');}}
         }
         if(!k.done())draw(clock);
       });draw(0);
     }
   });
+  // Mechanics reference: https://github.com/tuler/slalom
   Arcade.add({
     id:'action-slalom',title:['Alpine Slalom','雪峰迴轉賽'],area:'action',icon:'⛷️',
     help:['Steer between the two poles under the next letter. Hold Brake for a slower turn.','滑進下一個字母下方的兩根旗桿之間；按住煞車可放慢轉彎。'],
     start(g) {
       const k=ActionKit.build(g,{theme:'#386da9',controls:[...sideControls(),control('brake',['Brake','煞車'],['Space','ArrowDown'])]});
-      const c=k.ctx;let x=300,vx=0,aim=null,t=0,gateY=54,travel=0,wave=0,choices=[],centers=[],spark=0;
+      const c=k.ctx;let x=300,vx=0,aim=null,gateY=54,travel=0,wave=0,choices=[],centers=[],spark=0;
       const skiy=263;
       function resetGates(){
         choices=k.options(3);
@@ -669,7 +689,7 @@
         if(spark>0){for(let i=0;i<9;i++){const a=i*.8;ball(c,x+Math.cos(a)*(32-18*spark),skiy-22+Math.sin(a)*(32-18*spark),2+spark,2+spark,'#e5b64b');}}
       }
       g.frame(dt=>{
-        if(k.done())return;dt=Math.min(dt,.06);t+=dt;
+        if(k.done())return;dt=Math.min(dt,.06);
         const pressed=Number(k.held('right'))-Number(k.held('left'));
         if(pressed)aim=null;
         const target=pressed*269+(aim===null?0:limit((aim-x)*6,-269,269));
@@ -680,14 +700,15 @@
           const i=centers.findIndex(cx=>Math.abs(cx-x)<51);
           if(i>=0){
             if(k.hit(choices[i]))spark=1;
-            else k.status('Aim for '+k.next()+' on the next pass.','下個旗門瞄準 '+k.next()+'。');
-          }else k.status('Pass between the two poles marked '+k.next()+'.','滑進標示 '+k.next()+' 的兩根旗桿之間。');
+            else k.status('Aim for a different letter gate on the next pass.','下次試著滑進另一個字母旗門。');
+          }else k.status('Steer between both poles to pass through a gate.','從兩根旗桿之間滑過才算通過旗門。');
           if(k.done())return;wave++;resetGates();
         }
         draw();
       });draw();
     }
   });
+  // Mechanics reference: https://github.com/PrimitiveOS/kindle-primitive-switchyard
   Arcade.add({
     id:'action-rail',title:['Cedar Junction','杉林轉轍站'],area:'action',icon:'🚂',
     help:['Set switches A and B to send the cart to the next letter depot. Dispatch when the rails line up.','切換 A、B 兩個道岔，使軌道通往下一個字母車站，接著發車。'],
@@ -790,7 +811,7 @@
               const dest=cart===1?0:cart===3?1:2;
               dist=tracks[cart].length;rolling=false;wait=.52;
               if(k.hit(letters[dest])){if(k.done())return;edge++;letters=k.options(3);aDown=edge%2===1;bDown=edge%3===1;}
-              else k.status('Try a different route to '+k.next()+'.','重新設定道岔，前往 '+k.next()+' 車站。');
+              else k.status('Check the switches and try a different depot.','重新設定道岔，讓列車通往另一個車站。');
             }
           }
         }
