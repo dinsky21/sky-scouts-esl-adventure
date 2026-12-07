@@ -300,7 +300,7 @@
       action.pool[action.pool.indexOf('a')] = 'A';
     }
     host.innerHTML = '<div class="sm-spell-layout"><div class="sm-spell-panel">' + panelTitle('Connect the stars','連起單字星座',audioButton(descriptors.spelling.instruction,'Hear directions','聽指令')) +
-      '<div class="sm-chart-mode"><button type="button" class="sm-secondary" data-chart-mode></button><span data-chart-energy></span></div><div class="sm-stars"><div class="sm-spell-hint"><span class="sm-label">' + G('Word clue','無線電線索') + '</span><p>' + G(w.definition,w.zh) + '</p></div><div class="sm-slots" role="group" ' + aria('Letters collected','已排列的字母') + ' data-slots></div>' +
+      '<div class="sm-chart-mode"><button type="button" class="sm-secondary" data-chart-mode></button><span data-chart-energy></span></div><div class="sm-stars"><div class="sm-spell-hint"><span class="sm-label">' + G('Word clue','無線電線索') + '</span><p>' + G(w.definition,w.zh) + '</p></div><div class="sm-slots" role="group" ' + aria('Letters collected','已排列的字母') + ' data-slots></div><button type="button" class="sm-secondary sm-relaunch" data-relaunch hidden>🔊 ' + G('Hear word and retry this stretch','重聽單字，再飛這一段') + '</button>' +
       '<div class="sm-star-frame"><div class="sm-flight-stage" data-flight-view="spelling"></div><div class="sm-starpool" role="group" ' + aria('Letter stars','選取字母星星') + '><svg class="sm-constellation" aria-hidden="true"><polyline fill="none" stroke="#f8d77a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"></polyline></svg>' +
       action.pool.map((c,i) => '<button type="button" class="sm-star" data-letter="' + esc(c) + '" data-index="' + i + '" ' + aria('Letter '+c,'字母 '+c) + '><span>' + esc(c) + '</span></button>').join('') + '</div></div></div>' +
       '<p class="sm-map-help">' + (action.relay?G('Cross from ☀ to ☾ or back to charge. Two stars in the same orbit use one charge. Bring home both ◆ samples if you can.','太陽、月亮之間跳躍可充電。同一軌道連跳會用掉一格電。試試把兩顆 ◆ 樣本都帶回家。'):G('Trace a path through the letter stars, or tap them in order.','用手指依序劃過字母星星，也可以逐顆點選。')) + '</p>' +
@@ -341,7 +341,12 @@
       routeLine.setAttribute('points', points.join(' '));
     }
     let starView=null, observer=null, completionTimer=0;
-    const endFlight=host.querySelector('[data-flight-end]');
+    const endFlight=host.querySelector('[data-flight-end]'),relaunch=host.querySelector('[data-relaunch]');
+    relaunch.onclick=()=>{
+      action.recovering=false;note.textContent='';
+      listen(w.word,false,host.closest('.sm-mission'));renderSpelling();
+      starBtns.find(b=>!b.disabled)?.focus({preventScroll:true});
+    };
     const viewState=()=>({picked:action.picked,hintIndices:action.hint?starBtns.filter(b=>!b.disabled&&b.dataset.letter===target[action.picked.length]).map(b=>+b.dataset.index):[]});
     function renderSpelling() {
       const n = action.picked.length;
@@ -363,11 +368,11 @@
       const collected=action.picked.map(i=>action.pool[i]).join(' ');
       labelNode(slotHost,n+' of '+target.length+' letters collected. '+collected,'已連起 '+n+' / '+target.length+' 個字母。'+collected);
       starBtns.forEach(btn => {
-        btn.disabled = action.picked.includes(+btn.dataset.index) || n === target.length;
+        btn.disabled = Boolean(action.recovering) || action.picked.includes(+btn.dataset.index) || n === target.length;
         btn.classList.toggle('sm-last-star', action.picked.length > 0 && Number(btn.dataset.index) === action.picked.at(-1));
         btn.classList.toggle('sm-star-hint', action.hint && btn.dataset.letter === target[n] && !btn.disabled);
       });
-      undo.disabled = n === 0;hint.disabled=n===target.length;endFlight.hidden=n!==target.length;
+      relaunch.hidden=!action.recovering;undo.disabled = n === 0||action.recovering;hint.disabled=n===target.length||action.recovering;endFlight.hidden=n!==target.length;
       if (starView) starView.update(viewState());else updateStarPath();
       saving(g);
     }
@@ -398,7 +403,10 @@
       if (btn.dataset.letter !== target[n]) {
         api().effect('wrong');
         markMistake(g);
-        setText(note,'Try another star. Listen again or tap Letter hint.','這顆星無法接上。再聽一次單字，或打開字母提示。');
+        // Keep completed three-letter stretches. Stop the current swipe at the wrong turn.
+        action.picked.length=n-n%3;action.hint=false;action.recovering=true;
+        setText(note,'Off course. Your last checkpoint is saved. Listen, then trace this part again.','這個字母接不上。已保留上一個存檔點，重聽後再飛這一段。');
+        renderSpelling();relaunch.focus({preventScroll:true});
         return;
       }
       const id=Number(btn.dataset.index);

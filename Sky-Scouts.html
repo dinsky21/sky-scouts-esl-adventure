@@ -468,6 +468,8 @@ body[data-guide-mode=both] .sm-aircraft {padding-bottom:24px}
 .sky-sim .spell-flight-hud{flex-wrap:wrap;gap:6px 12px}.sky-sim .flight-service,.sky-sim .mail-course{margin-inline-start:auto}.sky-sim .flight-service[aria-pressed=true]{background:#d1eee5;border-color:#35877b}.mail-course{font-weight:750;color:#20545b}.mail-orders:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 16px}.mail-orders button{display:flex;align-items:center;justify-content:center;gap:8px;text-align:start}.mail-orders button:first-child{background:#d4f1e8}.mail-orders button:last-child{background:#ffe4c9}.mail-orders b{white-space:nowrap}.sky-sim[data-phase=approach] canvas{max-height:33dvh}.sky-sim button[hidden]{display:none}
 .sm-chart-mode{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 10px}.sm-chart-mode [data-chart-energy]{font-weight:750;color:#234654;font-variant-numeric:tabular-nums}.sm-chart-mode button:disabled{opacity:.8}.sm-starpool .sm-orbit{position:absolute;top:-7px;right:-3px;font:bold 11px/1.3 sans-serif;padding:1px 4px;min-width:14px;text-align:center;background:#653d18;color:#fff6c6;border-radius:8px;pointer-events:none}.sm-star[data-orbit="1"] .sm-orbit{color:white;background:#4c4f88}.sm-starpool:has(.sm-orbit){row-gap:12px}.sm-type[hidden]{display:none}
 
+.sm-relaunch:not([hidden]){display:block;background:#ffdd85;color:#183b49;margin:0 0 8px;min-height:44px}.sm-relaunch[hidden]{display:none}
+
 </style>
 <style>
 .arc-catalog,.arc-room{--accent-arc:#205c64;--pastel:#d9e9ca;--deep:#659879}
@@ -495,6 +497,23 @@ body[data-guide-mode=both] .sm-aircraft {padding-bottom:24px}
 .aka-letterline{margin-right:auto}.aka-hear{border:1px solid #abc0b1;background:#fffdf2;color:#305f50;border-radius:8px;min-width:38px;min-height:35px;font:bold 20px/1 sans-serif;cursor:pointer}
 .aka-hear{display:inline-flex;align-items:center;justify-content:center;gap:4px;font:750 .82rem/1.2 system-ui,sans-serif;padding:5px 8px;min-height:40px}
 .aka-hear[hidden]{display:none}.aka-hear:disabled{opacity:.55}.aka-controls>.aka-input{touch-action:none;font-family:inherit;font-weight:750;line-height:1.2}
+.aka-order{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px 12px;padding:10px 12px;background:#fffcf2;border:1px solid #c9d7cd;border-radius:12px}
+.aka-count{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--aka-accent);font-weight:850;font-size:.86rem}
+.aka-count>b{padding:2px 6px;border-radius:4px;background:#eceee1;color:#475950;font:750 .76rem/1.3 ui-monospace,monospace}
+.aka-tools{display:flex;gap:5px}.aka-tools[hidden],.aka-tip[hidden]{display:none}
+.aka-order .aka-next,.aka-tip,.aka-tags{grid-column:1/-1}
+.aka-order .aka-next{display:block;font-size:clamp(.9rem,1.8vw,1.08rem);font-weight:720;line-height:1.4}
+.aka-next strong,.aka-assembled{color:#235e56}.aka-next .aka-assembled{display:inline-block;letter-spacing:.09em}
+.aka-tip{padding:5px 9px;border-left:3px solid #dbb360;color:#5a5343;font-size:.86rem}
+.aka-tags{margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;list-style:none}
+.aka-tags li{display:flex;gap:6px;align-items:flex-start;padding:7px 6px;background:#f0f3ea;border:1px solid #ced8cc;border-radius:7px;line-height:1.25;font-size:clamp(.8rem,1.8vw,1rem);font-weight:650;overflow-wrap:anywhere}
+.aka-tags li>b{flex:0 0 1.4em;background:#334c59;border-radius:4px;color:white;text-align:center;font:800 .9em/1.4 system-ui}
+.aka-tags li.aka-reconsider{border-color:#c48567;background:#ffede1}
+.aka-tags:empty{display:none}
+@media(max-width:440px){.aka-order{padding:7px;gap:5px}.aka-tools .aka-hear{min-height:38px;font-size:.76rem;padding:4px 6px}.aka-tags{gap:3px}.aka-tags li{font-size:.79rem;gap:4px;padding:5px 3px}.aka-order[data-kind="scene"] .aka-tags,.aka-order[data-kind="meaning"] .aka-tags{grid-template-columns:1fr}.aka-order[data-kind="scene"] .aka-tags li,.aka-order[data-kind="meaning"] .aka-tags li{padding:3px 5px}}
+.aka-mail{grid-column:1/-1;display:block;padding:5px 9px;background:#e2edf2;color:#304d61;border-radius:6px;font-size:.85rem;font-weight:700}
+.aka-mail[hidden]{display:none}
+.aka-context{display:block;margin-top:3px;color:#58685e;font-weight:600;font-size:.88em}
 
 </style>
 <style>
@@ -586,6 +605,11 @@ body[data-guide-mode=both] .sm-aircraft {padding-bottom:24px}
 .tb-board .tb-pieces{display:flex;flex-direction:column;gap:3px;align-items:center;min-height:45px}.tb-board .tb-pieces span{background:#ddd5bd;border-radius:4px;padding:.05em .7em;font-weight:750}.tb-board .tb-pieces .top-piece{color:white;background:#355e63}
 .tb-board .tb-cursor{outline:2px solid #8c5d15;background:#ffdd96}.tb-board .tb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:500px){.tb-board .tb-dial,.tb-board .tb-die,.tb-board .tb-rack{padding:5px}.tb-board .tb-dial button{min-width:44px;padding:3px}.tb-board .tb-die{max-width:46%}.tb-board .tb-tickets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tb-board .tb-sentence,.tb-board .tb-meaning{margin:0}
+.tb-board .tb-sentence{line-height:1.45}.tb-board .tb-meaning{margin-top:.45em;font-size:.8em;font-weight:550;color:#425d59}
+.tb-board .tb-ticket-clue{font-size:.85rem;line-height:1.35;font-weight:550}
+.tb-board .tb-pieces i{font-size:.7em;margin-left:.25em;color:inherit;font-style:normal}
+.tb-board .tb-die.tb-cooling{background:#dce7ef;border-color:#698195}
 
 </style>
 <style>
@@ -2755,7 +2779,12 @@ window.AirmailScenes = {
   function letterRow(letters,index,seed){
     if(index>=letters.length)return null;
     const correct=letters[index], pool=correct==='L'?['M','R']:[...new Set([letters[index+1],letters[index-1],...'RSTMNACEIOPLUDFBGHKQVWXYZJ'])].filter(c=>c&&c!==correct).slice(0,2);
-    const choices=pool.slice();choices.splice((seed+index+Math.floor(index/3))%3,0,correct);
+    // Each letter gets its own lane draw. Retrying the same checkpoint keeps its gates.
+    let roll=(seed+1)^Math.imul(index+1,0x9e3779b1);
+    for(const ch of letters)roll=Math.imul(roll^ch.charCodeAt(0),16777619);
+    roll=Math.imul(roll^(roll>>>16),0x85ebca6b);
+    const lane=((roll^(roll>>>13))>>>0)%3;
+    const choices=pool.slice();choices.splice(lane,0,correct);
     return choices.map((letter,i)=>({letter,x:(i-1)*4.8,y:[1.7,-.9,.3][(index+i)%3],z:32+index*38}));
   }
   function scenery(canvas, obstacles, runway, finish){
@@ -3243,7 +3272,7 @@ window.AirmailScenes = {
       action.pool[action.pool.indexOf('a')] = 'A';
     }
     host.innerHTML = '<div class="sm-spell-layout"><div class="sm-spell-panel">' + panelTitle('Connect the stars','連起單字星座',audioButton(descriptors.spelling.instruction,'Hear directions','聽指令')) +
-      '<div class="sm-chart-mode"><button type="button" class="sm-secondary" data-chart-mode></button><span data-chart-energy></span></div><div class="sm-stars"><div class="sm-spell-hint"><span class="sm-label">' + G('Word clue','無線電線索') + '</span><p>' + G(w.definition,w.zh) + '</p></div><div class="sm-slots" role="group" ' + aria('Letters collected','已排列的字母') + ' data-slots></div>' +
+      '<div class="sm-chart-mode"><button type="button" class="sm-secondary" data-chart-mode></button><span data-chart-energy></span></div><div class="sm-stars"><div class="sm-spell-hint"><span class="sm-label">' + G('Word clue','無線電線索') + '</span><p>' + G(w.definition,w.zh) + '</p></div><div class="sm-slots" role="group" ' + aria('Letters collected','已排列的字母') + ' data-slots></div><button type="button" class="sm-secondary sm-relaunch" data-relaunch hidden>🔊 ' + G('Hear word and retry this stretch','重聽單字，再飛這一段') + '</button>' +
       '<div class="sm-star-frame"><div class="sm-flight-stage" data-flight-view="spelling"></div><div class="sm-starpool" role="group" ' + aria('Letter stars','選取字母星星') + '><svg class="sm-constellation" aria-hidden="true"><polyline fill="none" stroke="#f8d77a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"></polyline></svg>' +
       action.pool.map((c,i) => '<button type="button" class="sm-star" data-letter="' + esc(c) + '" data-index="' + i + '" ' + aria('Letter '+c,'字母 '+c) + '><span>' + esc(c) + '</span></button>').join('') + '</div></div></div>' +
       '<p class="sm-map-help">' + (action.relay?G('Cross from ☀ to ☾ or back to charge. Two stars in the same orbit use one charge. Bring home both ◆ samples if you can.','太陽、月亮之間跳躍可充電。同一軌道連跳會用掉一格電。試試把兩顆 ◆ 樣本都帶回家。'):G('Trace a path through the letter stars, or tap them in order.','用手指依序劃過字母星星，也可以逐顆點選。')) + '</p>' +
@@ -3284,7 +3313,12 @@ window.AirmailScenes = {
       routeLine.setAttribute('points', points.join(' '));
     }
     let starView=null, observer=null, completionTimer=0;
-    const endFlight=host.querySelector('[data-flight-end]');
+    const endFlight=host.querySelector('[data-flight-end]'),relaunch=host.querySelector('[data-relaunch]');
+    relaunch.onclick=()=>{
+      action.recovering=false;note.textContent='';
+      listen(w.word,false,host.closest('.sm-mission'));renderSpelling();
+      starBtns.find(b=>!b.disabled)?.focus({preventScroll:true});
+    };
     const viewState=()=>({picked:action.picked,hintIndices:action.hint?starBtns.filter(b=>!b.disabled&&b.dataset.letter===target[action.picked.length]).map(b=>+b.dataset.index):[]});
     function renderSpelling() {
       const n = action.picked.length;
@@ -3306,11 +3340,11 @@ window.AirmailScenes = {
       const collected=action.picked.map(i=>action.pool[i]).join(' ');
       labelNode(slotHost,n+' of '+target.length+' letters collected. '+collected,'已連起 '+n+' / '+target.length+' 個字母。'+collected);
       starBtns.forEach(btn => {
-        btn.disabled = action.picked.includes(+btn.dataset.index) || n === target.length;
+        btn.disabled = Boolean(action.recovering) || action.picked.includes(+btn.dataset.index) || n === target.length;
         btn.classList.toggle('sm-last-star', action.picked.length > 0 && Number(btn.dataset.index) === action.picked.at(-1));
         btn.classList.toggle('sm-star-hint', action.hint && btn.dataset.letter === target[n] && !btn.disabled);
       });
-      undo.disabled = n === 0;hint.disabled=n===target.length;endFlight.hidden=n!==target.length;
+      relaunch.hidden=!action.recovering;undo.disabled = n === 0||action.recovering;hint.disabled=n===target.length||action.recovering;endFlight.hidden=n!==target.length;
       if (starView) starView.update(viewState());else updateStarPath();
       saving(g);
     }
@@ -3341,7 +3375,10 @@ window.AirmailScenes = {
       if (btn.dataset.letter !== target[n]) {
         api().effect('wrong');
         markMistake(g);
-        setText(note,'Try another star. Listen again or tap Letter hint.','這顆星無法接上。再聽一次單字，或打開字母提示。');
+        // Keep completed three-letter stretches. Stop the current swipe at the wrong turn.
+        action.picked.length=n-n%3;action.hint=false;action.recovering=true;
+        setText(note,'Off course. Your last checkpoint is saved. Listen, then trace this part again.','這個字母接不上。已保留上一個存檔點，重聽後再飛這一段。');
+        renderSpelling();relaunch.focus({preventScroll:true});
         return;
       }
       const id=Number(btn.dataset.index);
@@ -3573,26 +3610,146 @@ window.AirmailScenes = {
 /* Original action games. Mechanics references appear beside each registration. */
 (() => {
   'use strict';
-  const letterFamilies=['AEIOU','BP','CGK','DT','FV','GJ','MN','LR','SZ','VW','IY','CQ','CS'];
-  function build(g,{theme='#317462',controls=[]}={}) {
-    const letters=Array.from(g.word.word.toUpperCase()).filter(ch=>/[A-Z]/.test(ch));
-    const strip=document.createElement('div'),panel=document.createElement('div');
+  // Short observations fit on the field guide while its numbered tags move on the board.
+  // The first observation illustrates the exam sense. Presentation order is shuffled.
+  const fieldLog={
+    decide:['de|cide',['Settle on the blue tent','選定藍色帳篷'],['Still weighing two tents','還在兩頂帳篷間猶豫'],['Ignore both tents','完全沒考慮兩頂帳篷']],
+    different:['dif|fer|ent',['One round track, one square track','一個圓形足印和一個方形足印'],['Two identical circles','兩個一模一樣的圓'],['Matching paw marks','相同的腳印']],
+    friendship:['friend|ship',['Two pals care for each other','兩位朋友彼此關照'],['Two strangers walk past','兩個陌生人擦身而過'],['A visitor reads a map alone','一名旅客獨自看地圖']],
+    glance:['gl|ance',['Look up for a second','迅速往上瞥一眼'],['Watch the clock for an hour','盯著時鐘看了一小時'],['Walk with eyes closed','閉著眼睛走路']],
+    proper:['prop|er',['Wear a helmet to ride','騎車時戴好安全帽'],['Wear slippers to skate','穿拖鞋去溜冰'],['Wear a scarf to swim','圍著圍巾游泳']],
+    relationship:['re|la|tion|ship',['The cub is her daughter','幼熊是母熊的女兒'],['The cave feels cool','山洞裡涼涼的'],['The stone is gray','石頭是灰色的']],
+    stare:['st|are',['Keep eyes on the owl','一直盯著貓頭鷹'],['Look away at once','馬上轉開目光'],['Sleep through the night','一覺睡到天亮']],
+    trade:['tr|ade',['Swap a shell for a stone','用貝殼換石頭'],['Keep both shells','兩個貝殼都留著'],['Give a shell and get nothing','送出貝殼，沒換回東西']],
+    believe:['be|lieve',['Trust the guide’s story','相信嚮導說的事'],['Think it is made up','認為這是編造的'],['Doubt every word','每句話都懷疑']],
+    delicious:['de|li|cious',['The peach tastes wonderful','桃子吃起來很美味'],['The soup tastes awful','湯的味道很糟'],['The milk tastes spoiled','牛奶喝起來變質了']],
+    feast:['f|east',['A long table full of food','長桌擺滿了豐盛的食物'],['One crumb for lunch','午餐只有一點麵包屑'],['An empty plate','一個空盤子']],
+    fond:['f|ond',['Loves being with the fox','非常喜歡和狐狸相處'],['Dislikes the fox','不喜歡狐狸'],['Avoids the fox every day','每天都躲開狐狸']],
+    lesson:['les|son',['Got soaked. Now I pack a coat.','淋濕過，現在會帶雨衣。'],['Count six raindrops','數出六滴雨'],['Forget the whole trip','把整趟旅程忘光了']],
+    remarkable:['re|mark|able',['A chick swims across the bay','一隻雛鳥游過整個海灣'],['An ordinary plain box','一只普通素色箱子'],['The same old empty cup','那個平凡的空杯子']],
+    snatch:['sn|atch',['Grab the berry in a flash','一把抓走莓果'],['Set the berry down','把莓果放下'],['Slowly roll it away','慢慢把莓果滾走']],
+    story:['st|ory',['Tell how a lost pup got home','講迷路小狗如何回家的經過'],['Name four colors','列出四種顏色'],['Read a price tag','讀出標價']],
+    bury:['bur|y',['Put the nut under soil','把堅果藏進泥土下'],['Set the nut on a bench','把堅果放在長凳上'],['Hold it above your head','把它舉過頭頂']],
+    escape:['es|cape',['Slip out of the closed pen','從圍欄裡設法溜出來'],['Stay locked inside','繼續被關在裡頭'],['Wait inside the trap','在陷阱裡等待']],
+    habitat:['hab|i|tat',['A marsh where herons live','蒼鷺生活的沼澤'],['A photo of the marsh','沼澤的照片'],['A postcard with a bird','印著鳥兒的明信片']],
+    journey:['jour|ney',['A trip across the desert','一趟穿越沙漠的旅程'],['An afternoon on the sofa','在沙發上度過的午後'],['A nap in the same room','留在房裡睡午覺']],
+    nature:['na|ture',['Wild trees along the stream','溪邊自然生長的樹木'],['A plastic model tree','塑膠模型樹'],['A brick wall indoors','室內的磚牆']],
+    peek:['p|eek',['Look from behind a curtain','從簾子後探頭看一眼'],['Shut both eyes','閉上兩隻眼睛'],['Watch openly for an hour','當眾盯看一小時']],
+    restless:['rest|less',['Cannot sit still on the bus','在公車上坐立難安'],['Nap calmly on the bus','在公車上安穩小睡'],['Relax without moving','一動也不動地放鬆']],
+    spy:['s|py',['Spot the moth on the bark','發現藏在樹皮上的飛蛾'],['Miss the hidden moth','沒有看到藏著的飛蛾'],['Look away before it appears','在牠出現前就轉開目光']],
+    adult:['a|dult',['A fully grown deer','一頭已成年的鹿'],['A newborn fawn','一隻剛出生的小鹿'],['An unhatched chick','還沒孵出來的雛鳥']],
+    alive:['a|live',['The tadpole swims and grows','蝌蚪游動並慢慢長大'],['A painted stone','一顆塗了顏色的石頭'],['A paper frog','一隻紙青蛙']],
+    cover:['cov|er',['Lay a cloth over the bowl','把布蓋在碗上'],['Lift the lid off','把蓋子掀開'],['Leave the bowl uncovered','讓碗敞開著']],
+    fur:['f|ur',['The otter’s thick coat of hair','水獺身上濃密的毛'],['The trout’s scales','鱒魚身上的鱗片'],['The heron’s feathers','蒼鷺身上的羽毛']],
+    giant:['gi|ant',['A shell as big as a boat','和船一樣巨大的貝殼'],['A shell smaller than a pea','比豌豆小的貝殼'],['A tiny grain of sand','一粒細小的沙']],
+    groom:['gr|oom',['Lick mud off the fur','把毛上的泥巴舔乾淨'],['Bring water to the pup','拿水給小狗喝'],['Throw the pup a ball','丟球給小狗玩']],
+    mammal:['mam|mal',['A seal nursing her pup','餵奶給幼崽的海豹'],['A trout laying eggs','產卵的鱒魚'],['A lizard warming on a rock','在石頭上取暖的蜥蜴']],
+    offspring:['off|spring',['The robin’s chicks','知更鳥的雛鳥'],['The chicks’ parents','雛鳥的爸媽'],['Their grandparents','牠們的祖父母']]
+  };
+  const related=[
+    ['glance','peek','stare','spy'],['trade','snatch','bury','cover','groom','escape'],
+    ['decide','believe','trade'],['restless','proper','remarkable','giant','different','delicious','fond','alive'],
+    ['adult','mammal','offspring','fur','habitat'],['nature','habitat','journey','story','feast','lesson'],
+    ['friendship','relationship','lesson','story']
+  ];
+  const assignments={
+    breaker:{steps:['parts','scene'],field:['Reef tablets','珊瑚石板'],action:['Break the matching tablet.','擊破符合線索的石板。']},
+    docking:{steps:['signal','scene'],field:['Docking manifest','靠泊貨單'],action:['Dock at the matching port.','飛往正確的艙口。']},
+    curling:{steps:['line','meaning'],field:['House calls','冰壺圓壘指令'],action:['Stop your stone in the matching house.','讓石頭停在符合指令的圓壘。']},
+    lander:{steps:['report','scene'],field:['Moon mail','月球郵件'],action:['Land the mail on the matching pad.','把郵件降落在正確的停機坪。']},
+    spring:{steps:['line','parts'],field:['Canopy trail','樹冠小徑'],action:['Jump to the mushroom that fits.','跳到符合線索的蘑菇。']},
+    pinball:{steps:['signal','parts','scene'],field:['Comet locks','彗星鎖'],action:['Hit the matching bumper to open the lock.','擊中符合線索的碰碰墊以開鎖。']},
+    fishing:{steps:['report','meaning'],field:['Lake field notes','湖泊觀察手記'],action:['Catch the fish with the matching tag.','釣起掛著正確標籤的魚。']},
+    slalom:{steps:['meaning','line'],field:['Trail radio','雪道無線電'],action:['Ski through the matching numbered gate.','滑進符合指令的數字旗門。']},
+    rail:{steps:['line','scene'],field:['Parcel routes','包裹路線'],action:['Route the red train to the matching depot.','讓紅色列車開往符合貨單的車站。']}
+  };
+  function build(g,{mission,theme='#317462',controls=[]}={}) {
+    const assignment=assignments[mission],word=g.word,entry=fieldLog[word.word],parts=entry[0].split('|');
+    const steps=assignment.steps.flatMap(kind=>kind==='parts'?parts.map((_,piece)=>({kind,piece})):[{kind}]);
+    const strip=document.createElement('section'),panel=document.createElement('div');
     panel.className='aka-game';panel.style.setProperty('--aka-accent',theme);
-    strip.className='aka-strip';
-    const holder=document.createElement('div');holder.className='aka-letterline';holder.setAttribute('aria-hidden','true');
-    const targetLabel=document.createElement('span');targetLabel.className='aka-next';
-    targetLabel.setAttribute('role','status');
-    const audio=document.createElement('button');audio.type='button';audio.className='aka-hear';audio.innerHTML='♪ '+g.pair('Hear word','聽單字');
-    g.on(audio,'click',()=>g.speak(g.word.word));
-    const hint=document.createElement('button');hint.type='button';hint.className='aka-hear';hint.hidden=g.round!==3;hint.innerHTML=g.pair('Hint','提示');
-    g.on(hint,'click',()=>{if(!finished){hinted=true;update();}});
-    strip.append(holder,targetLabel,audio,hint);
-    let pos=0,finished=false,hinted=false;
-    const tiles=[];
-    for(const symbol of g.word.word.toUpperCase()){
-      if(symbol===' '){const gap=document.createElement('i');gap.className='aka-space';holder.append(gap);continue;}
-      const tile=document.createElement('span');tile.textContent=symbol;holder.append(tile);tiles.push(tile);
+    strip.className='aka-strip aka-order';strip.dataset.mission=mission;
+    const holder=document.createElement('div');holder.className='aka-count';
+    const targetLabel=document.createElement('div');targetLabel.className='aka-next';targetLabel.setAttribute('role','status');
+    const detail=document.createElement('div');detail.className='aka-tip';detail.hidden=true;
+    const audio=document.createElement('button');audio.type='button';audio.className='aka-hear';
+    const hint=document.createElement('button');hint.type='button';hint.className='aka-hear';hint.innerHTML=g.pair('Clue','看提示');
+    const buttonsRow=document.createElement('div');buttonsRow.className='aka-tools';buttonsRow.append(audio,hint);
+    const tags=document.createElement('ol');tags.className='aka-tags';
+    const mail=document.createElement('small');mail.className='aka-mail';mail.hidden=true;
+    strip.append(holder,buttonsRow,targetLabel,detail,tags,mail);
+    let pos=0,finished=false,current=null,missed=false;
+    const stageKey=()=>steps[pos]?.kind;
+    const optionsForWord=()=>{
+      const relatedNames=related.filter(group=>group.includes(word.word)).flat();
+      const byName=new Map(g.words.map(w=>[w.word,w]));
+      return [...new Set([...g.shuffle(relatedNames),...g.shuffle([...byName.keys()])])]
+        .filter(name=>name!==word.word&&byName.has(name)).slice(0,2).map(name=>byName.get(name));
+    };
+    function order(){
+      const {kind,piece}=steps[pos];
+      const field=assignment.field;
+      let prompt,audioText,choices;
+      const assess=(en,zh=en,correct=false)=>({en,zh,correct});
+      if(kind==='scene'){
+        prompt=g.pair('Which field note shows','哪項觀察符合')+' <strong lang="en">'+word.word+'</strong> ?';
+        choices=entry.slice(1).map(([en,zh],i)=>assess(en,zh,i===0));audioText=word.word;
+      }else if(kind==='meaning'){
+        prompt=g.pair('Match the meaning of','找出這個詞的意思')+' <strong lang="en">'+word.word+'</strong>.';
+        choices=[word,...optionsForWord()].map((w,i)=>assess(w.definition,w.zh,i===0));audioText=word.word;
+      }else if(kind==='parts'){
+        const assembled=parts.slice(0,piece).join(''),target=parts[piece];
+        const sameLength=Object.values(fieldLog).flatMap(row=>row[0].split('|')).filter(s=>s.length===target.length&&s!==target);
+        // With more than one chunk left, one distractor comes later in this same word.
+        const decoys=[...new Set([...(parts.slice(piece+1).filter(s=>s!==target)),...g.shuffle(sameLength),...g.shuffle(['sh','ee','er','st','in','ing','ch','ar'])])].filter(s=>s!==target);
+        choices=[target,...decoys.slice(0,2)].map((v,i)=>assess(v,v,i===0));
+        prompt=g.pair(piece?'Continue the word you heard.':'Listen. Build the word in pieces.',piece?'繼續拼出聽到的單字。':'聽一聽，再依序拼接單字。')+
+          ' <b class="aka-assembled" lang="en">'+(assembled||'')+'<span>▱</span></b>';
+        audioText=word.word;
+      }else{
+        choices=[word,...optionsForWord()].map((w,i)=>assess(w.word,w.word,i===0));
+        if(kind==='signal'){
+          prompt=g.pair('Listen for the call sign. Find it on the board.','聽無線電呼號，在場上找出聽到的單字。');
+          audioText=word.word;
+        }else if(kind==='line'){
+          prompt='<span lang="en" class="aka-line">'+word.example.replace(new RegExp('\\b'+word.word+'\\b','i'),'_____')+'</span>';
+          prompt+='<small class="aka-context">'+g.pair(word.definition,word.zh)+'</small>';
+          audioText=word.definition;
+        }else{
+          prompt=g.pair(word.sceneEn,word.scene);
+          audioText=word.sceneEn;
+        }
+      }
+      const list=g.shuffle(choices).map((option,i)=>({...option,code:String(i+1)}));
+      current={kind,piece,prompt,audioText,list,key:list.find(o=>o.correct).code};
+      mail.hidden=true;current.mail=null;
+      if(mission==='rail'&&g.round>1&&kind==='line'){
+        const parcel=g.pick(list.filter(o=>!o.correct)),station=g.words.find(item=>item.word===parcel.en);
+        current.mail=parcel.code;mail.innerHTML='<b>✉</b> '+g.pair('Blue cart: '+station.definition,'藍色郵車：'+station.zh);
+        mail.hidden=false;
+      }
+      holder.innerHTML=g.pair(...field)+' <b>'+(pos+1)+' / '+steps.length+'</b>';
+      targetLabel.innerHTML=prompt;strip.dataset.index=pos;strip.dataset.kind=kind;strip.dataset.target=current.key;
+      tags.innerHTML=list.map(o=>'<li data-tag="'+o.code+'"><b aria-hidden="true">'+o.code+'</b><div>'+g.pair(o.en,o.zh)+'</div></li>').join('');
+      detail.hidden=true;hint.disabled=false;hint.setAttribute('aria-expanded','false');missed=false;
+      audio.innerHTML='♪ '+(kind==='line'||kind==='report'?g.pair('Hear clue','聽線索'):g.pair('Hear word','聽單字'));
+      if(kind==='signal'||kind==='parts'&&piece===0||pos===0&&kind==='meaning')play();
     }
+    function showHint(){
+      if(!current||finished)return;
+      const alreadyShown=current.kind==='meaning'||current.kind==='scene';
+      if(alreadyShown)detail.innerHTML=g.pair(word.example,word.zh);
+      else if(current.kind==='parts')detail.innerHTML=g.pair(word.definition,word.zh)+' · '+g.pair(word.word.length+' letters',word.word.length+' 個字母');
+      else detail.innerHTML=g.pair(word.definition,word.zh);
+      detail.hidden=false;hint.disabled=true;hint.setAttribute('aria-expanded','true');
+    }
+    function play(){
+      const active=current;
+      Promise.resolve(g.speak(active.audioText)).then(ok=>{
+        if(ok===false&&current===active&&g.alive()&&!finished)showHint();
+      }).catch(()=>{if(current===active&&g.alive()&&!finished)showHint();});
+    }
+    g.on(audio,'click',play);g.on(hint,'click',showHint);
     const canvas=document.createElement('canvas');canvas.className='aka-canvas';canvas.tabIndex=0;
     canvas.width=600;canvas.height=340;
     const nameCanvas=()=>canvas.setAttribute('aria-label',window.Guide?.label?.('Action game playfield. Use the controls below.','動作遊戲區，可使用下方按鈕。')||'Action game playfield');
@@ -3625,44 +3782,49 @@ window.AirmailScenes = {
     });
     g.on(window,'keyup',e=>{const id=keys.get(e.code);if(id)release(id,'k'+e.code);});
     panel.append(strip,canvas,dpad);g.stage.replaceChildren(panel);
-    function update() {
-      const showNext=g.round!==3||hinted;
-      tiles.forEach((tile,i)=>{
-        tile.className=i<pos?'aka-filled':i===pos?'aka-current':'';
-        tile.textContent=g.round===1||i<pos||(i===pos&&showNext)?letters[i]:'·';
-      });
-      targetLabel.innerHTML=pos===letters.length?'✓':showNext?g.pair('Next','下一個')+' <b>'+letters[pos]+'</b>':g.pair('Spell by ear','聽音拼字');
-      hint.disabled=hinted||pos===letters.length;
-      strip.dataset.index=pos;strip.dataset.target=letters[pos]||'';
-    }
-    update();
-    if(g.round===3)g.speak(g.word.word);
+    order();
     return {
       ctx:canvas.getContext('2d'),canvas,w:600,h:340,buttons,
-      index:()=>pos,next:()=>letters[pos],done:()=>finished||!g.alive(),
+      index:()=>pos,next:()=>current.key,done:()=>finished||!g.alive(),
+      mailCode:()=>current.mail,
+      drawCaption(c,code,x,y,maxWidth=102){
+        const item=current.list.find(o=>o.code===code);
+        if(!item||!['parts','line','signal','report'].includes(current.kind))return;
+        c.save();c.font='bold 16px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
+        const w=Math.min(maxWidth,Math.max(28,c.measureText(item.en).width+12));
+        c.fillStyle='#183447';c.beginPath();c.roundRect(x-w/2,y-10,w,20,5);c.fill();
+        c.fillStyle='#fff4cc';c.fillText(item.en,x,y,maxWidth-8);c.restore();
+      },
       point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*600/r.width,y:(e.clientY-r.top)*340/r.height};},
       held:id=>!!active.get(id)?.size||(pulses.get(id)||0)>performance.now(),
       take(id){return edges.delete(id);},
-      options(n=3){
-        const target=letters[pos],alphabet=g.shuffle([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']);
-        // Later rounds test order within the word and letters that look or sound alike.
-        const close=letterFamilies.filter(family=>family.includes(target)).flatMap(family=>Array.from(family));
-        const within=g.shuffle([...new Set(letters.filter(ch=>ch!==target))]);
-        const first=g.round===1?[]:g.round===2?within.slice(0,1):[...g.shuffle(close.filter(ch=>ch!==target)).slice(0,1),...within];
-        const others=[...new Set([...first,...alphabet])].filter(ch=>ch!==target).slice(0,n-1);
-        return g.shuffle([target,...others]);
-      },
-      hit(ch) {
+      options(){return current.list.map(option=>option.code);},
+      hit(code) {
         if(finished||!g.alive())return false;
-        if(String(ch).toUpperCase()!==letters[pos]){
-          if(g.round===3&&!hinted)g.note('Try another letter. Hear the word again or tap Hint.','換一個字母；可再聽一次單字或點提示。');
-          else g.note('Look for '+letters[pos]+'.','找 '+letters[pos]+'，再試一次。');
+        const choice=current.list.find(o=>o.code===code);
+        if(!choice||!choice.correct){
+          if(choice){
+            const row=tags.querySelector('[data-tag="'+choice.code+'"]');row?.classList.add('aka-reconsider');
+            if(!missed&&['signal','parts'].includes(stageKey()))play();
+          }
+          missed=true;
+          if(stageKey()==='parts')g.note('That piece does not fit here. Listen again and keep what you have built.','這個片段不適合放這裡。再聽一次，已拼好的部分會保留。');
+          else g.note('That destination does not fit the order. Try another tag or open the clue.','這個標籤不符合指令。可看提示，再試另一個。');
           return false;
         }
-        pos++;hinted=false;update();
-        if(pos===letters.length){finished=true;clear();g.win();}
-        else if(g.round===3)g.note('Letter found! Keep spelling.','答對這一個字母了，繼續拼。');
-        else g.note('Next letter: '+letters[pos]+'!','接下來找 '+letters[pos]+'！');
+        const previous=current.kind;
+        pos++;
+        if(pos===steps.length){
+          finished=true;clear();strip.dataset.index=pos;strip.dataset.target='';
+          targetLabel.innerHTML='<strong lang="en">'+word.word+'</strong> · '+g.pair(word.definition,word.zh);
+          holder.innerHTML=g.pair(...assignment.field)+' <b>✓</b>';tags.replaceChildren();detail.hidden=true;mail.hidden=true;buttonsRow.hidden=true;
+          if(!['signal','parts'].includes(previous))g.speak(word.word);
+          g.win();
+        }else{
+          order();
+          if(['line','report'].includes(previous)&&current.kind!=='parts')g.speak(word.word);
+          const [en,zh]=assignment.action;g.note(en,zh);
+        }
         return true;
       },
       status:(en,zh)=>g.note(en,zh)
@@ -3695,24 +3857,24 @@ window.AirmailScenes = {
   // https://developer.mozilla.org/en-US/docs/Games/Tutorials/2D_breakout_game_pure_JavaScript
   Arcade.add({
     id:'action-breaker',title:['Coral Breaker','珊瑚打磚塊'],area:'action',icon:'🧱',
-    help:['Follow the angled serve guide. Move the paddle to catch the pearl on its edge and steer around the reef.','沿虛線斜向發球，用球拍的邊緣接球來改變球路、避開礁岩。'],
+    help:['Listen and break word pieces in order. Then break the tablet that fits the word. Catch the pearl on the paddle to steer it.','先聽發音，依序擊破組成單字的片段，再擊中符合詞義的石板。用球拍的邊緣接球可改變方向。'],
     start(g){
-      const k=ActionKit.build(g,{theme:'#438886',controls:[left,controls('serve','Serve','發球',['Space','Enter']),right]}),c=k.ctx;
+      const k=ActionKit.build(g,{mission:'breaker',theme:'#438886',controls:[left,controls('serve','Serve','發球',['Space','Enter']),right]}),c=k.ctx;
       let paddle=300,bx=300,by=274,vx=0,vy=0,waiting=true,refresh=false,drag=false;
       const colors=['#efad70','#6ebca9','#bc91c4'];
-      let bricks=[],clock=0,serves=0;
+      let bricks=[],clock=0,serves=0,fieldStep=0;
       const serveDrift=()=>((k.index()+serves)%2?1:-1)*(52+g.round*11);
       const reefX=()=>300+Math.sin(clock*(.72+.12*g.round))*142;
       const reefWidth=()=>g.round===2?50:76;
       function field(){
-        const qs=k.options(3);bricks=[];
+        const qs=k.options(3);bricks=[];fieldStep=k.index();
         for(let row=0;row<2;row++)for(let col=0;col<3;col++){
-          bricks.push({x:26+col*185+(row?10:0),y:43+row*54,w:166,h:40,letter:qs[(col+row)%3],color:colors[(col+row)%3],live:true});
+          bricks.push({x:26+col*185+(row?10:0),y:43+row*54,w:166,h:40,letter:qs[(col+row)%3],color:colors[(col+row)%3],live:true,glow:0});
         }
       }
       field();
       function serve(){if(waiting){waiting=false;bx=paddle;by=269;vx=serveDrift();vy=-219;serves++;}}
-      g.on(k.canvas,'pointerdown',e=>{drag=true;k.canvas.setPointerCapture?.(e.pointerId);paddle=clamp(k.point(e).x,45,555);serve();});
+      g.on(k.canvas,'pointerdown',e=>{drag=true;try{k.canvas.setPointerCapture?.(e.pointerId);}catch{}paddle=clamp(k.point(e).x,45,555);serve();});
       g.on(k.canvas,'pointermove',e=>{if(drag||e.pointerType==='mouse')paddle=clamp(k.point(e).x,45,555);});
       g.on(k.canvas,'pointerup',()=>drag=false);g.on(k.canvas,'pointercancel',()=>drag=false);
       function paint(t){
@@ -3723,8 +3885,8 @@ window.AirmailScenes = {
         }
         for(let i=0;i<12;i++){const x=i*55-7;poly(c,[[x,340],[x+11,300-i%3*8],[x+15,316],[x+27,294],[x+21,333],[x+31,340]],i%2?'#30746c':'#327b74');}
         for(const b of bricks)if(b.live){
-          box(c,b.x,b.y+4,b.w,b.h,7,'#183749');box(c,b.x,b.y,b.w,b.h,7,b.color);
-          box(c,b.x+6,b.y+4,b.w-12,3,1,'#f4f2cb99');text(c,b.letter,b.x+b.w/2,b.y+21,27,'#203c44');
+          box(c,b.x,b.y+4,b.w,b.h,7,'#183749');box(c,b.x,b.y,b.w,b.h,7,b.glow>clock?'#f1b89b':b.color);
+          box(c,b.x+6,b.y+4,b.w-12,3,1,'#f4f2cb99');text(c,b.letter,b.x+21,b.y+21,23,'#203c44');if(fieldStep===k.index())k.drawCaption(c,b.letter,b.x+b.w*.61,b.y+21,112);
         }
         if(g.round>1){
           const cx=reefX(),w=reefWidth();
@@ -3748,10 +3910,10 @@ window.AirmailScenes = {
         }
         for(const b of bricks){
           if(!b.live||bx<b.x-6||bx>b.x+b.w+6||by<b.y-6||by>b.y+b.h+6)continue;
-          b.live=false;
+          if(fieldStep!==k.index())continue;
           if(prevY>b.y+b.h||prevY<b.y)vy=prevY>b.y+b.h?Math.abs(vy):-Math.abs(vy);
           else if(prevX<b.x||prevX>b.x+b.w)vx=-vx;
-          if(k.hit(b.letter))refresh=true;
+          if(k.hit(b.letter)){b.live=false;refresh=true;}else b.glow=clock+.4;
           break;
         }
         if(refresh&&by>159&&!k.done()){field();refresh=false;}
@@ -3767,9 +3929,9 @@ window.AirmailScenes = {
   // Port alignment, translation and low approach speed are distinct goals in https://iss-sim.spacex.com/
   Arcade.add({
     id:'action-docking',title:['Orbital Dock','太空靠泊'],area:'action',icon:'🛰️',
-    help:['Fly through an opening in the satellite fence. Then steer to your letter and brake before docking.','先穿過衛星網的缺口，再對準字母艙口。接近時點煞車減速，按住可停住。'],
+    help:['Listen for your port’s call sign. Fly through the fence and slow down to dock. Then deliver the cargo to the matching field note.','聽艙口的呼號，穿過衛星網並減速靠泊。接著把貨物交到符合詞義的觀察站。'],
     start(g){
-      const k=ActionKit.build(g,{theme:'#6163a1',controls:[controls('up','▲ Up','▲ 上',['ArrowUp','KeyW']),controls('down','▼ Down','▼ 下',['ArrowDown','KeyS']),controls('thrust','Thrust ▶','推進 ▶',['Space','ArrowRight','KeyD']),controls('brake','Brake','煞車',['KeyB','ArrowLeft','KeyA'])]}),c=k.ctx;
+      const k=ActionKit.build(g,{mission:'docking',theme:'#6163a1',controls:[controls('up','▲ Up','▲ 上',['ArrowUp','KeyW']),controls('down','▼ Down','▼ 下',['ArrowDown','KeyS']),controls('thrust','Thrust ▶','推進 ▶',['Space','ArrowRight','KeyD']),controls('brake','Brake','煞車',['KeyB','ArrowLeft','KeyA'])]}),c=k.ctx;
       const portY=[78,163,248];let ports=k.options(3),x=84,y=163,vx=0,vy=0,delay=0,goalY=null,thrusting=false,braking=false;
       let clock=0,crossed=false,contact=0;
       const fenceX=285;
@@ -3802,7 +3964,7 @@ window.AirmailScenes = {
             x=fenceX-61;vx=0;vy=0;delay=.45;contact=.6;
             k.status('The fence bumped you back. Aim for a glowing opening.','衛星網把你彈回來了，對準發光的缺口再前進。');return;
           }
-          crossed=true;k.status('Fence cleared. Coast toward your letter port, then tap Brake.','穿過衛星網了。滑向字母艙口，接近時點煞車。');
+          crossed=true;k.status('Fence cleared. Coast toward your port, then tap Brake.','穿過衛星網了。滑向正確艙口，接近時點煞車。');
         }
         if(x<475)return;
         const channel=portY.findIndex(h=>Math.abs(h-y)<26);
@@ -3811,7 +3973,7 @@ window.AirmailScenes = {
         else{
           x=379;vx=0;vy=0;delay=.45;
           if(!gentle)k.status('Too fast! Use Brake before the port.','太快了！在艙口前按煞車。');
-          else if(channel<0)k.status('Line up with the middle of a letter port.','請對準字母艙口的中央。');
+          else if(channel<0)k.status('Line up with the middle of a numbered port.','請對準數字艙口的中央。');
         }
       }
       function paint(t){
@@ -3833,7 +3995,7 @@ window.AirmailScenes = {
         for(const [i,py] of portY.entries()){
           for(let j=0;j<6;j++)box(c,545+j%2*14,py-27+Math.floor(j/2)*11,11,8,1,'#62748f');
           box(c,486,py-25,48,50,5,'#63778b');box(c,479,py-21,12,42,3,'#b5bbbc');box(c,491,py-17,34,34,4,'#293f59');
-          text(c,ports[i],509,py,26,'#fce49a');ellipse(c,478,py-22,3,3,'#9ee0bd');
+          text(c,ports[i],509,py,26,'#fce49a');k.drawCaption(c,ports[i],441,py-17,101);ellipse(c,478,py-22,3,3,'#9ee0bd');
         }
         c.setLineDash([5,7]);for(const py of portY)line(c,389,py,475,py,'#add0c16c',1.6);c.setLineDash([]);
         c.save();c.translate(x,y);c.rotate(clamp(vy/670,-.19,.19));
@@ -3853,9 +4015,9 @@ window.AirmailScenes = {
   // https://worldcurling.org/about/curling/
   Arcade.add({
     id:'action-curling',title:['Glacier Curling','冰川滑石'],area:'action',icon:'🥌',
-    help:['Aim and hold Throw. Release when the dotted path ends near your letter. Sweep to slide farther, or knock guards aside.','瞄準後按住蓄力。當虛線接近字母圓壘就放開。途中刷冰可以滑更遠，也可以先撞開擋路的石頭。'],
+    help:['Use the sentence to choose a word house. Hold Throw to aim the dotted path, then release. Next, draw to the word’s meaning.','根據句子選擇單字圓壘。按住蓄力，看虛線的停點再放開，下一投找出詞義圓壘。'],
     start(g){
-      const k=ActionKit.build(g,{theme:'#4f8ba7',controls:[controls('up','Aim ▲','瞄高 ▲',['ArrowUp','KeyW']),controls('down','Aim ▼','瞄低 ▼',['ArrowDown','KeyS']),controls('throw','Hold / throw','蓄力／擲石',['Space','Enter']),controls('sweep','Sweep','刷冰',['KeyB','ShiftLeft'])]}),c=k.ctx;
+      const k=ActionKit.build(g,{mission:'curling',theme:'#4f8ba7',controls:[controls('up','Aim ▲','瞄高 ▲',['ArrowUp','KeyW']),controls('down','Aim ▼','瞄低 ▼',['ArrowDown','KeyS']),controls('throw','Hold / throw','蓄力／擲石',['Space','Enter']),controls('sweep','Sweep','刷冰',['KeyB','ShiftLeft'])]}),c=k.ctx;
       const starts={x:74,y:163},ys=[76,163,250],houses=[0,0,0],guards=[];
       let labels=k.options(3),state='aim',angle=0,charge=0,charging=false,velocity=0,heading=0;
       let x=starts.x,y=starts.y,spin=0,tail=[],wait=0;
@@ -3918,7 +4080,7 @@ window.AirmailScenes = {
         line(c,12,163,584,163,'#9fbac0',1.5);
         for(let i=0;i<3;i++){
           const py=ys[i],tx=houses[i];ellipse(c,tx,py,37,37,'#5386a3');ellipse(c,tx,py,26,26,'#f5eee0');ellipse(c,tx,py,15,15,'#bb7069');
-          text(c,labels[i],tx,py-1,26,'#1c3547');
+          text(c,labels[i],tx,py-1,26,'#1c3547');k.drawCaption(c,labels[i],tx,py+32,100);
         }
         for(const guard of guards){
           c.save();c.globalAlpha=guard.live?1:.22;
@@ -3976,9 +4138,9 @@ window.AirmailScenes = {
   Arcade.add({
     // Mechanics reference: https://github.com/Farama-Foundation/Gymnasium/blob/main/gymnasium/envs/box2d/lunar_lander.py
     id:'action-lander', title:['Moon Mail','月球郵差'], area:'action', icon:'🚀',
-    help:['Coast toward your letter pad. Use short burns to slow down. Save fuel and watch the wind arrows.','滑向字母停機坪，用短促的點火減速。留意剩餘燃料和側風箭頭。'],
+    help:['Read the scout’s report and land on the pad with its missing word. Then deliver the matching field note. Tap the engine for a soft landing.','讀偵察報告，降落在能描述現場的單字停機坪，再送達正確的觀察紀錄。點按引擎以安全著陸。'],
     start(g){
-      const k=ActionKit.build(g,{theme:'#534c90',controls:[
+      const k=ActionKit.build(g,{mission:'lander',theme:'#534c90',controls:[
         control('left','◀ Drift','◀ 左移',['ArrowLeft','KeyA']),
         control('burn','▲ Engine','▲ 引擎',['Space','ArrowUp','KeyW']),
         control('right','Drift ▶','右移 ▶',['ArrowRight','KeyD'])
@@ -4001,7 +4163,7 @@ window.AirmailScenes = {
           poly(c,[[px-59,260],[px-52,251],[px+52,251],[px+59,260],[px+52,269],[px-52,269]],'#30384f','#d7c8a8');
           c.fillStyle='#e8ad58';c.fillRect(px-50,252,100,4);
           for(const off of [-55,55]){line(c,px+off,261,px+off,240,'#35526b',3);oval(c,px+off,237,4,4,'#9ce7d1');}
-          oval(c,px,282,21,20,'#4a4568');wordmark(c,pads[i],px,282,28,'#fff3dc');
+          oval(c,px,282,21,20,'#4a4568');wordmark(c,pads[i],px,282,28,'#fff3dc');k.drawCaption(c,pads[i],px,312,130);
         });
         c.save();c.translate(x,y);c.rotate(limit(vx/420,-.23,.23));
         if(k.held('burn')&&active&&fuel>0)poly(c,[[-7,12],[-3,25],[0,20],[4,29+Math.sin(t*23)*4],[8,12]],'#ffca65');
@@ -4041,9 +4203,9 @@ window.AirmailScenes = {
   Arcade.add({
     // Mechanics reference: https://github.com/XY-Yue/DoodleJump
     id:'action-spring',title:['Canopy Springs','樹冠彈簧'],area:'action',icon:'🍄',
-    help:['Jump to your letter mushroom. For higher caps, ride a floating leaf first and jump again.','跳上你的字母蘑菇。遇到較高的菇傘，先跳上移動的葉片，再往上跳。'],
+    help:['Jump to the mushroom that completes the trail sentence. Then rebuild that word from its pieces. Use a leaf to reach high caps.','先跳到能補完整句子的蘑菇，再跳向單字的各個片段。高處的菇傘要借助移動葉片。'],
     start(g){
-      const k=ActionKit.build(g,{theme:'#347d66',controls:[
+      const k=ActionKit.build(g,{mission:'spring',theme:'#347d66',controls:[
         control('left','◀ Left','◀ 向左',['ArrowLeft','KeyA']),
         control('jump','↑ Jump','↑ 跳躍',['Space','ArrowUp','KeyW']),
         control('right','Right ▶','向右 ▶',['ArrowRight','KeyD'])
@@ -4059,7 +4221,7 @@ window.AirmailScenes = {
         oval(c,cx,top+4,48,9,'#b66956');
         c.fillStyle=['#ee9271','#e9b859','#d991ae'][i];c.beginPath();c.moveTo(cx-48,top+2);c.bezierCurveTo(cx-35,top-45,cx+29,top-43,cx+48,top+2);c.closePath();c.fill();
         oval(c,cx-25,top-9,5,3,'#fff1c4');oval(c,cx+29,top-8,4,3,'#fff1c4');
-        wordmark(c,labels[i],cx,top-15,26,'#342b36');
+        wordmark(c,labels[i],cx,top-15,26,'#342b36');k.drawCaption(c,labels[i],cx,top+22,101);
       }
       function paint(t){
         sky(c,'#a5dccc','#f4efd1');
@@ -4129,9 +4291,9 @@ window.AirmailScenes = {
   Arcade.add({
     // Mechanics reference: https://github.com/k4zmu2a/SpaceCadetPinball/blob/master/SpaceCadetPinball/TFlipper.cpp and https://github.com/k4zmu2a/SpaceCadetPinball/blob/master/SpaceCadetPinball/TBumper.cpp
     id:'action-pinball',title:['Comet Pinball','彗星彈珠台'],area:'action',icon:'🪐',
-    help:['Watch the moving shot guide. Flip the paddle holding the ball to shoot, or tap the other paddle to pass for a new angle.','看準移動的拋物線。按有球的翻板擊球；按另一側則傳球，換一個角度。'],
+    help:['Listen for the comet’s name, open its word-piece locks in order, then hit its matching scene. Flip the side holding the ball, or pass with the other side.','聽彗星的呼號，依序擊中組成單字的片段，再撞到符合詞義的場景。按有球的翻板擊球，另一側可傳球。'],
     start(g){
-      const k=ActionKit.build(g,{theme:'#a0526f',controls:[
+      const k=ActionKit.build(g,{mission:'pinball',theme:'#a0526f',controls:[
         control('left','Left flipper','左翻板',['ArrowLeft','KeyA']),
         control('right','Right flipper','右翻板',['ArrowRight','KeyD'])
       ]});
@@ -4175,7 +4337,7 @@ window.AirmailScenes = {
           const lit=flash[i]>0;
           oval(c,b.x,b.y+4,39,39,'#1b3346');oval(c,b.x,b.y,37,37,lit?'#ffebaa':'#ddab7b');
           oval(c,b.x,b.y,31,31,lit?'#e38b75':'#bf7282');oval(c,b.x,b.y,22,22,lit?'#fff3c6':'#f3d1a3');
-          wordmark(c,opts[i],b.x,b.y,27,'#393349');
+          wordmark(c,opts[i],b.x,b.y,27,'#393349');k.drawCaption(c,opts[i],b.x,b.y+46,116);
           for(let j=0;j<6;j++){const a=j*Math.PI/3+.1;oval(c,b.x+Math.cos(a)*33,b.y+Math.sin(a)*33,1.9,1.9,ringGlow>.4?'#fff4bc':'#d1877a');}
         });
         for(let i=0;i<2;i++){
@@ -4266,9 +4428,9 @@ window.AirmailScenes = {
   // Mechanics reference: https://github.com/bridge-mind/tideline
   Arcade.add({
     id:'action-fishing',title:['Lantern Lake','燈影湖釣字'],area:'action',icon:'🎣',
-    help:['Cast above your letter fish. Reel after the bite. When a fish pulls hard, release to keep the line from snapping.','從字母魚上方拋鉤。咬鉤後收線；魚拉緊時放開，避免釣線斷掉。'],
+    help:['Cast for the word in the scout’s field notes. Reel it in, then catch its meaning. Release when a tug strains the line.','釣起能描述偵察紀錄的單字，再釣起它的意思。魚拉緊時先放開，讓釣線鬆弛。'],
     start(g) {
-      const k=ActionKit.build(g,{theme:'#187b81',controls:[...sideControls(),control('cast',['Cast / reel','拋鉤／收線'],['Space','Enter'])]});
+      const k=ActionKit.build(g,{mission:'fishing',theme:'#187b81',controls:[...sideControls(),control('cast',['Cast / reel','拋鉤／收線'],['Space','Enter'])]});
       const c=k.ctx,motion=['#ffc96d','#91e2c6','#ffb1a3'];
       let boat=285,aim=null,hookX=boat,hookY=82,mode='ready',caught=null,clock=0,flash=0,wave=0,tension=0,fight=0;
       let fish=[];
@@ -4284,7 +4446,7 @@ window.AirmailScenes = {
         poly(c,[-22,-1,-42,-16,-40,12],col);poly(c,[-7,-12,0,-24,9,-13],col);
         ball(c,0,0,30,18,col);ball(c,12,-2,13,13,col);ball(c,20,-5,2.6,2.6,'#17394b');
         line(c,[13,5,18,6,21,4],'#17394b',1.5);c.restore();
-        letter(c,f.ch,x-dir*5,y+1,26,'#17394b');
+        letter(c,f.ch,x-dir*5,y+1,26,'#17394b');k.drawCaption(c,f.ch,x,y+24,104);
       }
       function draw(t) {
         sky(c,'#ffe3a5','#f1bba4');
@@ -4328,7 +4490,7 @@ window.AirmailScenes = {
           hookY+=151*dt;
           caught=fish.find(f=>Math.abs(f.x-hookX)<28&&Math.abs(f.y-hookY)<14)||null;
           if(caught){mode='bite';fight=-.6;tension=.12;
-            if(g.round===1)k.status(caught.ch+' on the hook! Reel it in.',caught.ch+' 咬鉤了，按收線！');
+            if(g.round===1)k.status('Tag '+caught.ch+' is on the hook. Reel it in!','標籤 '+caught.ch+' 上鉤了，按收線！');
             else k.status('Hold Reel on ▲. Release on Ⅱ while the fish pulls.','看到 ▲ 按住收線。魚用力拉扯時會出現 Ⅱ，這時要放開。');
           }
           else if(hookY>=310){mode='up';}
@@ -4340,7 +4502,7 @@ window.AirmailScenes = {
           else if(hookY<=88)mode='up';
         }else if(mode==='up'){
           hookY-=201*dt;hookX+=(boat+15-hookX)*Math.min(1,dt*3);
-          if(hookY<=79){mode='ready';if(caught){const ch=caught.ch;caught=null;flash=1;const ok=k.hit(ch);if(ok){wave++;if(!k.done())stock();}else k.status('Release that fish and try a different letter.','把牠放回水裡，再找另一隻字母魚。');}}
+          if(hookY<=79){mode='ready';if(caught){const ch=caught.ch;caught=null;flash=1;const ok=k.hit(ch);if(ok){wave++;if(!k.done())stock();}}}
         }
         if(!k.done())draw(clock);
       });draw(0);
@@ -4349,27 +4511,27 @@ window.AirmailScenes = {
   // Mechanics reference: https://github.com/tuler/slalom
   Arcade.add({
     id:'action-slalom',title:['Alpine Slalom','雪峰迴轉賽'],area:'action',icon:'⛷️',
-    help:['Enter the gate with your letter, then carve into the blue finish gate. Brake for grip on ice.','先穿過目標字母的旗門，再轉彎穿過藍色終點門。冰上按煞車比較好轉彎。'],
+    help:['Steer to start. Enter the gate with the word’s meaning, then carve to the blue diamond. The next run completes a trail sentence. Brake to turn on ice.','操作方向來出發。先穿過符合詞義的旗門，轉彎通過藍色菱形。下一趟要補完雪道紀錄的句子，冰上按煞車較好轉彎。'],
     start(g) {
-      const k=ActionKit.build(g,{theme:'#386da9',controls:[...sideControls(),control('brake',['Brake','煞車'],['Space','ArrowDown'])]});
+      const k=ActionKit.build(g,{mission:'slalom',theme:'#386da9',controls:[...sideControls(),control('brake',['Brake','煞車'],['Space','ArrowDown'])]});
       const c=k.ctx;let x=300,vx=0,aim=null,gateY=54,travel=0,wave=0,choices=[],centers=[],spark=0;
       const skiy=263;
-      let exit=null,chosen='',icy=false;
+      let exit=null,chosen='',icy=false,started=false;
       function finishGate(entry) {
         const direction=entry===0?1:entry===2?-1:(wave%2?1:-1);
         const cx=centers[entry]+direction*(115+12*g.round);
         exit=limit(cx,65,535);chosen=choices[entry];gateY=63;
         icy=g.round>1&&(wave+g.round)%2===0;
-        k.status('Letter gate cleared! Carve to the blue diamond.','通過字母旗門！轉彎滑向藍色菱形。');
+        k.status('Tag collected! Carve to the blue diamond.','已取得正確標籤！轉彎滑向藍色菱形。');
       }
       function resetGates(){
         choices=k.options(3);
         const bend=Math.sin(wave*1.9)*16;
         centers=[125+bend,300-bend*.55,475+bend*.75];
-        gateY=59;exit=null;icy=g.round===3&&wave%2===1;
+        gateY=59;exit=null;started=false;icy=g.round===3&&wave%2===1;
       }
       resetGates();
-      dragTo(g,k,p=>{aim=limit(p.x,47,553);});
+      dragTo(g,k,p=>{started=true;aim=limit(p.x,47,553);});
       function tree(x,y,s) {
         rect(c,x-s*1.3,y-s*4,s*2.6,s*5,'#5a736f');poly(c,[x,y-s*23,x-s*9,y-s*3,x+s*9,y-s*3],'#477b77');
         poly(c,[x,y-s*22,x-s*5,y-s*12,x+s*5,y-s*12],'#a0c6bb');
@@ -4384,7 +4546,7 @@ window.AirmailScenes = {
           poly(c,[px,y-hi,px+11*s,y-hi+3*s,px,y-hi+10*s],flag);
         }
         line(c,[gx-width/2,y-hi+4*s,gx+width/2,y-hi+4*s],'#526472',Math.max(1.5,s*2));
-        rect(c,gx-16*s,y-hi-10*s,32*s,29*s,'#fcfcf5');letter(c,ch,gx,y-hi+4*s,Math.max(19,28*s),'#203b54');
+        rect(c,gx-16*s,y-hi-10*s,32*s,29*s,'#fcfcf5');letter(c,ch,gx,y-hi+4*s,Math.max(19,28*s),'#203b54');if(ch!=='◆'&&s>.6)k.drawCaption(c,ch,gx,y+10,105*s);
         c.save();c.setLineDash([5*s,4*s]);line(c,[gx-width/2+3,y,gx+width/2-3,y],'#8ebcce',1.5);c.restore();
       }
       function skier() {
@@ -4431,7 +4593,8 @@ window.AirmailScenes = {
         const target=pressed*269+(aim===null?0:limit((aim-x)*6,-269,269));
         const braking=k.held('brake');
         vx+=(target-vx)*(1-Math.exp(-dt*(icy&&!braking?2.2:8)));x=limit(x+dt*vx,36,564);
-        const d=(braking?33:72+g.round*5+Math.min(9,wave))*dt;
+        if(pressed||braking)started=true;
+        const d=started?(braking?33:72+g.round*5+Math.min(9,wave))*dt:0;
         travel+=d;gateY+=d;spark=Math.max(0,spark-dt*2);
         if(gateY>=skiy){
           if(exit===null){
@@ -4444,7 +4607,7 @@ window.AirmailScenes = {
           }else if(Math.abs(x-exit)<46){
             k.hit(chosen);spark=1;if(k.done())return;wave++;resetGates();
           }else{
-            gateY=63;k.status('Keep your letter. Brake and try the blue gate again.','已保留你的字母。按煞車，再試一次藍色旗門。');
+            gateY=63;k.status('Your tag is safe. Brake and try the blue gate again.','已保留你的標籤。按煞車，再試一次藍色旗門。');
           }
         }
         draw();
@@ -4454,9 +4617,9 @@ window.AirmailScenes = {
   // Mechanics reference: https://github.com/PrimitiveOS/kindle-primitive-switchyard
   Arcade.add({
     id:'action-rail',title:['Cedar Junction','杉林轉轍站'],area:'action',icon:'🚂',
-    help:['Set A and B, then dispatch the letter train. If a mail cart follows, change the switches to send it to the envelope flag.','調整 A、B 道岔後發出字母列車。若後方還有郵車，再改道讓它開往掛有信封旗的車站。'],
+    help:['Read the parcel’s missing word and route the red train to its depot. Check the blue mail order if a second cart follows.','找出貨單句子缺少的單字，切換道岔讓紅色列車送達正確車站。若跟著藍色郵車，另看它的郵件指令。'],
     start(g) {
-      const k=ActionKit.build(g,{theme:'#966546',controls:[control('switchA',['Switch A','切換 A'],['KeyA','Digit1']),control('switchB',['Switch B','切換 B'],['KeyB','Digit2']),control('dispatch',['Dispatch','發車'],['Space','Enter'])]});
+      const k=ActionKit.build(g,{mission:'rail',theme:'#966546',controls:[control('switchA',['Switch A','切換 A'],['KeyA','Digit1']),control('switchB',['Switch B','切換 B'],['KeyB','Digit2']),control('dispatch',['Dispatch','發車'],['Space','Enter'])]});
       const c=k.ctx;
       const routes=[
         [40,164,179,164],  // depot to switch A
@@ -4479,7 +4642,7 @@ window.AirmailScenes = {
       function prepare(){
         letterDone=false;mailDone=g.round===1;
         const correct=letters.indexOf(k.next());
-        mailStop=(correct+1+delivery%2)%3;cars=[];
+        const addressed=k.mailCode();mailStop=addressed?letters.indexOf(addressed):(correct+1+delivery%2)%3;cars=[];
       }
       prepare();
       function change(id) {
@@ -4514,7 +4677,7 @@ window.AirmailScenes = {
         ball(c,x+2,y+9,44,8,'#a69d6b55');rect(c,x-35,y-38,67,43,wall);
         poly(c,[x-43,y-38,x-12,y-53,x+37,y-48,x+41,y-36],roof);
         rect(c,x-34,y-34,24,37,'#6b6c5f');line(c,[x-30,y-30,x-14,y-30],'#96947b',2);
-        rect(c,x-5,y-32,31,26,'#fff1cf');letter(c,ch,x+11,y-19,25,'#303e42');
+        rect(c,x-5,y-32,31,26,'#fff1cf');letter(c,ch,x+11,y-19,25,'#303e42');k.drawCaption(c,ch,x-10,y+17,107);
         line(c,[x-38,y+5,x+34,y+5],'#947a51',4);
       }
       function signal(x,y,id,down) {
@@ -4545,7 +4708,7 @@ window.AirmailScenes = {
         tracks.forEach((_,i)=>{if(selected[i])drawTrack(i,true);});
         [75,179,288].forEach((y,i)=>depot(532,y,letters[i],i));
         signal(178,210,'A',aDown);signal(336,249,'B',bDown);
-        if(g.round>1){
+        if(g.round>1&&!k.mailCode()){
           const flagY=[75,179,288][mailStop];
           rect(c,572,flagY-60,2,64,'#7b6961');rect(c,553,flagY-59,23,15,mailDone?'#cbd6ac':'#fff1bf');
           line(c,[553,flagY-58,564,flagY-49,576,flagY-58],'#746e74',2);
@@ -4573,11 +4736,11 @@ window.AirmailScenes = {
         car.dist=tracks[previous].length;car.arrived=true;
         if(car.mail){
           mailDone=dest===mailStop;
-          if(!mailDone)k.status('The mail cart missed the envelope flag. Dispatch it again.','郵車錯過信封旗了。可以重新發車。');
+          if(!mailDone)k.status('The blue cart needs another route. Check its order or envelope flag and dispatch again.','藍色郵車還沒送達。核對郵件指令或信封旗，再發一次車。');
         }else{
           letterDone=letters[dest]===k.next();
           if(!letterDone)k.hit(letters[dest]);
-          else if(!mailDone)k.status('Letter delivered! Route the mail cart to its envelope.','字母已送達！讓郵車開往信封旗。');
+          else if(!mailDone)k.status('Red parcel delivered! Check the blue cart’s route.','紅色包裹已送達！請確認藍色郵車的路線。');
         }
       }
       g.frame(dt=>{
@@ -5194,12 +5357,15 @@ window.AirmailScenes = {
   'use strict';
 
   const add=(id,title,icon,help,start)=>Arcade.add({id,title,area:'table',icon,help,start});
+  const alternateLetters={a:'eou',b:'pd',c:'ks',d:'tb',e:'ia',f:'vp',g:'jk',h:'wf',i:'ey',j:'gz',k:'cg',l:'rn',m:'nw',n:'ml',o:'ua',p:'bf',q:'kg',r:'lw',s:'cz',t:'dk',u:'oa',v:'fb',w:'vr',x:'sz',y:'ie',z:'sj'};
+  // All exam examples contain the exact target as a whole word.
+  const sentence=w=>w.example.replace(new RegExp('\\b'+w.word+'\\b','gi'),'_____');
   function table(g){
     const board=document.createElement('div');
     board.className='tb-board';
     g.stage.append(board);
     const btn=(action,text,style='',disabled=false)=>'<button type="button" data-do="'+action+'" class="'+style+'"'+(disabled?' disabled':'')+'>'+text+'</button>';
-    const clue=w=>'<p class="stage-sign">'+g.pair(w.definition,w.zh)+'</p>';
+    const clue=w=>'<div class="stage-sign"><p class="tb-sentence" lang="en">'+sentence(w)+'</p><p class="tb-meaning">'+g.pair(w.definition,w.zh)+'</p></div>';
     const ear=()=>btn('hear','🔊 '+g.pair('Hear word','聽單字'));
     const tray=items=>'<div class="tray">'+items+'</div>';
     const stat=(en,zh)=>'<p class="tb-stat">'+g.pair(en,zh)+'</p>';
@@ -5227,30 +5393,50 @@ window.AirmailScenes = {
     const faces=[],solution=[];
     for(let i=0;i<count;i++){
       const part=word.slice(Math.floor(i*word.length/count),Math.floor((i+1)*word.length/count));
-      const pool=g.shuffle([...new Set(g.words.flatMap(w=>[...w.word]))]).filter(c=>c!==part[0]);
-      const options=g.shuffle([part,pool[0]+part.slice(1),pool[1]+part.slice(1)]);
+      const bank=new Set();
+      for(const w of g.words){
+        for(let j=0;j<=w.word.length-part.length;j++)bank.add(w.word.slice(j,j+part.length));
+      }
+      bank.delete(part);
+      const chunks=g.shuffle([...bank]);
+      const similar=chunks.filter(c=>c[0]===part[0]||c.at(-1)===part.at(-1));
+      const alternatives=[...new Set([...similar,...chunks])].slice(0,2);
+      const options=g.shuffle([part,...alternatives]);
       faces.push(options);solution.push(options.indexOf(part));
     }
     const rings=solution.slice(),past=[],limit=count+2;
-    let marks=null;
+    let marks=null,scanned=false,tests=3;
     function twist(i,step){
       rings[i]=(rings[i]+step+3)%3;
       const next=i+direction;
       if(next>=0&&next<count)rings[next]=(rings[next]-step+3)%3;
     }
-    g.shuffle(rings.map((_,i)=>i)).forEach(i=>twist(i,g.pick([-1,1])));
+    function scramble(){
+      rings.splice(0,rings.length,...solution);past.length=0;marks=null;scanned=false;tests=3;
+      const directions=g.shuffle([-1,1,...Array.from({length:count-2},()=>g.pick([-1,0,1]))]);
+      directions.forEach((step,i)=>twist(i,step));
+    }
+    scramble();
     function draw(){
       const dials=faces.map((fs,i)=>{
         const j=i+direction,neighbor=j>=0&&j<count?g.pair('Moves dial '+(j+1),'連動第 '+(j+1)+' 盤'):g.pair('Independent','獨立字盤');
         return '<div class="tb-dial"><small>'+g.pair('Dial '+(i+1),'第 '+(i+1)+' 盤')+'</small><b class="seal '+(marks?(marks[i]?'tm-ok':'tm-near'):'')+'">'+fs[rings[i]].toUpperCase()+(marks?(marks[i]?' ✓':' ↻'):'')+'</b><div>'+btn('left-'+i,'↶ <span class="tb-sr">'+g.pair('Reverse dial '+(i+1),'倒轉第 '+(i+1)+' 盤')+'</span>','',past.length>=limit)+btn('right-'+i,'↷ <span class="tb-sr">'+g.pair('Advance dial '+(i+1),'正轉第 '+(i+1)+' 盤')+'</span>','',past.length>=limit)+'</div><small>'+neighbor+'</small></div>';
       });
-      board.innerHTML=clue(g.word)+tray(ear())+stat('Turns left: '+(limit-past.length),'剩餘轉數：'+(limit-past.length))+'<div class="tb-dials">'+dials.join('')+'</div>'+tray(btn('undo',g.pair('Undo turn','退回一轉'),'',!past.length)+btn('test',g.pair('Test lock','試開鎖'),'ink'));
+      board.innerHTML=clue(g.word)+tray(ear())+stat('Turns left: '+(limit-past.length)+' · Tests left: '+tests,'剩餘轉數：'+(limit-past.length)+'・剩餘試鎖：'+tests+' 次')+'<div class="tb-dials">'+dials.join('')+'</div>'+tray(btn('undo',g.pair('Undo turn','退回一轉'),'',!past.length)+btn('scan',g.pair('Scan dials once','掃描字盤一次'),'',scanned)+btn('test',g.pair('Test lock','試開鎖'),'ink'));
     }
     listen(a=>{
       if(a==='hear')return g.speak(word);
+      if(a==='scan'){
+        scanned=true;marks=rings.map((p,i)=>p===solution[i]);draw();
+        g.note('✓ fits here. Use the sentence and sound for the other chunks.','✓ 代表這一節正確。用例句和發音找出其他字塊。');return;
+      }
       if(a==='test'){
-        marks=rings.map((p,i)=>p===solution[i]);draw();
-        if(marks.every(Boolean)){g.speak(word);g.win();}else g.note('✓ fits. Start at the end that no other dial moves.','✓ 表示正確。先處理不會被其他盤帶動的那一端。');
+        if(rings.every((p,i)=>p===solution[i])){g.speak(word);g.win();}
+        else if(--tests===0){
+          scramble();draw();g.note('The dials reset after three misses. The missing word is still the same.','三次試鎖未成功，字盤已重新排列；例句缺少的單字沒變。');
+        }else{
+          draw();g.note('The whole code must fit the missing word. Listen, or use your one scan.','整組密碼要拼出句中缺少的單字。可再聽發音，或使用一次掃描。');
+        }
         return;
       }
       if(a==='undo'){const [i,d]=past.pop();twist(i,-d);}
@@ -5260,10 +5446,10 @@ window.AirmailScenes = {
   });
 
   add('domino-ferry',['Domino Ferry','字義骨牌渡口'],'🁫',
-    ['Reach the harbor with a stamp and enough fuel. Choose a ticket whose departure word matches your dock clue.',
-     '先收集郵戳，再帶著足夠的燃料抵港。船票的出發單字要符合碼頭線索。'],g=>{
+    ['Reach the harbor with a stamp and enough fuel. Match your dock clue to the departure word; the ticket’s sentence describes your next stop.',
+     '先收集郵戳，再帶著足夠的燃料抵港。從碼頭線索找出船票的出發單字；票上的英文句子提示下一站。'],g=>{
     const {board,btn,tray,clue,stat,listen}=table(g);
-    const ports=[...g.shuffle(g.words.filter(w=>w.word!==g.word.word)).slice(0,5),g.word];
+    const ports=[g.word,...g.shuffle(g.words.filter(w=>w.word!==g.word.word)).slice(0,5)];
     const first=g.pick([1,2]),other=3-first,stampPort=g.pick([3,4]),plain=7-stampPort;
     const prices=g.round===1?[1,1,2]:g.round===2?[2,1,1]:[1,2,1];
     const spend=prices.reduce((a,b)=>a+b,0),tank=spend+(g.round===1?1:0);
@@ -5274,42 +5460,69 @@ window.AirmailScenes = {
     const stamped=p=>p===first||p===stampPort;
     let dock=0,fuel=tank,stamp=false;const path=[];
     function draw(){
-      const tiles=edges.map(([from,to,cost],i)=>btn('tile-'+i,'<b>'+ports[from].word+' → '+ports[to].word+'</b><small>⛽ '+cost+(stamped(to)?' · '+g.pair('Stamp','郵戳'):'')+'</small>','domino'));
-      board.innerHTML=clue(ports[dock])+tray(btn('listen','🔊 '+g.pair('Hear dock clue','聽碼頭線索')))+stat('Fuel '+fuel+' / '+tank+' · '+(stamp?'Stamp aboard':'Collect a stamp')+' · Harbor: '+g.word.word,'燃料 '+fuel+' / '+tank+'・'+(stamp?'已有郵戳':'需取得郵戳')+'・終點：'+g.word.word)+'<div class="rail">⚓ '+(path.length?path.map(s=>ports[s.dock].word).join(' → ')+' → ':'')+g.pair('This dock','目前碼頭')+'</div><div class="tb-tickets">'+tiles.join('')+'</div>'+tray(btn('undo',g.pair('Sail back one stop','退回上一港'),'',!path.length));
+      const tiles=edges.map(([from,to,cost],i)=>btn('tile-'+i,'<b lang="en">'+ports[from].word+'</b><span class="tb-ticket-clue">'+(to===5?'⚓ ':'→ ')+'<span lang="en">'+sentence(ports[to])+'</span></span><small>⛽ '+cost+(stamped(to)?' · '+g.pair('Stamp','郵戳'):'')+'</small>','domino'));
+      const stops=path.filter(hop=>hop.sailed).map(hop=>ports[hop.dock].word);
+      board.innerHTML=clue(ports[dock])+tray(btn('listen','🔊 '+g.pair('Hear dock clue','聽碼頭線索')))+stat('Fuel '+fuel+' / '+tank+' · '+(stamp?'Stamp aboard':'Collect a stamp'),'燃料 '+fuel+' / '+tank+'・'+(stamp?'已有郵戳':'需取得郵戳'))+'<div class="rail">⚓ '+(stops.length?stops.join(' → ')+' → ':'')+g.pair('This dock','目前碼頭')+'</div><div class="tb-tickets">'+tiles.join('')+'</div>'+tray(btn('undo',g.pair('Undo last move','退回上一步'),'',!path.length));
     }
     listen(a=>{
       if(a==='listen')return g.speak(ports[dock].definition);
       if(a==='undo'){const prev=path.pop();({dock,fuel,stamp}=prev);draw();return;}
       const [from,to,cost]=edges[Number(a.slice(5))];
-      if(from!==dock){g.note('That ticket leaves a different dock. Match the departure word to the clue.','這張票從別的碼頭出發。請把出發單字和線索配對。');return;}
+      if(from!==dock){
+        if(fuel){path.push({dock,fuel,stamp,sailed:false});fuel--;draw();}
+        g.note('Wrong dock: the detour costs one fuel. Undo, then match the departure word to the clue.','走錯碼頭，繞路耗一格燃料。可退回，再選出符合線索的出發單字。');return;
+      }
       if(to===5&&!stamp){g.note('The harbor needs a stamp. Sail back and visit a stamp dock.','進港要有郵戳。退回上一港，改走有郵戳的路線。');return;}
       if(cost>fuel){g.note('Not enough fuel for this crossing. Sail back to recover your fare.','燃料不足。退回上一港可拿回船資，再改走較省的路。');return;}
-      path.push({dock,fuel,stamp});dock=to;fuel-=cost;stamp=stamp||stamped(to);g.speak(ports[to].word);draw();if(to===5)g.win();
+      path.push({dock,fuel,stamp,sailed:true});dock=to;fuel-=cost;stamp=stamp||stamped(to);draw();
+      if(to===5){g.speak(g.word.example);g.win();}else g.speak(ports[to].definition);
     });draw();
   });
 
   add('letter-foundry',['Letter Foundry','鑄字工廠'],'🏭',
-    ['Cast the word from the tops of three stacks. Select a piece, then cast it or move it to another stack. Each correct cast cools the crane.',
-     '從三疊頂端依序鑄出單字。選取字塊後可鑄字或移到另一疊；每鑄對一個字母，吊車就會冷卻。'],g=>{
+    ['Cast the missing word in order. Lift a top piece, flip a ↔ stamp to choose its letter, or move it aside. A correct cast cools the crane.',
+     '依序鑄出例句缺少的字。吊起頂塊，遇到 ↔ 可以翻面選字母，也可先移到別疊。鑄對後吊車會冷卻。'],g=>{
     const {board,btn,clue,ear,tray,stat,context,listen}=table(g),word=g.word.word;
     const stacks=[[],[],[]],size=g.round===1?2:3,order=g.shuffle([0,1,2]),groups=[];
-    for(let i=0;i<word.length;i+=size)groups.push([...word.slice(i,i+size)]);
-    for(let i=groups.length-1;i>=0;i--){
-      const block=groups[i];if(g.round===3&&block.length===3)[block[1],block[2]]=[block[2],block[1]];
-      stacks[order[i%2]].push(...block);
+    const reverseSites=g.shuffle([...word].map((_,i)=>i)).slice(0,Math.min(word.length,g.round+1));
+    const tiles=[...word].map((letter,i)=>{
+      const twin=reverseSites.indexOf(i);
+      if(twin<0)return {top:letter,back:null};
+      const other=g.pick([...alternateLetters[letter]]);
+      return twin===0||g.pick([false,true])?{top:other,back:letter}:{top:letter,back:other};
+    });
+    // At least one stamp must be flipped; an automatic unload cannot cast the order.
+    if(tiles.map(t=>t.top).sort().join('')===[...word].sort().join('')){
+      tiles.forEach((tile,i)=>{
+        if(!tile.back)return;
+        const shouldFlip=i===reverseSites[0]?tile.top===word[i]:tile.top!==word[i];
+        if(shouldFlip)[tile.top,tile.back]=[tile.back,tile.top];
+      });
     }
+    for(let i=0;i<tiles.length;i+=size)groups.push(g.shuffle(tiles.slice(i,i+size)));
+    for(let i=groups.length-1;i>=0;i--)stacks[order[i%2]].push(...groups[i]);
     const past=[],limit=g.round===3?2:3;
     let n=0,heat=0,sel=null;
     function draw(){
-      const racks=stacks.map((s,i)=>'<div class="tb-rack '+(sel===i?'picked':'')+'"><b>'+g.pair('Stack '+(i+1),'第 '+(i+1)+' 疊')+'</b><div class="tb-pieces">'+[...s].reverse().map((c,j)=>'<span class="'+(j?'':'top-piece')+'">'+c.toUpperCase()+'</span>').join('')+'</div>'+btn('pick-'+i,(sel===i?g.pair('Selected','已選取'):g.pair('Lift','吊起'))+context('from stack '+(i+1),'第 '+(i+1)+' 疊的頂塊'),'',!s.length)+btn('place-'+i,g.pair('Move here','放到這裡')+context('on stack '+(i+1),'第 '+(i+1)+' 疊'),'',sel===null||i===sel)+'</div>');
-      board.innerHTML=clue(g.word)+tray(ear())+'<div class="rail"><strong>'+word.slice(0,n).toUpperCase()+'</strong>'+'□ '.repeat(word.length-n)+'</div>'+stat('Transfers before cooling: '+(limit-heat),'冷卻前還可移疊 '+(limit-heat)+' 次')+'<div class="tb-racks">'+racks.join('')+'</div>'+tray(btn('cast',g.pair('Cast selected letter','鑄入選取的字母'),'ink',sel===null)+btn('undo',g.pair('Undo last action','退回上一步'),'',!past.length));
+      const racks=stacks.map((s,i)=>'<div class="tb-rack '+(sel===i?'picked':'')+'"><b>'+g.pair('Stack '+(i+1),'第 '+(i+1)+' 疊')+'</b><div class="tb-pieces">'+[...s].reverse().map((c,j)=>'<span class="'+(j?'':'top-piece')+'">'+c.top.toUpperCase()+(c.back?'<i aria-hidden="true">↔</i>':'')+'</span>').join('')+'</div>'+btn('pick-'+i,(sel===i?g.pair('Selected','已選取'):g.pair('Lift','吊起'))+context('from stack '+(i+1),'第 '+(i+1)+' 疊的頂塊'),'',!s.length)+btn('place-'+i,g.pair('Move here','放到這裡')+context('on stack '+(i+1),'第 '+(i+1)+' 疊'),'',sel===null||i===sel)+'</div>');
+      const lifted=sel===null?null:stacks[sel].at(-1);
+      const flip=lifted?.back?btn('flip',g.pair('Flip '+lifted.top.toUpperCase()+' → '+lifted.back.toUpperCase(),'翻面 '+lifted.top.toUpperCase()+' → '+lifted.back.toUpperCase())):'';
+      board.innerHTML=clue(g.word)+tray(ear())+'<div class="rail"><strong>'+word.slice(0,n).toUpperCase()+'</strong>'+'□ '.repeat(word.length-n)+'</div>'+stat('Transfers before cooling: '+(limit-heat),'冷卻前還可移疊 '+(limit-heat)+' 次')+'<div class="tb-racks">'+racks.join('')+'</div>'+tray(flip+btn('cast',g.pair('Cast selected letter','鑄入選取的字母'),'ink',sel===null)+btn('undo',g.pair('Undo last action','退回上一步'),'',!past.length));
     }
     listen(a=>{
       if(a==='hear')return g.speak(word);
       if(a==='undo'){const prev=past.pop();prev.stacks.forEach((s,i)=>stacks[i]=s);n=prev.n;heat=prev.heat;sel=null;draw();return;}
       const [op,num]=a.split('-'),i=Number(num);
       if(op==='pick'){sel=sel===i?null:i;draw();return;}
-      if(op==='cast'&&stacks[sel].at(-1)!==word[n]){g.note('That letter does not fit yet. Park it or select a different stack.','這個字母還接不上。先暫放到別疊，或從另一疊吊字。');return;}
+      if(op==='flip'){
+        const rack=stacks[sel],piece=rack.at(-1);
+        if(piece.back){rack[rack.length-1]={top:piece.back,back:piece.top};draw();}
+        return;
+      }
+      if(op==='cast'&&stacks[sel].at(-1).top!==word[n]){
+        if(heat<limit){past.push({stacks:stacks.map(s=>[...s]),n,heat});heat++;draw();}
+        g.note('That letter does not fit. A miscast heats the crane. Flip a stamp, undo, or try another stack.','字母接不上，誤鑄會使吊車升溫。可翻面、退回一步，或試另一疊。');return;
+      }
       if(op==='place'&&heat>=limit){g.note('Crane too hot. Cast a letter to cool it, or undo a move.','吊車過熱。鑄對字母來冷卻，或退回一步。');return;}
       past.push({stacks:stacks.map(s=>[...s]),n,heat});
       const c=stacks[sel].pop();sel=null;
@@ -5319,8 +5532,8 @@ window.AirmailScenes = {
   });
 
   add('three-suns',['Three Suns','三陽連線'],'🌞',
-    ['Match a clue for a sun, then drop it to make three in a row before the clouds. A gust removes an exposed cloud.',
-     '認出單字以取得太陽，再選欄落子。搶先連成三顆；陣風能吹走欄頂的雲。'],g=>{
+    ['Choose the word that completes the sentence to earn a sun. A wrong word gives the clouds a turn. Make three in a row; a gust can clear a top cloud.',
+     '選出例句缺少的單字取得太陽。選錯會輪到雲先走。搶先連成三顆；陣風能吹走欄頂的雲。'],g=>{
     const {board,btn,clue,tray,stat,listen}=table(g),cells=Array(16).fill(0);
     const seed=g.shuffle([0,1,2,3]),lines=[];
     for(let i=0;i<16;i++)for(const [dx,dy] of [[1,0],[0,1],[1,1],[-1,1]]){
@@ -5328,7 +5541,20 @@ window.AirmailScenes = {
       if(x>=0&&x<4&&y<4)lines.push([i,i+4*dy+dx,i+8*dy+2*dx]);
     }
     let current,opts,charged,wind,aim,ended;
-    function ask(w){current=w;opts=g.shuffle([w,...g.shuffle(g.words.filter(other=>other.word!==w.word)).slice(0,2)]);charged=false;aim=false;}
+    const families=[
+      ['glance','peek','spy','stare'],['decide','believe','trade','snatch'],
+      ['cover','bury','escape','groom'],['friendship','relationship','lesson','story'],
+      ['nature','habitat','journey','feast'],['proper','different','remarkable','restless','delicious','fond'],
+      ['alive','adult','giant','different'],['fur','offspring','mammal','adult','habitat']
+    ];
+    function ask(w){
+      current=w;
+      const relatives=new Set(families.filter(f=>f.includes(w.word)).flat());
+      const others=g.shuffle(g.words.filter(other=>other.word!==w.word));
+      const nearest=others.filter(other=>relatives.has(other.word)).slice(0,g.round===1?1:2);
+      opts=g.shuffle([w,...[...new Set([...nearest,...others])].slice(0,2)]);
+      charged=false;aim=false;
+    }
     function reset(){cells.fill(0);if(g.round>1){cells[12+seed[0]]=1;cells[12+seed[1]]=2;}if(g.round===3)cells[12+seed[2]]=2;wind=g.round===1?2:1;ended=false;ask(g.word);}
     function drop(c){for(let i=c+12;i>=0;i-=4)if(!cells[i])return i;return -1;}
     function top(c){for(let i=c;i<16;i+=4)if(cells[i])return i;return -1;}
@@ -5350,6 +5576,11 @@ window.AirmailScenes = {
       }
       return choices.length?g.pick(choices):-1;
     }
+    function cloudTurn(){
+      const reply=cloudMove();
+      if(reply>=0)cells[reply]=2;
+      if(three(2)||legal().length===0)ended=true;
+    }
     function draw(){
       const column=c=>btn('col-'+c,(aim?'🌬 ':'↓ ')+(c+1)+'<span class="tb-sr">'+g.pair('Column '+(c+1),'第 '+(c+1)+' 欄')+'</span>','ink',ended||!charged||(aim?cells[top(c)]!==2:drop(c)<0));
       board.innerHTML=clue(current)+tray(btn('hear','🔊 '+g.pair('Hear clue','聽線索')))+tray(ended?g.pair('Clouds closed the sky. Try a different opening.','雲朵封住了天空。再試一次，換個開局。'):charged?g.pair(aim?'Choose a column topped by a cloud.':'Choose a column for your sun.',aim?'選擇頂端有雲的欄。':'選一欄放入太陽。'):opts.map((w,i)=>btn('word-'+i,w.word)).join(''))+
@@ -5361,52 +5592,64 @@ window.AirmailScenes = {
       if(a==='wind'){aim=!aim;draw();return;}
       const [op,value]=a.split('-'),i=Number(value);
       if(op==='word'){
-        if(opts[i].word!==current.word){g.note('Try the word that fits this clue.','再找找符合這個意思的單字。');return;}
+        if(opts[i].word!==current.word){
+          const miss=opts[i];opts=opts.filter(w=>w!==miss);cloudTurn();draw();
+          g.note('Cloud took a turn. '+miss.word+' means '+miss.definition,'雲先走了一步。'+miss.word+' 是「'+miss.zh+'」。');return;
+        }
         charged=true;g.speak(current.word);draw();return;
       }
       if(aim){cells[top(i)]=0;wind--;aim=false;draw();g.note('Cloud cleared. Now place your sun.','雲吹走了。現在可以放太陽。');return;}
       cells[drop(i)]=1;
       if(three(1)){draw();g.win();return;}
-      const reply=cloudMove();if(reply>=0)cells[reply]=2;
-      if(three(2)||legal().length===0){ended=true;draw();g.note('Study the final board, then try a rematch.','看看最後一盤，再來一場。');return;}
+      cloudTurn();
+      if(ended){draw();g.note('Study the final board, then try a rematch.','看看最後一盤，再來一場。');return;}
       ask(g.pick(g.words.filter(w=>w.word!==current.word)));draw();
     });reset();draw();
   });
 
   add('letter-dice',['Letter Dice','字母骰盅'],'🎲',
-    ['Collect the letters in order over several hands. Lock dice you need later. Each shake turns every unlocked die to its next face.',
-     '分幾手依序收集單字的字母。可以鎖住稍後會用的骰子；每次搖動，所有未鎖的骰子就翻到下一面。'],g=>{
+    ['Build the missing word one hand at a time. Lock letters you will need later. A wrong pick freezes that die until the next shake.',
+     '分幾手拼出句中缺少的單字。鎖住稍後需要的字母；選錯的骰子要到下一次搖動後才能再用。'],g=>{
     const {board,btn,ear,clue,tray,stat,context,listen}=table(g),word=g.word.word,capacity=g.round+1;
     let base=0,picked=0,dice=[],turns=0;
     function deal(){
       const pack=[...word.slice(base,base+capacity)],other=[...'abcdefghijklmnopqrstuvwxyz'].filter(c=>!pack.includes(c));
       const steps=g.shuffle([0,1,2,3]);
+      if(base===0){
+        // A later letter starts face-up. It will not come around again in three shakes.
+        const future=pack.map((c,i)=>c===pack[0]?-1:i).filter(i=>i>=0);
+        if(future.length){const hold=g.pick(future),zero=steps.indexOf(0);[steps[hold],steps[zero]]=[steps[zero],steps[hold]];}
+      }
       dice=g.shuffle(pack.map((c,i)=>{
-        const faces=g.shuffle(other).slice(0,3);faces.splice(steps[i],0,c);
-        return {faces,face:0,locked:false,used:false};
+        const neighbors=g.shuffle([...alternateLetters[c]].filter(letter=>other.includes(letter)));
+        const faces=g.shuffle([...new Set([...neighbors,...g.shuffle(other)])].slice(0,3));faces.splice(steps[i],0,c);
+        return {faces,face:0,locked:false,used:false,cooling:false};
       }));turns=0;
     }
-    function resetHand(){dice.forEach(d=>{d.face=0;d.locked=false;d.used=false;});picked=0;turns=0;}
+    function resetHand(){dice.forEach(d=>{d.face=0;d.locked=false;d.used=false;d.cooling=false;});picked=0;turns=0;}
     function draw(){
       const n=base+picked,tiles=dice.map((d,i)=>{
         if(d.used)return '<div class="tb-die tb-used">✓</div>';
-        return '<div class="tb-die '+(d.locked?'picked':'')+'"><b>'+d.faces[d.face].toUpperCase()+'</b><small>'+g.pair('Next face: '+d.faces[(d.face+1)%4].toUpperCase(),'下一面：'+d.faces[(d.face+1)%4].toUpperCase())+'</small>'+
-          btn('take-'+i,g.pair('Collect','收下')+context('die '+(i+1)+', '+d.faces[d.face],'第 '+(i+1)+' 顆骰子，字母 '+d.faces[d.face]))+btn('hold-'+i,(d.locked?g.pair('Unlock','解鎖'):g.pair('Lock','鎖住'))+context('die '+(i+1),'第 '+(i+1)+' 顆骰子'))+'</div>';
+        return '<div class="tb-die '+(d.cooling?'tb-cooling':d.locked?'picked':'')+'"><b>'+d.faces[d.face].toUpperCase()+'</b><small>'+(d.cooling?g.pair('Cooling until a shake','搖骰後可取用'):g.pair('Next face: '+d.faces[(d.face+1)%4].toUpperCase(),'下一面：'+d.faces[(d.face+1)%4].toUpperCase()))+'</small>'+
+          btn('take-'+i,g.pair('Collect','收下')+context('die '+(i+1)+', '+d.faces[d.face],'第 '+(i+1)+' 顆骰子，字母 '+d.faces[d.face]),'',d.cooling)+btn('hold-'+i,(d.locked?g.pair('Unlock','解鎖'):g.pair('Lock','鎖住'))+context('die '+(i+1),'第 '+(i+1)+' 顆骰子'),'',d.cooling)+'</div>';
       });
       board.innerHTML=clue(g.word)+tray(ear())+'<div class="rail">'+[...word].map((c,i)=>'<span class="seal '+(i===n?'tb-cursor':'')+'">'+(i<n?c.toUpperCase():'·')+'</span>').join('')+'</div>'+
         stat('Hand '+(1+Math.floor(base/capacity))+' · Shakes left: '+(3-turns),'第 '+(1+Math.floor(base/capacity))+' 手・剩餘搖骰次數：'+(3-turns))+'<div class="tb-dice">'+tiles.join('')+'</div>'+
-        tray(btn('shake',g.pair('Shake unlocked dice','搖動未鎖的骰子'),'ink',turns===3||dice.every(d=>d.used||d.locked))+btn('recast',g.pair('Retry this hand','重來這一手'),'',!turns&&!picked&&!dice.some(d=>d.locked)));
+        tray(btn('shake',g.pair('Shake unlocked dice','搖動未鎖的骰子'),'ink',turns===3||dice.every(d=>d.used||d.locked))+btn('recast',g.pair('Retry this hand','重來這一手'),'',!turns&&!picked&&!dice.some(d=>d.locked||d.cooling)));
     }
     listen(a=>{
       if(a==='hear')return g.speak(word);
       if(a==='recast'){resetHand();draw();return;}
       if(a==='shake'){
-        turns++;dice.forEach(d=>{if(!d.used&&!d.locked)d.face=(d.face+1)%4;});draw();
+        turns++;dice.forEach(d=>{if(!d.used&&!d.locked){d.face=(d.face+1)%4;d.cooling=false;}});draw();
         if(turns===3)g.note('Last faces. Collect your saved letters, or retry this hand.','這是最後一面。收下保留的字母，或只重來這一手。');return;
       }
       const [op,num]=a.split('-'),d=dice[Number(num)];
       if(op==='hold'){d.locked=!d.locked;draw();return;}
-      if(d.faces[d.face]!==word[base+picked]){g.note('That is not the next letter. You can lock it for later.','這不是下一個字母。若稍後會用到，可以先鎖住。');return;}
+      if(d.faces[d.face]!==word[base+picked]){
+        d.cooling=true;d.locked=false;draw();
+        g.note('That letter does not fit. This die cools until your next shake.','這個字母接不上。這顆骰子暫時冷卻，搖骰後才可再用。');return;
+      }
       d.used=true;picked++;
       if(base+picked===word.length){draw();g.speak(word);g.win();return;}
       if(picked===dice.length){base+=picked;picked=0;deal();g.note('Hand complete. Read the new dice before shaking.','這一手完成了。先看看新骰面，再決定是否搖動。');}
@@ -6244,13 +6487,13 @@ window.AirmailScenes = {
   game('budget',['Town Council','小鎮議事廳'],'🏘️',
     ['Fund the town project ordered by the English word. Shop for parts or commission a complete project.','依英文委託投資公共計畫。可以採購零件，也可以委託完成整項工程。'],Object.keys(townWorks),
     ({g,w,t,pair,em,btn,brief,show,win,hint,round,on})=>{
-      const n=Object.keys(townWorks).indexOf(w.word),keys=[w.word,Object.keys(townWorks)[(n+2+round)%6]],basket=new Set();
+      const n=Object.keys(townWorks).indexOf(w.word),keys=g.shuffle([w.word,Object.keys(townWorks)[(n+2+round)%6]]),basket=new Set();
       const stock=g.shuffle(keys.flatMap(k=>[0,1,2].map(plan=>({k,plan,cost:[2,2,5][plan]}))));
       const balance=()=>5-[...basket].reduce((v,i)=>v+stock[i].cost,0);
       const contributes=(k,part)=>[...basket].some(i=>stock[i].k===k&&(stock[i].plan===part||stock[i].plan===2));
       function draw(){show(brief('The council approved this kind of project. Build it with five coins.','議會核准了這個英文委託。用五枚金幣把它實現。')+'<div class="fld-simhead"><b>🪙 '+balance()+' / 5</b><span>'+t('Tap a purchase again to return it.','再點已選的採購項目可退款。')+'</span></div><div class="fld-works">'+stock.map(({k,plan,cost},i)=>btn('buy',em(townWorks[k][0])+'<b>'+pair(townWorks[k][3+plan])+'</b><small>🪙 '+cost+'</small>',i,basket.has(i),!basket.has(i)&&balance()<cost)).join('')+'</div><div class="fld-twocol">'+keys.map(k=>'<section>'+em(townWorks[k][0])+'<small>'+[0,1].map(j=>(contributes(k,j)?'● ':'○ ')+pair(townWorks[k][1+j])).join('<br>')+'</small></section>').join('')+'</div><div class="fld-controls">'+btn('fund',t('Open the project','啟用計畫'))+'</div>');}
       on((a,i)=>{i=+i;if(a==='buy'){if(basket.has(i))basket.delete(i);else if(balance()>=stock[i].cost)basket.add(i);draw();return;}
-        if(a==='fund'){if(contributes(w.word,0)&&contributes(w.word,1)){win();return;}if(keys.slice(1).some(k=>contributes(k,0)&&contributes(k,1)))hint('That is a working project, but the town ordered '+w.word+'. You can return the supplies.','這個計畫做得成，但議會委託的是 '+w.word+'。可以退回材料重配。');else hint('Check which two supplies work together to carry out the town’s word.','看看哪兩項物資同時能實現議會的英文委託。');}
+        if(a==='fund'){if(contributes(w.word,0)&&contributes(w.word,1)){win();return;}if(keys.some(k=>k!==w.word&&contributes(k,0)&&contributes(k,1)))hint('That is a working project, but the town ordered '+w.word+'. You can return the supplies.','這個計畫做得成，但議會委託的是 '+w.word+'。可以退回材料重配。');else hint('Check which two supplies work together to carry out the town’s word.','看看哪兩項物資同時能實現議會的英文委託。');}
       });draw();
     });
 
@@ -6311,8 +6554,8 @@ window.AirmailScenes = {
     ({g,w,board,t,pair,em,btn,brief,show,win,hint,round,on})=>{
       const words=Object.keys(jobs),others=g.shuffle(words.filter(v=>v!==w.word)),d=round===1?-1:1;
       const tile=(word,n)=>({word,ic:jobs[word][n*2],label:jobs[word][n*2+1]});
-      const layouts=[[w.word,others[0],w.word,others[1],others[2]],[others[0],w.word,others[1],w.word,others[2]],[w.word,others[0],others[1],others[2],w.word]];
-      let n=0,cells=layouts[round].map(k=>tile(k,k===w.word?n++:0)),slot=2,gear=null,time=0,cleared=0,lost=false;
+      const arrival=g.shuffle([w.word,w.word,...others]);
+      let n=0,cells=arrival.map(k=>tile(k,k===w.word?n++:0)),slot=2,gear=null,time=0,cleared=0,lost=false;
       const tools=g.shuffle([w.word,...others.slice(0,2)]),log=[];
       function draw(){show(brief('Which tool will carry out this verb? Use it at two places before the tide carries them away.','哪個工具能做出這個動作？在兩個合適的地點使用，趕在潮水將它們帶走之前。')+
         '<div class="fld-shore"><div class="fld-rail"><span style="left:'+((slot+.5)*20)+'%">🏗️</span></div><div class="fld-beach-items">'+cells.map((c,i)=>btn('aim',c?em(c.ic)+'<small>'+pair(c.label)+'</small>':'≈',i,i===slot,lost)).join('')+'</div><div class="fld-current-flow">'+(d>0?'→ → → 🌊':'🌊 ← ← ←')+'</div></div><div class="fld-actions">'+tools.map((k,i)=>btn('tool',em(jobs[k][4])+pair(jobs[k][5]),i,gear===k,lost)).join('')+'</div><div class="fld-controls">'+btn('left','←','',false,lost||slot===0)+btn('act',t('Operate crane','操作吊臂'),'',false,lost||gear===null)+btn('right','→','',false,lost||slot===4)+btn('back',t('Rewind tide','倒回上一潮'),'',false,!log.length)+'<output>'+cleared+' / 2</output></div>');}

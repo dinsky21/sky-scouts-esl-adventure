@@ -65,13 +65,13 @@
   game('budget',['Town Council','小鎮議事廳'],'🏘️',
     ['Fund the town project ordered by the English word. Shop for parts or commission a complete project.','依英文委託投資公共計畫。可以採購零件，也可以委託完成整項工程。'],Object.keys(townWorks),
     ({g,w,t,pair,em,btn,brief,show,win,hint,round,on})=>{
-      const n=Object.keys(townWorks).indexOf(w.word),keys=[w.word,Object.keys(townWorks)[(n+2+round)%6]],basket=new Set();
+      const n=Object.keys(townWorks).indexOf(w.word),keys=g.shuffle([w.word,Object.keys(townWorks)[(n+2+round)%6]]),basket=new Set();
       const stock=g.shuffle(keys.flatMap(k=>[0,1,2].map(plan=>({k,plan,cost:[2,2,5][plan]}))));
       const balance=()=>5-[...basket].reduce((v,i)=>v+stock[i].cost,0);
       const contributes=(k,part)=>[...basket].some(i=>stock[i].k===k&&(stock[i].plan===part||stock[i].plan===2));
       function draw(){show(brief('The council approved this kind of project. Build it with five coins.','議會核准了這個英文委託。用五枚金幣把它實現。')+'<div class="fld-simhead"><b>🪙 '+balance()+' / 5</b><span>'+t('Tap a purchase again to return it.','再點已選的採購項目可退款。')+'</span></div><div class="fld-works">'+stock.map(({k,plan,cost},i)=>btn('buy',em(townWorks[k][0])+'<b>'+pair(townWorks[k][3+plan])+'</b><small>🪙 '+cost+'</small>',i,basket.has(i),!basket.has(i)&&balance()<cost)).join('')+'</div><div class="fld-twocol">'+keys.map(k=>'<section>'+em(townWorks[k][0])+'<small>'+[0,1].map(j=>(contributes(k,j)?'● ':'○ ')+pair(townWorks[k][1+j])).join('<br>')+'</small></section>').join('')+'</div><div class="fld-controls">'+btn('fund',t('Open the project','啟用計畫'))+'</div>');}
       on((a,i)=>{i=+i;if(a==='buy'){if(basket.has(i))basket.delete(i);else if(balance()>=stock[i].cost)basket.add(i);draw();return;}
-        if(a==='fund'){if(contributes(w.word,0)&&contributes(w.word,1)){win();return;}if(keys.slice(1).some(k=>contributes(k,0)&&contributes(k,1)))hint('That is a working project, but the town ordered '+w.word+'. You can return the supplies.','這個計畫做得成，但議會委託的是 '+w.word+'。可以退回材料重配。');else hint('Check which two supplies work together to carry out the town’s word.','看看哪兩項物資同時能實現議會的英文委託。');}
+        if(a==='fund'){if(contributes(w.word,0)&&contributes(w.word,1)){win();return;}if(keys.some(k=>k!==w.word&&contributes(k,0)&&contributes(k,1)))hint('That is a working project, but the town ordered '+w.word+'. You can return the supplies.','這個計畫做得成，但議會委託的是 '+w.word+'。可以退回材料重配。');else hint('Check which two supplies work together to carry out the town’s word.','看看哪兩項物資同時能實現議會的英文委託。');}
       });draw();
     });
 
@@ -132,8 +132,8 @@
     ({g,w,board,t,pair,em,btn,brief,show,win,hint,round,on})=>{
       const words=Object.keys(jobs),others=g.shuffle(words.filter(v=>v!==w.word)),d=round===1?-1:1;
       const tile=(word,n)=>({word,ic:jobs[word][n*2],label:jobs[word][n*2+1]});
-      const layouts=[[w.word,others[0],w.word,others[1],others[2]],[others[0],w.word,others[1],w.word,others[2]],[w.word,others[0],others[1],others[2],w.word]];
-      let n=0,cells=layouts[round].map(k=>tile(k,k===w.word?n++:0)),slot=2,gear=null,time=0,cleared=0,lost=false;
+      const arrival=g.shuffle([w.word,w.word,...others]);
+      let n=0,cells=arrival.map(k=>tile(k,k===w.word?n++:0)),slot=2,gear=null,time=0,cleared=0,lost=false;
       const tools=g.shuffle([w.word,...others.slice(0,2)]),log=[];
       function draw(){show(brief('Which tool will carry out this verb? Use it at two places before the tide carries them away.','哪個工具能做出這個動作？在兩個合適的地點使用，趕在潮水將它們帶走之前。')+
         '<div class="fld-shore"><div class="fld-rail"><span style="left:'+((slot+.5)*20)+'%">🏗️</span></div><div class="fld-beach-items">'+cells.map((c,i)=>btn('aim',c?em(c.ic)+'<small>'+pair(c.label)+'</small>':'≈',i,i===slot,lost)).join('')+'</div><div class="fld-current-flow">'+(d>0?'→ → → 🌊':'🌊 ← ← ←')+'</div></div><div class="fld-actions">'+tools.map((k,i)=>btn('tool',em(jobs[k][4])+pair(jobs[k][5]),i,gear===k,lost)).join('')+'</div><div class="fld-controls">'+btn('left','←','',false,lost||slot===0)+btn('act',t('Operate crane','操作吊臂'),'',false,lost||gear===null)+btn('right','→','',false,lost||slot===4)+btn('back',t('Rewind tide','倒回上一潮'),'',false,!log.length)+'<output>'+cleared+' / 2</output></div>');}

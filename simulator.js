@@ -5,7 +5,12 @@
   function letterRow(letters,index,seed){
     if(index>=letters.length)return null;
     const correct=letters[index], pool=correct==='L'?['M','R']:[...new Set([letters[index+1],letters[index-1],...'RSTMNACEIOPLUDFBGHKQVWXYZJ'])].filter(c=>c&&c!==correct).slice(0,2);
-    const choices=pool.slice();choices.splice((seed+index+Math.floor(index/3))%3,0,correct);
+    // Each letter gets its own lane draw. Retrying the same checkpoint keeps its gates.
+    let roll=(seed+1)^Math.imul(index+1,0x9e3779b1);
+    for(const ch of letters)roll=Math.imul(roll^ch.charCodeAt(0),16777619);
+    roll=Math.imul(roll^(roll>>>16),0x85ebca6b);
+    const lane=((roll^(roll>>>13))>>>0)%3;
+    const choices=pool.slice();choices.splice(lane,0,correct);
     return choices.map((letter,i)=>({letter,x:(i-1)*4.8,y:[1.7,-.9,.3][(index+i)%3],z:32+index*38}));
   }
   function scenery(canvas, obstacles, runway, finish){

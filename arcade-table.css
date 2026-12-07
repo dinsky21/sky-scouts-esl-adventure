@@ -15,3 +15,8 @@
 .tb-board .tb-pieces{display:flex;flex-direction:column;gap:3px;align-items:center;min-height:45px}.tb-board .tb-pieces span{background:#ddd5bd;border-radius:4px;padding:.05em .7em;font-weight:750}.tb-board .tb-pieces .top-piece{color:white;background:#355e63}
 .tb-board .tb-cursor{outline:2px solid #8c5d15;background:#ffdd96}.tb-board .tb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:500px){.tb-board .tb-dial,.tb-board .tb-die,.tb-board .tb-rack{padding:5px}.tb-board .tb-dial button{min-width:44px;padding:3px}.tb-board .tb-die{max-width:46%}.tb-board .tb-tickets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tb-board .tb-sentence,.tb-board .tb-meaning{margin:0}
+.tb-board .tb-sentence{line-height:1.45}.tb-board .tb-meaning{margin-top:.45em;font-size:.8em;font-weight:550;color:#425d59}
+.tb-board .tb-ticket-clue{font-size:.85rem;line-height:1.35;font-weight:550}
+.tb-board .tb-pieces i{font-size:.7em;margin-left:.25em;color:inherit;font-style:normal}
+.tb-board .tb-die.tb-cooling{background:#dce7ef;border-color:#698195}
