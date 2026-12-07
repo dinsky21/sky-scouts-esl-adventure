@@ -110,7 +110,7 @@
       const temps=['−12°C','12°C','28°C'],rains=['10 cm','85 cm','240 cm'];
       function draw(){const scene=temp===0?'🏔️':rain===0?'🏜️':rain===2?'🌴':'🌳';
         render(head('🌦️',en,zh)+'<div class="fld-biome env-'+temp+' rain-'+rain+'"><span>'+(['☀️','🌥️','🌧️'][rain])+'</span><b>'+scene+scene+scene+'</b><i>'+animal+'</i></div><div class="fld-twocol">'+
-        [[text('Typical temperature','代表氣溫'),temps,temp,'temp'],[text('Water per year','年降水量'),rains,rain,'rain']].map(([name,labels,i,act])=>'<section><b>'+name+'</b><div class="fld-dial">'+button(act,'−',-1,false,i===0)+'<output>'+labels[i]+'</output>'+button(act,'+',1,false,i===2)+'</div></section>').join('')+'</div><div class="fld-controls">'+button('test',text('Test the habitat','測試棲地'))+'</div>');}
+        [[text('Typical temperature','代表氣溫'),temps,temp,'temp'],[text('Water per year','年降水量'),rains,rain,'rain']].map(([name,labels,i,act])=>'<section><b>'+name+'</b><div class="fld-dial">'+button(act,'− <span class="fld-sr">'+text('Decrease','降低')+' '+name+'</span>',-1,false,i===0)+'<output>'+labels[i]+'</output>'+button(act,'+ <span class="fld-sr">'+text('Increase','提高')+' '+name+'</span>',1,false,i===2)+'</div></section>').join('')+'</div><div class="fld-controls">'+button('test',text('Test the habitat','測試棲地'))+'</div>');}
       onInput((a,i)=>{if(a==='temp')temp=Math.max(0,Math.min(2,temp+(+i)));if(a==='rain')rain=Math.max(0,Math.min(2,rain+(+i)));if(a==='test'){if(temp===wantT&&rain===wantR){finish();return;}if(temp!==wantT)note(temp<wantT?'Make the air warmer.':'Make the air colder.',temp<wantT?'氣溫要再高些。':'氣溫要再低些。');else note(rain<wantR?'This habitat needs more rain.':'This habitat needs less rain or snow.',rain<wantR?'這種棲地需要更多雨水。':'這種棲地需要更少的雨雪。');}draw();});draw();
     });
 

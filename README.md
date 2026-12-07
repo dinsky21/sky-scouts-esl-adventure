@@ -1,17 +1,30 @@
 # Sky Scouts 飛行探險隊
 
-用平板搖桿駕駛飛機閃過障礙，依序穿過字母，練習 32 個 ESL 單字。可切換英文、中文與雙語提示，重聽英文發音。
+50 款可用平板操作的英文學習遊戲。首頁的「開始飛行」會直接打開飛機拼字。往下捲到「遊戲大廳」，可以選星光拼字，或依動作、解謎、聲音、課文探險、桌遊和英文寫作挑選新遊戲。
 
-## 開始玩
+[查看 50 款遊戲的玩法、過關條件及參考來源](GAMES.md)
 
-下載此專案後，用瀏覽器開啟 `Sky-Scouts.html` 即可離線遊玩。在首頁選「開始飛行」，第一次從 **decide** 起飛。
+## 怎麼玩
 
-## 在本機執行
+下載專案，用瀏覽器開啟 `Sky-Scouts.html` 即可離線遊玩。英文、中文及雙語對照可在遊戲內切換。背景音樂可獨立開關，單字可重聽。進度保存在目前裝置的瀏覽器，從「飛行紀錄」可重置。
 
-在專案目錄執行下列指令，再用瀏覽器開啟 <http://localhost:8000>。
+飛機與星星使用指定的 32 個考試單字。其他遊戲依玩法要求拼字、配對字義、運用文法或理解情境。自然和社會關卡用地圖、棲地、食物鏈、化石與歷史等題材設計操作。閱讀及寫作使用按考綱編寫的練習短文和例句。
+
+## 執行與更新
+
+在專案目錄啟動靜態伺服器，再開啟 <http://localhost:8000>。
 
 ```sh
 python3 -m http.server 8000
 ```
 
-`index.html` 是網頁入口，`words.js` 定義教材，`simulator.js` 與 `flight-stick.js` 處理飛行與搖桿操作。Three.js 的授權聲明收錄於 `vendor/three.LICENSE`。
+`index.html` 是網頁入口，`words.js` 定義教材，`arcade.js` 管理遊戲清單和回合。各館的關卡位於 `arcade-*.js`。飛機的操控在 `simulator.js` 和 `flight-stick.js`，星星拼字在 `missions.js`。
+
+修改程式、教材或圖片後，執行以下指令更新資源版本與單檔離線版，再核對遊戲數和考試字表。
+
+```sh
+python3 tools/pack.py
+node tools/check.mjs
+```
+
+Three.js 的授權聲明收錄於 [vendor/three.LICENSE](vendor/three.LICENSE)。

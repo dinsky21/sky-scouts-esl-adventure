@@ -1,5 +1,9 @@
 (() => {
   'use strict';
+  // Mechanic references: Free Simon (https://freesimon.org/), Memozor (https://www.memozor.com/memory-games/for-kids),
+  // Google Morse (https://morse.withgoogle.com/learn/), and Ableton Learning Music (https://learningmusic.ableton.com/).
+  // The circuit and tape controls draw on Net (https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html)
+  // and BeepBox (https://www.beepbox.co/). Each game uses this app's original tasks and local English audio.
 
   const soundGame = (id,en,zh,icon,helpEn,helpZh,start) =>
     window.Arcade.add({id,title:[en,zh],area:'sound',icon,help:[helpEn,helpZh],start});

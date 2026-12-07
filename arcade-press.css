@@ -17,7 +17,7 @@
 .press-board .pr-gap{min-width:30px;min-height:44px;padding:2px 4px;color:#818875;background:#f4f5df;border:1px dashed #a7a987;font:700 1.6rem Georgia,serif;box-shadow:none}
 .press-board .pr-gap.pr-ink{color:#824b2b;background:#ffe8bd;border-style:solid}
 .pr-railtrack,.pr-siding{display:flex;align-items:flex-start;flex-wrap:wrap;gap:5px;padding:12px;min-height:64px;border-radius:10px}
-.pr-railtrack{padding-bottom:20px;border-bottom:8px repeating-linear-gradient(90deg,#8b8373 0 10px,#c8c6af 10px 16px);background:linear-gradient(0deg,#798b7c 0 4px,#c9b18c 4px 9px,#9cab9c 9px 12px,#e3e9d8 12px)}
+.pr-railtrack{padding-bottom:20px;background:linear-gradient(0deg,#798b7c 0 4px,#c9b18c 4px 9px,#9cab9c 9px 12px,#e3e9d8 12px)}
 .pr-railtrack>span{align-self:center;font-size:1.6rem}.pr-railtrack .pr-period{color:#39584a}
 .pr-siding{border:1px dashed #9aa99b;background:#f1f5e8}
 .press-board .pr-wagon{border:2px solid #6b8f80;border-bottom:4px solid #537468;background:#d3e6d4;border-radius:7px 7px 4px 4px;line-height:1.2}

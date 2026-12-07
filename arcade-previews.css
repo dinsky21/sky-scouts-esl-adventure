@@ -31,4 +31,6 @@
 .arc-card[data-cover="field-theatre"] .arc-cover{--cx:80.000%;--cy:100.000%}
 .arc-card[data-cover="field-library"] .arc-cover{--cx:100.000%;--cy:100.000%}
 
-.arc-card[data-cover=flight] .arc-cover{background:url("sky.webp") center 47% / cover}.arc-card[data-cover=flight] .arc-cover:before{display:none}
+.arc-card[data-cover=flight] .arc-cover{background:url("flight-preview.webp") center / cover}.arc-card[data-cover=flight] .arc-cover:before{display:none}
+
+.arc-card[data-cover=flight] .arc-cover i{display:none}

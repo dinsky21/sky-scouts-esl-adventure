@@ -1,5 +1,10 @@
 (() => {
   'use strict';
+  // Grammar sources: Purdue OWL. The missions and example sentences are original.
+  // https://owl.purdue.edu/owl/general_writing/punctuation/quotation_marks/index.html
+  // https://owl.purdue.edu/owl/general_writing/punctuation/commas/extended_rules_for_commas.html
+  // https://owl.purdue.edu/owl/general_writing/punctuation/apostrophe_introduction.html
+  // Mines' eight-neighbor rule: https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/mines.html
   const esc=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   function game(id,title,icon,help,create) {
     Arcade.add({id:'press-'+id,title,icon,help,area:'language',start(g){
