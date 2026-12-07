@@ -173,7 +173,7 @@
         setMode('retry');Radio.effect('wrong');
         if(Math.abs(x-runwayX[1-correctSide])<=2)message('That delivery does not match '+word.toUpperCase()+'. Compare the two clues and fly again.','這個情境不符合 '+word.toUpperCase()+'。再比較兩條線索，重新進場。');
         else message('Between the runways. Aim for the middle of A or B.','偏離跑道了。請對準 A 或 B 跑道中央。');
-      }else if(!delivery&&Math.abs(x-runway)>2){setMode('retry');message('Missed the runway. Go around!','偏離跑道，再進場一次！');}else{setMode('landed');onTouchdown?.();Radio.effect('finish');if(delivery)message(word.toUpperCase()+' delivered! '+scenes[0][0]+'.',word.toUpperCase()+' 郵件送達！'+scenes[0][1]+'。');else message('Touchdown!','順利降落！');}return;}
+      }else if(!delivery&&Math.abs(x-runway)>2){setMode('retry');message('Missed the runway. Go around!','偏離跑道，再進場一次！');}else{setMode('landed');onTouchdown?.();Radio.effect('finish');if(delivery)message(word.toUpperCase()+' delivered! '+scenes[0][0].replace(/[.!?]?$/u,'.'),word.toUpperCase()+' 郵件送達！'+scenes[0][1].replace(/[。！？]?$/u,'。'));else message('Touchdown!','順利降落！');}return;}
       raf=requestAnimationFrame(frame);
     }
     function stop(){if(closed)return;closed=true;cancelAnimationFrame(raf);window.removeEventListener('blur',pause);document.removeEventListener('visibilitychange',visibility);view.dispose();d.close();d.remove();}

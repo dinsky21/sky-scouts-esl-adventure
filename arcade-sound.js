@@ -204,7 +204,7 @@
     'Two scripts were mixed up. Screen the original, leave out the other takes, then splice and edit the right lines.',
     '兩部片的台詞混在一起。聽原音，留下這部片需要的字幕，把片段剪回正確順序。',g=>{
     const parts=phraseParts(g.word.example,g.round===3?4:3),other=rivals(g,1)[0];
-    const extras=phraseParts(other.example,3).filter(s=>!parts.includes(s)).slice(0,g.round);
+    const extras=phraseParts(other.example,3).filter(s=>!g.word.example.toLowerCase().includes(s.toLowerCase())).slice(0,g.round);
     const reels=[...parts,...extras],bag=g.shuffle(reels.map((_,i)=>i));
     let edit=[];
     const root=board(g,'subtitles','<div class="sa-row">'+button('example','▶ '+p(g,'Play original','播放原音'),'sa-primary')+
@@ -285,7 +285,7 @@
   soundGame('sa-runway','Karaoke Runway','節拍朗讀跑道','🎤',
     'Hear the sentence. Catch its next lyric on the beat and mute lines from the wrong song. You can also conduct without a timer.',
     '先聽例句。在亮帶接住下一句歌詞，遇到別首歌的詞就靜音。也可切到不限時指揮。',g=>{
-    const chunks=phraseParts(g.word.example,3),others=phraseParts(rivals(g,1)[0].example,3).filter(s=>!chunks.includes(s));
+    const chunks=phraseParts(g.word.example,3),others=phraseParts(rivals(g,1)[0].example,3).filter(s=>!g.word.example.toLowerCase().includes(s.toLowerCase()));
     const queue=chunks.map(s=>({s,keep:true}));
     others.slice(0,g.round).forEach((s,i)=>queue.splice(Math.min(queue.length,g.round===1?1:i*2),0,{s,keep:false}));
     let current=0,phase=0,running=false,manual=window.matchMedia('(prefers-reduced-motion: reduce)').matches,near=false,pace=3.05;

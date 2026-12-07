@@ -41,9 +41,14 @@
   }
   const wordAreas=new Set(['action','puzzle','sound','table']);
   function practiceCounts(state){
-    if(state?.practice)return state.practice;
     const counts={};
-    for(const word of (Array.isArray(state?.deck)?state.deck:[]).slice(0,state?.index||0))counts[word]=(counts[word]||0)+1;
+    if(!state)return counts;
+    const exam=new Set(window.WORDS.map(w=>w.word));
+    if(state.practice&&typeof state.practice==='object'){
+      for(const [word,n] of Object.entries(state.practice))if(exam.has(word)&&Number.isSafeInteger(n)&&n>0)counts[word]=n;
+    }else if(Array.isArray(state.deck)){
+      for(const word of state.deck.slice(0,state.index||0))if(exam.has(word))counts[word]=(counts[word]||0)+1;
+    }
     return counts;
   }
   function hangarCounts(){

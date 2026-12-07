@@ -1,15 +1,15 @@
 (() => {
   'use strict';
   const names={
-    'crate-trail':['Cargo Coves','港口推箱','📦','Push crates onto every gold landing pad.','把箱子推到全部金色停機坪上。'],
-    'sky-mosaic':['Balloon Mosaic','熱氣球拼圖','🎈','Slide tiles into the gap to restore the picture.','把滑塊移進空格，還原完整的圖片。'],
-    'spring-pipes':['Spring Works','山泉水道','💧','Rotate pipes to guide the spring to the flag.','轉動水管，把山泉引到旗子。'],
-    'mirror-beam':['Prism Post','稜鏡燈塔','🪞','Turn the mirrors to light the crystal.','轉動鏡子，把光束引到水晶。'],
-    'word-trail':['Letter Thicket','森林找字','🔎','Listen and join the two ends of the hidden word.','聽單字，選出藏在字陣裡的起點和終點。'],
+    'crate-trail':['Cargo Coves','港口推箱','📦','Deliver the word parcel to the dock named by its meaning.','依字義把包裹推到正確的碼頭。'],
+    'sky-mosaic':['Balloon Mosaic','熱氣球拼圖','🎈','Restore the postcard, leaving the clue’s stamp corner empty.','還原明信片，為線索指定的郵票留出角落。'],
+    'spring-pipes':['Spring Works','山泉水道','💧','Water the greenhouse that matches the clue.','把山泉引到線索指定的溫室。'],
+    'mirror-beam':['Prism Post','稜鏡燈塔','🪞','Aim the beam at the word receiver named by the clue.','把光引到符合字義的接收站。'],
+    'word-trail':['Letter Thicket','森林找字','🔎','Find the word that fits the clue among other hidden words.','從字陣裡的多個單字找出符合線索的字。'],
     'quilt-pack':['Patchwork Camp','營地拼布','🧩','Turn the pieces to fill the blanket without gaps.','旋轉拼片，把整張野餐墊鋪滿。'],
     'island-bridges':['Island Bridges','群島數橋','🌉','Build bridges to match every island number.','連接所有小島，讓橋數符合島上的數字。'],
     'pixel-picross':['Pixel Postcard','像素數織','🟪','Use the row and column clues to uncover a picture.','看橫列和直行數字，塗出隱藏圖案。'],
-    'key-maze':['Lighthouse Keys','燈塔鑰匙','🗝️','Find the brass key, unlock the gate, and reach the light.','拿到黃銅鑰匙，通過大門，到達燈塔。']
+    'key-maze':['Lighthouse Keys','燈塔鑰匙','🗝️','Find the matching word key to unlock the lighthouse.','用線索選對單字鑰匙，開門前往燈塔。']
   };
   function el(tag,cls=''){
     const n=document.createElement(tag);if(cls)n.className=cls;return n;
@@ -17,13 +17,30 @@
   const dirs=[[-1,0],[0,1],[1,0],[0,-1]];
   const inBounds=(r,c,rows,cols)=>r>=0&&r<rows&&c>=0&&c<cols;
   const variant=g=>(Math.max(1,Number(g.round)||1)-1)%3;
-  function order(g,list){return g.shuffle([...list]);}
-  function puzzle(g,id,goalEN,goalZH,reverse=false){
+  // Keeps a reset reproducible inside a round, while another visit offers a new layout.
+  function randomLayout(g,id){
+    let seed=(Math.random()*0x100000000)>>>0;
+    for(const ch of id+g.word.word+g.round)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
+    function int(limit){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return Math.floor(seed/4294967296*limit);}
+    function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=int(i+1);[b[i],b[j]]=[b[j],b[i]];}return b;}
+    return {int,shuffle,pick:a=>a[int(a.length)]};
+  }
+  function transformRows(rows,t){
+    let result=rows.map(row=>Array.from(row));
+    if(t&4)result=result.map(row=>row.reverse());
+    for(let n=0;n<t%4;n++)result=Array.from({length:result[0].length},(_,c)=>result.map(r=>r[c]).reverse());
+    return result;
+  }
+  function puzzle(g,id,goalEN,goalZH){
     const root=el('section','ap-stage ap-'+id),board=el('div','ap-board'),tools=el('div','ap-tools'),info=el('p','ap-status');
     const instruction=el('p','ap-goal');instruction.innerHTML=g.pair(goalEN,goalZH);
+    const briefing=el('div','ap-dispatch'),clue=el('div','ap-dispatch-text'),speaker=button('Hear clue','聽線索',()=>g.speak(g.word.definition),'ap-audio-clue');
+    clue.innerHTML=g.pair(g.word.definition,g.word.zh);
+    briefing.append(clue,speaker);
     board.setAttribute('role','group');board.setAttribute('aria-label',names[id][0]+' / '+names[id][1]);
     info.setAttribute('role','status');info.setAttribute('aria-live','polite');
-    root.append(instruction,board,tools,info);g.stage.replaceChildren(root);
+    root.append(instruction,briefing,board,tools,info);g.stage.replaceChildren(root);
+    const rng=randomLayout(g,id);
     let finished=false;
     function button(en,zh,handler,cls=''){
       const b=el('button','ap-action '+cls);b.type='button';b.innerHTML=g.pair(en,zh);b.addEventListener('click',handler);return b;
@@ -31,35 +48,22 @@
     function status(en,zh){info.innerHTML=g.pair(en,zh);}
     function solved(){
       if(finished||!g.alive())return;finished=true;
-      if(root.contains(document.activeElement))document.activeElement.blur();
-      root.replaceChildren();
-      const quiz=el('section','ap-quiz');quiz.setAttribute('aria-label','Word rescue / 單字解鎖');
-      const stamp=el('div','ap-stamp');stamp.textContent=names[id][2];stamp.setAttribute('aria-hidden','true');
-      const q=el('h3');q.innerHTML=g.pair(reverse?'What does this word mean?':'Which word matches this meaning?',reverse?'這個字是什麼意思？':'哪一個單字符合這個意思？');
-      const clue=el('p','ap-quiz-clue');clue.lang='en';clue.textContent=reverse?g.word.word:g.word.definition;
-      const sound=button('Hear the clue','聽線索',()=>g.speak(clue.textContent),'ap-hear');
-      const choices=el('div','ap-choices'),feedback=el('p','ap-status');feedback.setAttribute('role','status');
-      const bank=order(g,g.words.filter(x=>x.word!==g.word.word&&x.definition!==g.word.definition));
-      const ds=[],seen=new Set();
-      for(const x of bank){const k=reverse?x.definition:x.word;if(!k||seen.has(k))continue;seen.add(k);ds.push(x);if(ds.length===2)break;}
-      let scored=false;
-      for(const x of order(g,[g.word,...ds])){
-        const b=el('button','ap-answer');b.type='button';b.lang='en';b.textContent=reverse?x.definition:x.word;
-        b.addEventListener('click',()=>{
-          if(scored||!g.alive())return;
-          if(x.word===g.word.word){scored=true;g.speak(g.word.word);g.win();}
-          else{b.disabled=true;feedback.innerHTML=g.pair('Try another answer. You can listen to the clue again.','再選一次，也可以再聽一次線索。');}
-        });choices.append(b);
-      }
-      quiz.append(stamp,q,clue,sound,choices,feedback);root.append(quiz);
-      choices.querySelector('button')?.focus({preventScroll:true});
+      status(g.word.word+' · '+g.word.definition,g.word.word+' · '+g.word.zh);
+      g.speak(g.word.word);g.win();
     }
-    if(!reverse)tools.append(button('Hear word clue','聽單字線索',()=>{
-      g.speak(g.word.definition);
-      status(g.word.definition,'單字線索：'+g.word.zh);
-    },'ap-radio'));
-    return {root,board,tools,info,button,status,solved};
+    function words(count,filter=()=>true){
+      const options=rng.shuffle(g.words.filter(w=>w.word!==g.word.word&&w.definition!==g.word.definition&&filter(w)));
+      return rng.shuffle([g.word,...options.slice(0,count-1)]);
+    }
+    function legend(terms,codes){
+      const box=el('div','ap-manifest');
+      terms.forEach((w,i)=>{const item=el('span','ap-manifest-item'),label=el('b'),name=el('span');label.textContent=codes[i];name.textContent=w.word;name.lang='en';item.append(label,name);box.append(item);});
+      briefing.after(box);
+    }
+    return {root,board,tools,info,button,status,solved,words,legend,rng};
   }
+  function tag(n,s){const t=el('small','ap-board-tag');t.textContent=s;n.append(t);}
+
   function grid(board,cols,style=''){
     board.replaceChildren();board.className='ap-board ap-grid '+style;board.style.setProperty('--cols',cols);
   }
@@ -84,61 +88,91 @@
   }
   function register(id,start){const [en,zh,icon,h,z]=names[id];Arcade.add({id,title:[en,zh],area:'puzzle',icon,help:[h,z],start});}
   function startWarehouse(g){
-    const p=puzzle(g,'crate-trail','Push each crate onto a gold pad. Use the arrows, or tap next to your scout. You can undo a push.','用方向鍵移動，或點隊員旁邊的格子。只能推箱子，金色圓圈是目的地。');
+    const p=puzzle(g,'crate-trail','The clue is the address of the parcel 📦. Push it to the matching lettered dock. If there is a battery, push it to ⚡ as well.','包裹 📦 要送到符合線索的碼頭。有電池時，還要推到 ⚡ 充電站。');
     const levels=[
-      ['######','#    #','# @$ #','#   .#','######'],
-      ['#######','#   . #','# $   #','# @ $ #','#   . #','#######'],
-      ['#######','#  .  #','#  $  #','# @#  #','#  $ .#','#######']
+      ['#######','#A   B#','#  $  #','# @ C #','#######'],
+      ['########','#A  . B#','# $  % #','# @ #  #','#  C   #','########'],
+      ['########','# A#  B#','#  $   #','#  # % #','#@   . #','#  C   #','########']
     ];
-    const lines=levels[variant(g)],cols=lines[0].length,layout=lines.join('');let player,crates,history;
-    function reset(){player=layout.indexOf('@');crates=[...layout].flatMap((ch,i)=>ch==='$'?[i]:[]);history=[];draw();p.status('Gold rings are landing pads.','金色圓圈是停機坪。');}
+    const lines=transformRows(levels[variant(g)],p.rng.int(8)),cols=lines[0].length,layout=lines.flat().join('');
+    const codes=['A','B','C'],terms=p.words(3),target=codes[terms.findIndex(w=>w.word===g.word.word)];
+    p.legend(terms,codes);let player,parcel,battery,history;
+    function reset(){player=layout.indexOf('@');parcel=layout.indexOf('$');battery=layout.indexOf('%');history=[];draw();p.status('The letters on the harbor chart name the docks.','用港口圖上的字母找到目的地。');}
     function draw(){
       grid(p.board,cols,'ap-docks');
       [...layout].forEach((ch,i)=>{
-        const goal=ch==='.',box=crates.includes(i),wall=ch==='#';
-        const icon=wall?'':i===player?'🦊':box?'📦':goal?'◎':'';
-        const cls=wall?'ap-wall':(goal?'ap-pad ':'')+(box?(goal?'ap-box ap-on':'ap-box'):i===player?'ap-scout':'ap-floor');
-        const d=dirs.findIndex(([r,c])=>i===player+r*cols+c && Math.abs(i%cols-player%cols)<=1);
-        cell(p.board,icon,wall?'Wall':(i===player?'Scout':box?'Crate':goal?'Landing pad':'Dock')+' '+(Math.floor(i/cols)+1)+','+(i%cols+1),!wall&&d>=0?()=>move(d):null,cls);
+        const dock=codes.includes(ch),wall=ch==='#';
+        const icon=i===player?'🦊':i===parcel?'📦':i===battery?'🔋':ch==='.'?'⚡':'';
+        const cls=wall?'ap-wall':(dock||ch==='.'?'ap-pad ':'')+(i===parcel||i===battery?'ap-box':i===player?'ap-scout':'ap-floor');
+        const d=dirs.findIndex(([r,c])=>i===player+r*cols+c&&Math.abs(i%cols-player%cols)<=1);
+        const n=cell(p.board,icon,[dock?'Dock '+ch:'',ch==='.'?'Charger':'',i===parcel?'Parcel':i===battery?'Battery':i===player?'Scout':wall?'Wall':'Floor'].filter(Boolean).join(' · '),!wall&&d>=0?()=>move(d):null,cls);
+        if(dock){tag(n,ch);n.dataset.dock=ch;}
+        if(ch==='.')n.dataset.charger='1';if(i===parcel)n.dataset.parcel='1';if(i===battery)n.dataset.battery='1';if(i===player)n.dataset.scout='1';
       });
     }
     function move(d){
       const offset=dirs[d][0]*cols+dirs[d][1],next=player+offset;if(layout[next]==='#')return;
-      const b=crates.indexOf(next),beyond=next+offset;
-      if(b>=0&&(layout[beyond]==='#'||crates.includes(beyond))){p.status('That crate needs an empty square behind it.','箱子前面要有空位才能推。');return;}
-      history.push([player,[...crates]]);if(b>=0)crates[b]=beyond;player=next;draw();
-      const n=crates.filter(i=>layout[i]==='.').length;
-      if(n===crates.length)p.solved();else p.status(n+' / '+crates.length+' crates on pads',n+' / '+crates.length+' 箱已送達');
+      const pushing=next===parcel||next===battery,beyond=next+offset;
+      if(pushing&&(layout[beyond]==='#'||beyond===parcel||beyond===battery)){p.status('The space behind this load is blocked. Try pushing from another side.','貨物前方有障礙，換一側來推。');return;}
+      history.push([player,parcel,battery]);if(next===parcel)parcel=beyond;else if(next===battery)battery=beyond;player=next;draw();
+      const delivered=layout[parcel]===target,charged=battery<0||layout[battery]==='.';
+      if(delivered&&charged){p.solved();return;}
+      if(codes.includes(layout[parcel])&&!delivered){
+        const w=terms[codes.indexOf(layout[parcel])];
+        p.status('Dock '+layout[parcel]+' delivers '+w.word+' ('+w.definition+'). Try the dock from your clue.','目前是「'+w.zh+'」碼頭。找出符合包裹線索的碼頭。');
+      }else if(delivered)p.status('Parcel delivered! The battery still needs its charger.','包裹送對了！再把電池推到充電站。');
+      else if(battery>=0&&charged)p.status('Battery charged. Deliver the word parcel.','電池充好電了，接著送包裹。');
+      else p.status('Read the clue and choose a dock for the parcel.','讀線索，決定包裹要送哪個碼頭。');
     }
-    arrowPad(g,p,move);p.tools.append(p.button('Undo','復原',()=>{const h=history.pop();if(h){[player,crates]=h;draw();p.status('Last move undone.','已退回上一步。');}}),p.button('Reset','重來',reset));reset();
+    arrowPad(g,p,move);p.tools.append(p.button('Undo','復原',()=>{const h=history.pop();if(h){[player,parcel,battery]=h;draw();p.status('Move undone.','已退回上一步。');}}),p.button('Reset','重來',reset));reset();
   }
+
   function startMaze(g){
-    const p=puzzle(g,'key-maze','Guide the scout to the key, through the locked blue gate, then to the lighthouse. Use the arrows or tap a neighboring square.','用方向鍵或輕點相鄰格子。先找到鑰匙，再通過藍門到達燈塔。');
-    const maps=[
-      ['#######','#@ # B#','#  #  #','# #D# #','#   # #','# k   #','#######'],
-      ['########','#@  # B#','# # #  #','# # D ##','#  ##  #','## k#  #','########'],
-      ['########','#@ #  B#','#  # # #','## D   #','#  ### #','# k#   #','########']
-    ];
-    const map=maps[variant(g)],cols=map[0].length,flat=map.join('');let player,hasKey,opened;
+    const p=puzzle(g,'key-maze','Explore the maze. Carry the key whose word matches the clue. Stand on a key and choose Take key. Open the gate and reach the lighthouse.','探索迷宮，拿與線索相符的單字鑰匙。站在單字鑰匙上按「拿鑰匙」，再開門前往燈塔。');
+    const cols=variant(g)===0?7:9,layout=Array(cols*cols).fill('#'),start=cols+1,stack=[start];layout[start]=' ';
+    while(stack.length){
+      const i=stack.at(-1),r=Math.floor(i/cols),c=i%cols;
+      const options=dirs.filter(([dy,dx])=>{const rr=r+2*dy,cc=c+2*dx;return rr>0&&rr<cols-1&&cc>0&&cc<cols-1&&layout[rr*cols+cc]==='#';});
+      if(!options.length){stack.pop();continue;}
+      const [dy,dx]=p.rng.pick(options),off=dy*cols+dx;layout[i+off]=layout[i+2*off]=' ';stack.push(i+2*off);
+    }
+    const q=[start],parent=new Map([[start,-1]]);
+    for(let j=0;j<q.length;j++)for(const [dy,dx] of dirs){const n=q[j]+dy*cols+dx;if(layout[n]===' '&&!parent.has(n)){q.push(n);parent.set(n,q[j]);}}
+    const exit=q.at(-1),door=parent.get(exit),candidates=q.filter(i=>i!==start&&i!==exit&&i!==door&&i%2===0&&Math.floor(i/cols)%2===1);
+    const keySpots=p.rng.shuffle(candidates).slice(0,3),terms=p.words(3),codes=['A','B','C'];
+    p.legend(terms,codes);let player,held,opened;
+    const take=p.button('Take key','拿鑰匙',()=>{
+      const index=keySpots.indexOf(player);if(index<0)return;
+      held=index;draw();p.status('Carrying '+terms[held].word+'. Try the blue gate.','拿到 '+terms[held].word+'，前往藍門試試。');
+    },'ap-take-key');
     function draw(){
-      grid(p.board,cols,'ap-maze');[...flat].forEach((ch,i)=>{
-        const d=dirs.findIndex(([r,c])=>i===player+r*cols+c&&Math.abs(i%cols-player%cols)<=1);
-        const text=player===i?'🦊':ch==='B'?'🗼':ch==='k'&&!hasKey?'🗝️':ch==='D'&&!opened?'🔒':'';
-        cell(p.board,text,(text||'Corridor')+' '+(Math.floor(i/cols)+1)+','+(i%cols+1),ch!=='#'&&d>=0?()=>move(d):null,ch==='#'?'ap-maze-wall':ch==='D'?'ap-door':ch==='B'?'ap-target':'');
+      take.disabled=!keySpots.includes(player)||held===keySpots.indexOf(player);
+      grid(p.board,cols,'ap-maze');
+      layout.forEach((ch,i)=>{
+        const key=keySpots.indexOf(i),d=dirs.findIndex(([r,c])=>i===player+r*cols+c&&Math.abs(i%cols-player%cols)<=1);
+        const icon=player===i?'🦊':i===exit?'🗼':i===door?(opened?'🚪':'🔒'):key>=0?'🗝️':'';
+        const n=cell(p.board,icon,(key>=0?'Key '+codes[key]+', '+terms[key].word:icon||'Corridor')+' '+(Math.floor(i/cols)+1)+','+(i%cols+1),ch!=='#'&&d>=0?()=>move(d):null,ch==='#'?'ap-maze-wall':i===door?'ap-door':i===exit?'ap-target':'');
+        if(i===player)n.dataset.scout='1';if(key>=0){tag(n,codes[key]);n.dataset.key=codes[key];}if(i===door)n.dataset.gate='1';if(i===exit)n.dataset.exit='1';
       });
     }
-    function move(d){const i=player+dirs[d][0]*cols+dirs[d][1],c=flat[i];if(!c||c==='#')return;
-      if(c==='D'&&!hasKey){p.status('Locked! Find the brass key.','門鎖住了！先找到黃銅鑰匙。');return;}
-      if(c==='B'&&(!hasKey||!opened)){p.status('Visit the blue gate with the brass key first.','請先帶鑰匙通過藍門。');return;}
-      player=i;if(c==='k')hasKey=true;if(c==='D')opened=true;
-      if(c==='B'){p.solved();return;}draw();
-      if(opened)p.status('Gate open. Find the lighthouse.','門已經打開，去找燈塔！');
-      else if(hasKey)p.status('Key collected! Head for the blue gate.','拿到鑰匙了！去找藍色大門。');
-      else p.status('Look for the brass key.','找找黃銅鑰匙。');
+    function move(d){
+      const i=player+dirs[d][0]*cols+dirs[d][1];if(layout[i]!==' ')return;
+      if(i===door&&!opened){
+        if(held<0){p.status('The gate needs a word key.','先拿一把單字鑰匙再開門。');return;}
+        if(terms[held].word!==g.word.word){p.status(terms[held].word+' means “'+terms[held].definition+'” This key does not fit. Bring another.','這把鑰匙是「'+terms[held].zh+'」，不符合鎖的線索，請帶另一把。');return;}
+        opened=true;
+      }
+      player=i;const next=keySpots.indexOf(i);draw();
+      if(i===exit){p.solved();return;}
+      if(opened)p.status('The word key fits. Head to the lighthouse.','鑰匙正確，門已打開！前往燈塔。');
+      else if(next>=0&&held!==next)p.status('This key reads '+terms[next].word+'. Take it or walk past.','這把鑰匙是 '+terms[next].word+'。可以按「拿鑰匙」，也可以走過去。');
+      else if(held>=0)p.status('Carrying key '+codes[held]+' · '+terms[held].word,'持有鑰匙 '+codes[held]+' · '+terms[held].word);
+      else p.status('Locate a key using the word chart.','看單字圖例，尋找對應的鑰匙。');
     }
-    function reset(){player=flat.indexOf('@');hasKey=false;opened=false;draw();p.status('Find the key.','先拿鑰匙。');}
-    arrowPad(g,p,move);p.tools.append(p.button('Reset','重來',reset));reset();
+    function reset(){player=start;held=-1;opened=false;draw();p.status('The word clue opens the blue gate.','藍門需要符合線索的鑰匙。');}
+    arrowPad(g,p,move);p.tools.append(take,p.button('Reset','重來',reset));reset();
   }
+
   const artCache=new Map();
   function mosaicArt(k){
     if(artCache.has(k))return artCache.get(k);
@@ -156,142 +190,210 @@
     const a=220-k*12,b=107+k*4;ellipse(a,b,44,51,balloon);ellipse(a,b,26,51,'#ffd684');ellipse(a,b,10,51,balloon);x.strokeStyle='#7c694f';x.lineWidth=3;x.beginPath();x.moveTo(a-15,b+45);x.lineTo(a-8,b+65);x.lineTo(a+8,b+65);x.lineTo(a+15,b+45);x.stroke();x.fillStyle='#9c734e';x.fillRect(a-11,b+64,22,12);
     const path=c.toDataURL('image/png');artCache.set(k,path);return path;
   }
+
   function startMosaic(g){
-    const p=puzzle(g,'sky-mosaic','Tap a tile next to the empty square. Restore the postcard in reading order, 1 through 8.','點空格旁的拼片，把圖片照從左到右、從上到下的 1 到 8 順序拼好。');
-    const k=variant(g),picture=mosaicArt(k);
-    const scrambles=[[7,4,3,6,7,4],[5,4,1,0,3,4,7,8,5],[7,6,3,4,1,2,5,4,7,6,3]];
+    const p=puzzle(g,'sky-mosaic','The stamp belongs in one lettered corner. Read the clue to find it. Slide the tiles into order 1–8 from top left, skipping that stamp square.','找出符合線索的郵票角落。滑動拼片，從左上依序排好 1 到 8，留下郵票角落當空格。');
+    const terms=p.words(3),codes=['A','B','C'],homes=p.rng.shuffle([0,2,6,8]).slice(0,3),home=homes[terms.findIndex(w=>w.word===g.word.word)];
+    const picture=mosaicArt(p.rng.int(3)),goal=[],initial=[];let number=0;for(let i=0;i<9;i++)goal.push(i===home?8:number++);
+    p.legend(terms,codes);
+    initial.push(...goal);let gap=home,previous=-1;
+    for(let s=0;s<10+variant(g)*4;s++){
+      const next=p.rng.pick(dirs.map((_,d)=>stepCell(gap,d,3,3)).filter(i=>i>=0&&i!==previous));
+      [initial[gap],initial[next]]=[initial[next],initial[gap]];previous=gap;gap=next;
+    }
+    if(initial.every((v,i)=>v===goal[i])){const n=dirs.map((_,d)=>stepCell(gap,d,3,3)).find(j=>j>=0);[initial[n],initial[gap]]=[initial[gap],initial[n]];}
     let state,steps;
-    function draw(){
-      const before=document.activeElement?.dataset?.tile;grid(p.board,3,'ap-mosaic');
+    function draw(focusTile=-1){
+      grid(p.board,3,'ap-mosaic');
       state.forEach((tile,pos)=>{
-        const n=cell(p.board,tile===8?'':String(tile+1),tile===8?'Empty space':'Tile '+(tile+1),tile===8?null:()=>slide(pos),'ap-tile'+(tile===8?' ap-gap':''));
-        if(tile!==8){n.dataset.tile=tile;n.style.backgroundImage='url('+picture+')';n.style.backgroundPosition=((tile%3)*50)+'% '+(Math.floor(tile/3)*50)+'%';}
+        const addr=homes.indexOf(pos),n=cell(p.board,tile===8?'':String(tile+1),(tile===8?'Empty':'Tile '+(tile+1))+(addr>=0?', stamp '+codes[addr]:''),tile===8?null:()=>slide(pos),'ap-tile'+(tile===8?' ap-gap':''));
+        if(tile!==8){const spot=goal.indexOf(tile);n.dataset.tile=tile;n.style.backgroundImage='url('+picture+')';n.style.backgroundPosition=((spot%3)*50)+'% '+(Math.floor(spot/3)*50)+'%';}
+        if(addr>=0){tag(n,codes[addr]);n.dataset.home=codes[addr];}
       });
-      if(before)p.board.querySelector('[data-tile="'+before+'"]')?.focus({preventScroll:true});
+      if(focusTile>=0)p.board.querySelector('[data-tile="'+focusTile+'"]')?.focus({preventScroll:true});
     }
-    function slide(i){const gap=state.indexOf(8);if(Math.abs(i%3-gap%3)+Math.abs(Math.floor(i/3)-Math.floor(gap/3))!==1){p.status('Choose a tile touching the gap.','選與空格共用一條邊的拼片。');return;}
-      [state[i],state[gap]]=[state[gap],state[i]];steps++;if(state.every((n,j)=>n===j))p.solved();else{draw();p.status(steps+' slides',steps+' 次移動');}
+    function slide(i){
+      const blank=state.indexOf(8);if(Math.abs(i%3-blank%3)+Math.abs(Math.floor(i/3)-Math.floor(blank/3))!==1){p.status('Slide a tile touching the gap.','滑動與空格相鄰的拼片。');return;}
+      const tile=state[i];[state[i],state[blank]]=[state[blank],state[i]];steps++;draw(tile);
+      if(state.every((v,j)=>v===goal[j])){p.solved();return;}
+      const stamp=homes.indexOf(i),ordered=state.filter(n=>n!==8).every((n,j)=>n===j);
+      if(ordered&&stamp>=0)p.status('That corner is for '+terms[stamp].word+'. Move the gap to the stamp matching the clue.','這個角落是「'+terms[stamp].zh+'」。請依線索更換郵票位置。');
+      else p.status(steps+' slides · Leave the stamp corner empty.',steps+' 次移動 · 把郵票角落留空。');
     }
-    function reset(){state=[0,1,2,3,4,5,6,7,8];let blank=8;for(const i of scrambles[k]){[state[blank],state[i]]=[state[i],state[blank]];blank=i;}steps=0;draw();p.status('The gap belongs at the lower right.','最後空格要留在右下角。');}
+    function reset(){state=[...initial];steps=0;draw();p.status('The letters mark possible stamp corners.','字母標出郵票可放的角落。');}
     const reference=el('img','ap-reference');reference.src=picture;reference.alt='Completed balloon postcard / 完整熱氣球明信片';reference.hidden=true;
     const toggle=p.button('Show picture','看完整圖片',()=>{reference.hidden=!reference.hidden;toggle.setAttribute('aria-expanded',String(!reference.hidden));});
     toggle.setAttribute('aria-expanded','false');p.tools.append(toggle,p.button('Reset','重來',reset),reference);reset();
   }
+
   function portMark(n,d,type){
     const bit=el('i','ap-branch ap-br-'+d+' '+type);bit.setAttribute('aria-hidden','true');n.append(bit);
   }
-  function direction(a,b,cols){return b===a-cols?0:b===a+1?1:b===a+cols?2:3;}
+  function direction(a,b,cols){return Math.floor(a/cols)===Math.floor(b/cols)?b>a?1:3:b>a?2:0;}
   function stepCell(i,d,rows,cols){const r=Math.floor(i/cols)+dirs[d][0],c=i%cols+dirs[d][1];return inBounds(r,c,rows,cols)?r*cols+c:-1;}
   const rotMask=(m,n=1)=>((m<<n)|(m>>(4-n)))&15;
   function startPipes(g){
-    const p=puzzle(g,'spring-pipes','Turn a pipe one quarter-turn with each tap. Carry water from the spring at the upper left to the flag at the lower right. Spare pipes can stay dry.','每點一次，水管順時鐘轉四分之一圈。從左上方泉源接到右下方旗子，不必用到所有水管。');
-    const routes=[[0,1,5,6,10,11,15],[0,4,5,1,2,6,10,9,13,14,15],[0,1,5,4,8,9,10,6,2,3,7,11,15]];
-    const k=variant(g),route=routes[k],goal=[],initial=[];let masks;
-    for(let i=0;i<16;i++){
-      const j=route.indexOf(i);
-      if(j>=0){const prev=j?direction(i,route[j-1],4):3,next=j<route.length-1?direction(i,route[j+1],4):1;goal[i]=(1<<prev)|(1<<next);}
-      else goal[i]=[3,5,6,9][(i+k)%4];
-      initial[i]=rotMask(goal[i],(i*7+k+1)%4);
+    const p=puzzle(g,'spring-pipes','Match the clue to a greenhouse. Turn pipes to fill the main line, then tap the three-way valve to send water down the right branch.','從線索找出目標溫室。轉動水管接通主線，再點三向閥選擇支線，把水送到正確的溫室。');
+    const cols=5,indices=Array.from({length:5},(_,r)=>Array.from({length:5},(_,c)=>r*5+c));
+    const gridMap=transformRows(indices,p.rng.int(8)).flat(),at=i=>gridMap.indexOf(i);
+    const inPath=[10,5,6,11,12].map(at),routes=[
+      [[7,2],[13,14,19],[17,22,21,20]],[[7,8,3,4],[13,14],[17,16,21,20]],[[7,2,1,0],[13,8,9,4],[17,18,23,24]]
+    ][variant(g)].map(path=>path.map(at));
+    const terms=p.words(3),codes=['A','B','C'],wanted=terms.findIndex(w=>w.word===g.word.word),valve=inPath.at(-1),source=inPath[0],sinks=routes.map(a=>a.at(-1));
+    p.legend(terms,codes);
+    const base=Array(25),initial=[],seq=[...inPath.slice(0,-1),...routes[wanted].slice(0,-1)];
+    function setLine(line){for(let i=1;i<line.length-1;i++){const cell=line[i];base[cell]=(1<<direction(cell,line[i-1],cols))|(1<<direction(cell,line[i+1],cols));}}
+    setLine(inPath);base[source]=1<<direction(source,inPath[1],cols);
+    routes.forEach(route=>{setLine([valve,...route]);base[route.at(-1)]=1<<direction(route.at(-1),route.at(-2),cols);});
+    for(let i=0;i<25;i++){
+      if(base[i]===undefined)base[i]=p.rng.pick([3,5,6,9,10,12]);
+      initial[i]=i===source||sinks.includes(i)?base[i]:rotMask(base[i],p.rng.int(4));
     }
-    function flow(){
-      const wet=new Set(),q=[];if(masks[0]&8){q.push(0);wet.add(0);}
-      while(q.length){const i=q.shift();for(let d=0;d<4;d++){const n=stepCell(i,d,4,4);
-        if((masks[i]&(1<<d))&&n>=0&&(masks[n]&(1<<((d+2)%4)))&&!wet.has(n)){wet.add(n);q.push(n);}
-      }}return wet;
-    }
+    const guard=inPath[1],inletDirection=direction(guard,source,cols);
+    initial[guard]=[0,1,2,3].map(r=>rotMask(base[guard],r)).find(m=>(m&1<<inletDirection)===0);
+    const rotateFrom=(wanted+1+p.rng.int(2))%3;let masks,branch;
     function draw(focus=-1){
-      const wet=flow();grid(p.board,4,'ap-pipes');
+      masks[valve]=(1<<direction(valve,inPath.at(-2),cols))|(1<<direction(valve,routes[branch][0],cols));
+      const wet=new Set([source]),q=[source];
+      for(let j=0;j<q.length;j++){const i=q[j];for(let d=0;d<4;d++){const n=stepCell(i,d,5,5);if(n>=0&&(masks[i]&1<<d)&&(masks[n]&1<<((d+2)%4))&&!wet.has(n)){wet.add(n);q.push(n);}}}
+      grid(p.board,5,'ap-pipes');
       masks.forEach((m,i)=>{
+        const outlet=sinks.indexOf(i),fixed=i===source||outlet>=0,title=i===source?'Spring':i===valve?'Valve':outlet>=0?'Greenhouse '+codes[outlet]:'Pipe';
         const ends=['N','E','S','W'].filter((_,j)=>m&(1<<j)).join(' + ');
-        const n=cell(p.board,'','Pipe '+(Math.floor(i/4)+1)+','+(i%4+1)+' · '+ends,()=>{masks[i]=rotMask(masks[i]);draw(i);},wet.has(i)?'ap-wet':'');
+        const n=cell(p.board,'',title+' '+(Math.floor(i/5)+1)+','+(i%5+1)+' · '+ends,fixed?null:()=>{if(i===valve)branch=(branch+1)%3;else masks[i]=rotMask(m);draw(i);},(wet.has(i)?'ap-wet ':'')+(i===valve?'ap-valve':''));
         n.dataset.cell=i;n.dataset.mask=m;
+        if(i===source)n.dataset.source='1';if(i===valve)n.dataset.valve='1';if(outlet>=0)n.dataset.sink=codes[outlet];
         for(let d=0;d<4;d++)if(m&(1<<d))portMark(n,d,'ap-pipe');
-        n.append(el('i','ap-joint'));if(i===0||i===15){const flag=el('b','ap-pin');flag.textContent=i===0?'💧':'⚑';n.append(flag);}
+        n.append(el('i','ap-joint'));if(i===source||i===valve||outlet>=0)tag(n,i===source?'💧':i===valve?'⟳':codes[outlet]);
       });
-      if(wet.has(15)&&(masks[15]&2)){p.solved();return;}
+      if(wet.has(sinks[wanted])){p.solved();return;}
       if(focus>=0)p.board.children[focus]?.focus({preventScroll:true});
-      p.status(wet.size+' pipes have water.',wet.size+' 格水管已通水。');
+      const other=sinks.findIndex(i=>wet.has(i));
+      if(other>=0)p.status('Greenhouse '+codes[other]+' grows '+terms[other].word+'. Reroute the water for the clue.','水流到了「'+terms[other].zh+'」溫室。依線索調整閥門與水管。');
+      else p.status(wet.size+' pipes carry water. The gold wheel switches branches.',wet.size+' 格已通水。金色轉輪可以切換支線。');
     }
+    function reset(){masks=[...initial];branch=rotateFrom;draw();}
     p.tools.append(p.button('Pipe hint','水管提示',()=>{
-      const i=route.find(i=>masks[i]!==goal[i]);if(i===undefined)return;
-      const dir=['N','E','S','W'].filter((_,d)=>goal[i]&(1<<d)).join(' + '),cell=p.board.children[i];
-      cell?.classList.add('ap-hint-cell');cell?.focus({preventScroll:true});
-      p.status('Try joining '+dir+' in the marked pipe.','標出的水管可連接 '+dir+'。N 北、E 東、S 南、W 西。');
-    }),p.button('Reset','重來',()=>{masks=[...initial];draw();}));masks=[...initial];draw();
-  }
-  function startMirror(g){
-    const p=puzzle(g,'mirror-beam','Tap a mirror to flip its slope. A beam turns at each mirror and stops at a rock. Guide it to the glowing crystal.','點鏡子改變斜面。光遇到鏡子會轉彎，碰到岩石會停止。請讓光照到水晶。');
-    const cfg=[
-      {source:15,target:9,d:1,mirrors:[[17,1],[7,1]],rock:[18,10,2,11]},
-      {source:20,target:1,d:1,mirrors:[[23,1],[13,0],[11,0]],rock:[24,19,15,3]},
-      {source:0,target:7,d:1,mirrors:[[3,0],[18,1],[16,0],[6,1]],rock:[4,14,21,10]}
-    ][variant(g)];
-    let mirrors;
-    function reset(){mirrors=new Map(cfg.mirrors.map(([i,v])=>[i,1-v]));draw();}
-    function beam(){
-      const edges=Array(25).fill(0),touched=new Set(),guards=new Set();let i=cfg.source,d=cfg.d;
-      for(let n=0;n<110;n++){
-        const signature=i*4+d;if(guards.has(signature))break;guards.add(signature);
-        edges[i]|=1<<d;i=stepCell(i,d,5,5);if(i<0)break;edges[i]|=1<<((d+2)%4);
-        if(i===cfg.target)return {edges,touched,hit:true};
-        if(cfg.rock.includes(i))break;
-        if(mirrors.has(i)){touched.add(i);d=mirrors.get(i)?(d^1):3-d;}
-      }
-      return {edges,touched,hit:false};
-    }
-    function draw(restore=-1){
-      const light=beam();grid(p.board,5,'ap-optics');
-      for(let i=0;i<25;i++){
-        const mirror=mirrors.has(i),rock=cfg.rock.includes(i);
-        const label=mirror?'Mirror '+(Math.floor(i/5)+1)+','+(i%5+1)+(mirrors.get(i)?' slash':' backslash'):i===cfg.target?'Crystal':i===cfg.source?'Light source':rock?'Rock':'';
-        const n=cell(p.board,'',label,mirror?()=>{mirrors.set(i,1-mirrors.get(i));draw(i);}:null,mirror?'ap-mirr-cell':rock?'ap-boulder':'');n.dataset.cell=i;
-        if(mirror)n.dataset.slash=mirrors.get(i);
-        for(let d=0;d<4;d++)if(light.edges[i]&(1<<d))portMark(n,d,'ap-ray');
-        if(mirror){const bar=el('i','ap-glass');bar.style.transform='translate(-50%,-50%) rotate('+(mirrors.get(i)?-45:45)+'deg)';n.append(bar);}
-        else if(i===cfg.target||i===cfg.source||rock){const marker=el('span','ap-optic-marker');marker.textContent=i===cfg.target?'💎':i===cfg.source?'🔦':'🪨';n.append(marker);}
-      }
-      if(light.hit){p.solved();return;}
-      if(restore>=0)p.board.children[restore]?.focus({preventScroll:true});
-      p.status(light.touched.size+' mirrors reflect the beam.',light.touched.size+' 面鏡子正在反射光線。');
-    }
-    p.tools.append(p.button('Mirror hint','鏡面提示',()=>{
-      const entry=cfg.mirrors.find(([i,r])=>mirrors.get(i)!==r);if(entry){p.board.children[entry[0]].classList.add('ap-hint-cell');p.board.children[entry[0]].focus({preventScroll:true});p.status('Flip the marked mirror.','請翻轉標出的鏡子。');}
+      const first=seq.find(i=>masks[i]!==base[i]),i=first??valve;
+      p.board.children[i]?.classList.add('ap-hint-cell');p.board.children[i]?.focus({preventScroll:true});
+      if(first===undefined)p.status('Now set the valve for the greenhouse in your clue.','水管已經接好，請將閥門轉向符合線索的溫室。');
+      else{const ds=['N','E','S','W'].filter((_,j)=>base[i]&1<<j).join(' + ');p.status('Connect '+ds+' at the marked pipe.','標出的水管可連接 '+ds+'。N 北、E 東、S 南、W 西。');}
     }),p.button('Reset','重來',reset));reset();
   }
+
+  function startMirror(g){
+    const p=puzzle(g,'mirror-beam','Each receiver has a word. Use its meaning to choose the destination. Flip mirrors to steer photons to that receiver.','每座接收站有專屬單字。讀線索決定目的地，翻轉鏡片，把光束導向相應的站點。');
+    const setups=[
+      {size:5,source:10,mirrors:[12,7,17],exits:[9,5,15,19],rocks:[2,22,4]},
+      {size:6,source:24,mirrors:[26,14,16,10,22],exits:[11,7,19,23],rocks:[27,2,30,34]},
+      {size:7,source:42,mirrors:[44,30,32,18,16,9,23],exits:[13,7,21,27],rocks:[46,29,4,34,38]}
+    ];
+    const setup=setups[variant(g)],cols=setup.size;
+    const indices=Array.from({length:cols},(_,r)=>Array.from({length:cols},(_,c)=>r*cols+c));
+    const coords=transformRows(indices,p.rng.int(8)).flat(),at=i=>coords.indexOf(i);
+    const source=at(setup.source),baseMirrors=setup.mirrors.map(at),first=direction(source,baseMirrors[0],cols),exits=setup.exits.map(at),boulders=setup.rocks.map(at);
+    const terms=p.words(4),codes=['A','B','C','D'],wanted=terms.findIndex(w=>w.word===g.word.word);
+    p.legend(terms,codes);const initial=new Map(baseMirrors.map(i=>[i,p.rng.int(2)]));
+    // Always start with the first reflector turned away from the rest of the optics.
+    const firstMirror=baseMirrors[0],afterFirst=direction(firstMirror,baseMirrors[1],cols);
+    initial.set(firstMirror,(first^1)===afterFirst?0:1);
+    let mirrors=new Map(initial);
+    if(beam().out===wanted){initial.set(firstMirror,1-initial.get(firstMirror));mirrors=new Map(initial);}
+    function beam(){
+      const edges=Array(cols*cols).fill(0),visited=new Set();let i=source,d=first;
+      while(!visited.has(i*4+d)){
+        visited.add(i*4+d);edges[i]|=1<<d;i=stepCell(i,d,cols,cols);if(i<0)break;edges[i]|=1<<((d+2)%4);
+        if(exits.includes(i))return {edges,out:exits.indexOf(i)};if(boulders.includes(i))break;
+        if(mirrors.has(i))d=mirrors.get(i)?(d^1):3-d;
+      }
+      return {edges,out:-1};
+    }
+    function draw(focus=-1){
+      const {edges,out}=beam();grid(p.board,cols,'ap-optics');
+      for(let i=0;i<cols*cols;i++){
+        const mirror=mirrors.has(i),rock=boulders.includes(i),receiver=exits.indexOf(i);
+        const title=mirror?'Mirror '+(Math.floor(i/cols)+1)+','+(i%cols+1):receiver>=0?'Receiver '+codes[receiver]:i===source?'Light source':rock?'Rock':'';
+        const n=cell(p.board,'',title,mirror?()=>{mirrors.set(i,1-mirrors.get(i));draw(i);}:null,mirror?'ap-mirr-cell':rock?'ap-boulder':'');n.dataset.cell=i;
+        if(mirror)n.dataset.slash=mirrors.get(i);if(i===source)n.dataset.direction=first;if(rock)n.dataset.rock='1';if(receiver>=0)n.dataset.outlet=codes[receiver];
+        for(let d=0;d<4;d++)if(edges[i]&(1<<d))portMark(n,d,'ap-ray');
+        if(mirror){const bar=el('i','ap-glass');bar.style.transform='translate(-50%,-50%) rotate('+(mirrors.get(i)?-45:45)+'deg)';n.append(bar);}
+        else if(receiver>=0||i===source||rock){const marker=el('span','ap-optic-marker');marker.textContent=receiver>=0?'💎':i===source?'🔦':'🪨';n.append(marker);if(receiver>=0)tag(n,codes[receiver]);}
+      }
+      if(out===wanted){p.solved();return;}if(focus>=0)p.board.children[focus]?.focus({preventScroll:true});
+      if(out>=0)p.status('Receiver '+codes[out]+' decoded '+terms[out].word+' ('+terms[out].definition+'). Change the beam’s route.','接收站 '+codes[out]+' 讀到「'+terms[out].zh+'」。試著把光導向符合線索的站。');
+      else p.status('Follow the light to the first mirror that sends it off course.','沿著光找到第一面把光帶離航線的鏡子。');
+    }
+    p.tools.append(p.button('Trace the beam','追蹤光束',()=>{
+      const r=beam();let last=-1;for(const i of baseMirrors)if(r.edges[i])last=i;if(last>=0){p.board.children[last].classList.add('ap-hint-cell');p.board.children[last].focus({preventScroll:true});}
+      p.status('The highlighted mirror is receiving light. Test its other direction.','亮框的鏡子接到了光，可以試試另一個方向。');
+    }),p.button('Reset','重來',()=>{mirrors=new Map(initial);draw();}));mirrors=new Map(initial);draw();
+  }
+
   function startWordTrail(g){
-    const p=puzzle(g,'word-trail','Listen to the word. Tap its first and last letter in a straight line across, down, or diagonally.','聽單字，沿橫向、直向或斜向尋找連續字母，再點選第一個與最後一個字母。',true);
-    const text=g.word.word.toUpperCase().replace(/[^A-Z]/g,''),k=variant(g),n=text.length;
-    const horizontal=n>8||k===0,rows=horizontal?Math.min(7,5+k):Math.max(7,n),cols=horizontal?Math.max(7,n+1):Math.max(7,k===2?n:6);
-    const d=horizontal?[0,1]:k===1?[1,0]:[1,1],row=horizontal?1+(n+k)%(rows-2):0,col=horizontal?Math.min(cols-n,1):k===1?(n+1)%(cols-1):0;
-    const letters=Array.from({length:rows*cols},()=>g.pick('AEIOULRNSTCEHMPTFIGDBYKW'.split('')));
-    const positions=[];for(let j=0;j<n;j++){const i=(row+j*d[0])*cols+col+j*d[1];letters[i]=text[j];positions.push(i);}
-    let start=-1;
-    function draw(focus=-1){grid(p.board,cols,'ap-thicket');p.board.style.setProperty('--letters',cols);
-      letters.forEach((c,i)=>{const b=cell(p.board,c,'Letter '+c+', row '+(Math.floor(i/cols)+1)+', column '+(i%cols+1),()=>select(i),start===i?'ap-letter-on':'');b.dataset.cell=i;b.setAttribute('aria-pressed',String(i===start));});
+    const p=puzzle(g,'word-trail','Three exam words are hiding here. Use the meaning to decide which one to collect. Tap the first and last letters along one straight line; a word may run backwards.','字陣中藏著三個考試單字。讀線索找出要收集的那個字，沿直線點起點和終點，字也可能反向排列。');
+    const terms=p.words(3,w=>w.word.length<=8),codes=['•','•','•'];p.legend(terms,codes);
+    const longest=Math.max(...terms.map(w=>w.word.length)),cols=Math.max(7,longest),rows=Math.min(8,cols);
+    const letters=Array(rows*cols).fill(''),paths=new Map(),allDirs=[...dirs,[1,1],[1,-1],[-1,1],[-1,-1]];
+    for(const term of [...terms].sort((a,b)=>b.word.length-a.word.length)){
+      const word=term.word.toUpperCase(),pathsForWord=[];
+      for(let i=0;i<letters.length;i++)for(const [dr,dc] of allDirs){
+        const r=Math.floor(i/cols),c=i%cols;
+        if(!inBounds(r+(word.length-1)*dr,c+(word.length-1)*dc,rows,cols))continue;
+        const path=Array.from(word,(_,j)=>(r+j*dr)*cols+c+j*dc);
+        if(path.every((v,j)=>!letters[v]||letters[v]===word[j]))pathsForWord.push(path);
+      }
+      if(!pathsForWord.length){
+        // Three separate rows are always available even for the longest exam word.
+        letters.fill('');paths.clear();
+        const rr=p.rng.shuffle(Array.from({length:rows},(_,j)=>j));
+        terms.forEach((w,k)=>{const t=w.word.toUpperCase(),start=p.rng.int(cols-t.length+1),back=p.rng.int(2);
+          const path=Array.from(t,(ch,j)=>rr[k]*cols+start+(back?t.length-1-j:j));path.forEach((v,j)=>letters[v]=t[j]);paths.set(t,path);});
+        break;
+      }
+      const path=p.rng.pick(pathsForWord);path.forEach((v,j)=>letters[v]=word[j]);paths.set(word,path);
+    }
+    for(let i=0;i<letters.length;i++)if(!letters[i])letters[i]=p.rng.pick([... 'AEIOULNRSTCHMFPGBKYW']);
+    let start=-1;const excluded=new Set(),collected=new Set();
+    function draw(focus=-1){
+      grid(p.board,cols,'ap-thicket');
+      letters.forEach((ch,i)=>{const n=cell(p.board,ch,'Letter '+ch+', row '+(Math.floor(i/cols)+1)+', column '+(i%cols+1),()=>select(i),start===i?'ap-letter-on':excluded.has(i)?'ap-decoy-word':collected.has(i)?'ap-found-word':'');n.dataset.cell=i;n.setAttribute('aria-pressed',String(start===i));});
       if(focus>=0)p.board.children[focus]?.focus({preventScroll:true});
     }
     function select(i){
-      if(start<0){start=i;draw(i);p.status('Now tap the final letter of the word.','接著點選這個單字的最後一個字母。');return;}
-      const r0=Math.floor(start/cols),c0=start%cols,r1=Math.floor(i/cols),c1=i%cols,dr=r1-r0,dc=c1-c0;
-      if((!dr||!dc||Math.abs(dr)===Math.abs(dc))&&Math.max(Math.abs(dr),Math.abs(dc))+1===n){
-        let attempt='';for(let j=0;j<n;j++)attempt+=letters[(r0+j*Math.sign(dr))*cols+c0+j*Math.sign(dc)];
-        if(attempt===text){p.solved();return;}
-      }
-      start=-1;draw(i);p.status('That line does not spell the word. Choose a new first letter.','這條線沒有拼出目標單字，請重新選第一個字母。');
+      if(start<0){start=i;draw(i);p.status('Now choose the last letter.','再點最後一個字母。');return;}
+      const r=Math.floor(start/cols),c=start%cols,dy=Math.floor(i/cols)-r,dx=i%cols-c,n=Math.max(Math.abs(dy),Math.abs(dx))+1;
+      const straight=!dy||!dx||Math.abs(dy)===Math.abs(dx);
+      const track=straight?Array.from({length:n},(_,j)=>(r+j*Math.sign(dy))*cols+c+j*Math.sign(dx)):[];
+      const attempt=track.map(v=>letters[v]).join('').toLowerCase();start=-1;
+      const term=terms.find(w=>w.word===attempt);
+      if(term?.word===g.word.word){track.forEach(v=>collected.add(v));draw(i);p.solved();return;}
+      if(term){track.forEach(v=>excluded.add(v));draw(i);p.status('You found '+term.word+'! It means “'+term.definition+'” Find the word for your clue.','找到了 '+term.word+'，意思是「'+term.zh+'」。再找符合本關線索的字。');}
+      else{draw(i);p.status('No listed word follows that line. Try another start or direction.','這條線上沒有圖例中的單字，試試其他起點或方向。');}
     }
-    const wordButton=p.button('Hear the word','聽目標字',()=>g.speak(g.word.word));
-    const show=p.button('Show spelling','看拼字',()=>p.status(text.split('').join(' · '),'單字拼法：'+text));
-    p.tools.append(wordButton,show,p.button('First letter','首字提示',()=>{const f=positions[0];start=f;draw(f);p.status('Start here. Find the last letter.','從這個字母開始，找最後一個字母。');}));
-    draw();p.status(n+' letters · '+g.word.definition,n+' 個字母 · '+g.word.zh);g.speak(g.word.word);
+    p.tools.append(p.button('Hear target','聽目標字',()=>g.speak(g.word.word)),p.button('Find the first letter','首字提示',()=>{
+      start=paths.get(g.word.word.toUpperCase())[0];draw(start);p.status('Start here and follow the letters in a straight line.','從這格沿直線尋找後續字母。');
+    }));draw();p.status('Choose the word that matches the dispatch.','找出符合任務線索的單字。');
   }
+
   function startBridges(g){
-    const p=puzzle(g,'island-bridges','Tap two islands in a straight line to cycle through one, two, or no bridges. Match each number and connect the whole map. Bridges cannot cross.','點同列或同行的兩座島，切換一座橋、兩座橋或拆除。每座島的橋數須剛好符合數字，所有小島要相通，橋不能交叉。');
-    const maps=[
-      {points:[[0,0],[4,0],[0,4],[4,4]],links:[[0,1,1],[0,2,2],[2,3,1]]},
-      {points:[[0,0],[2,0],[4,0],[0,4],[2,4],[4,4]],links:[[0,1,1],[1,2,2],[1,4,2],[2,5,1],[3,4,1],[4,5,2]]},
-      {points:[[0,0],[2,0],[4,0],[0,2],[4,2],[0,4],[2,4],[4,4]],links:[[0,1,1],[0,3,2],[1,2,1],[3,4,2],[3,5,1],[4,7,1],[5,6,1],[6,7,2]]}
+    const p=puzzle(g,'island-bridges','Tap two islands in a straight line to cycle through one, two, or no bridges. Match each number and connect the whole map. Then move the scout along the bridges to the word on the dispatch.','點同列或同行的兩座島，切換一座橋、兩座橋或拆除。每座島的橋數須剛好符合數字，所有小島要相通，橋不能交叉。完成後，帶隊員沿橋走到符合線索的碼頭。');
+    const k=variant(g),pointsByLevel=[
+      [[0,0],[4,0],[0,4],[4,4]],
+      [[0,0],[2,0],[4,0],[0,4],[2,4],[4,4]],
+      [[0,0],[2,0],[4,0],[0,2],[4,2],[0,4],[2,4],[4,4]]
     ];
-    const {points,links}=maps[variant(g)],target=points.map(()=>0);links.forEach(([a,b,n])=>{target[a]+=n;target[b]+=n;});
+    // Each set of island totals was exhaustively checked for one connected solution.
+    const totals=[
+      ['3131','3243','2244','2424','3423','1313','2143','4242','1133','4343'],
+      ['222442','453244','323213','124344','111243','144144','443454','353144','241153','122331'],
+      ['21245433','31244112','31254232','23342343','14222454','42244211','12342431','21253232','12224454','22154312']
+    ];
+    const transformed=transformRows(Array.from({length:5},(_,r)=>Array.from({length:5},(_,c)=>r*5+c)),p.rng.int(8)).flat();
+    const points=pointsByLevel[k].map(([x,y])=>{const i=transformed.indexOf(y*5+x);return [i%5,Math.floor(i/5)];});
+    const target=Array.from(p.rng.pick(totals[k]),Number);
+    const stations=p.rng.shuffle(points.map((_,i)=>i)),ports=stations.slice(0,3),home=stations[3];
+    const terms=p.words(3),codes=['A','B','C'];p.legend(terms,codes);
+    let sailing=false,boat=home;
     const edges=new Map();
     for(let a=0;a<points.length;a++)for(let b=a+1;b<points.length;b++){
       const [ax,ay]=points[a],[bx,by]=points[b];if(ax!==bx&&ay!==by)continue;
@@ -314,18 +416,29 @@
         const [a,b]=[points[e.a],points[e.b]],h=a[1]===b[1],line=el('span','ap-bridge-line '+(h?'ap-h':'ap-v')+(e.n===2?' ap-double':''));
         line.style.left=loc(Math.min(a[0],b[0]))+'%';line.style.top=loc(Math.min(a[1],b[1]))+'%';line.style[h?'width':'height']=Math.abs(loc(h?a[0]:a[1])-loc(h?b[0]:b[1]))+'%';p.board.append(line);
       }
+      if(!sailing&&degrees.every((n,i)=>n===target[i])){
+        const seen=new Set([0]),q=[0];while(q.length){for(const j of neighbors[q.pop()])if(!seen.has(j)){seen.add(j);q.push(j);}}
+        if(seen.size===points.length){sailing=true;chosen=-1;p.status('Bridges ready! Follow the connected islands to the word port.','橋已通行！帶隊員沿已建好的橋前往目標碼頭。');}
+        else p.status('The totals match. Connect the separate island groups.','數字正確了，還要連接分開的島群。');
+      }
       points.forEach(([x,y],i)=>{
         const b=el('button','ap-island'+(chosen===i?' ap-island-selected':'')+(degrees[i]===target[i]?' ap-island-done':''));
-        b.type='button';b.style.left=loc(x)+'%';b.style.top=loc(y)+'%';b.dataset.island=i;
+        b.type='button';b.dataset.target=target[i];b.dataset.x=x;b.dataset.y=y;if(sailing){b.classList.toggle('ap-hop',neighbors[boat].includes(i));if(boat===i)b.dataset.scout='1';}b.style.left=loc(x)+'%';b.style.top=loc(y)+'%';b.dataset.island=i;
         b.innerHTML='<b>'+target[i]+'</b><small>'+degrees[i]+' / '+target[i]+'</small>';
-        b.setAttribute('aria-label','Island '+(i+1)+', bridges '+degrees[i]+' of '+target[i]);b.setAttribute('aria-pressed',String(i===chosen));
-        b.addEventListener('click',()=>pick(i));p.board.append(b);
+        const port=ports.indexOf(i);if(port>=0){tag(b,codes[port]);b.dataset.port=codes[port];}
+        if(sailing&&i===boat){const ship=el('span','ap-bridge-scout');ship.textContent='🦊';b.append(ship);}
+        b.setAttribute('aria-label',(port>=0?'Port '+codes[port]+' '+terms[port].word+' · ':'')+'Island '+(i+1)+', bridges '+degrees[i]+' of '+target[i]);b.setAttribute('aria-pressed',String(i===chosen));
+        b.addEventListener('click',()=>{
+          if(!sailing){pick(i);return;}
+          if(!neighbors[boat].includes(i)){p.status('Step to an island joined to yours by a bridge.','只能走到有橋直接相連的島。');return;}
+          boat=i;draw(i);
+          if(port>=0&&terms[port].word===g.word.word){p.solved();return;}
+          if(port>=0)p.status('This is '+terms[port].word+' ('+terms[port].definition+'). Continue to the matching port.','目前在「'+terms[port].zh+'」碼頭，再走到符合線索的碼頭。');
+          else p.status('Choose the next connected island.','選擇下一座相連的島。');
+        });p.board.append(b);
       });
       if(focus>=0)p.board.querySelector('[data-island="'+focus+'"]')?.focus({preventScroll:true});
-      if(degrees.every((n,i)=>n===target[i])){
-        const seen=new Set([0]),q=[0];while(q.length){for(const j of neighbors[q.pop()])if(!seen.has(j)){seen.add(j);q.push(j);}}
-        if(seen.size===points.length)p.solved();else p.status('All numbers match. Connect the separate island groups.','數字都正確了，請把分開的島群接起來。');
-      }
+
     }
     function pick(i){
       if(chosen<0||chosen===i){chosen=chosen===i?-1:i;draw(i);p.status('Choose a second island on the same row or column.','再點同一橫列或直行上的另一座島。');return;}
@@ -336,7 +449,7 @@
       e.n=n;chosen=-1;
       p.status('The small count shows bridges built / bridges needed.','小數字代表已建橋數／需要的橋數。');draw(i);
     }
-    p.tools.append(p.button('Clear bridges','拆除全部',()=>{for(const e of edges.values())e.n=0;chosen=-1;draw();p.status('Choose two islands to start a bridge.','點兩座島開始搭橋。');}));
+    p.tools.append(p.button('Clear bridges','拆除全部',()=>{for(const e of edges.values())e.n=0;chosen=-1;sailing=false;boat=home;draw();p.status('Choose two islands to start a bridge.','點兩座島開始搭橋。');}));
     draw();p.status('Start with an island that has only two possible neighbors.','先從只有兩個可能鄰居的小島開始。');
   }
   function runs(bits){
@@ -344,43 +457,64 @@
     return result.length?result:[0];
   }
   function startPicross(g){
-    const p=puzzle(g,'pixel-picross','The clues count consecutive painted squares. Leave at least one gap between two groups. Match every row and column.','數字表示連續塗色的格數。兩組之間至少留一格，橫列與直行要同時符合。');
-    const art=[['00100','01110','11111','01110','00100'],['01010','11111','11111','01110','00100'],['00100','10101','11111','00100','01110']][variant(g)];
-    const rows=art.map(s=>runs([...s].map(c=>c==='1'))),cols=Array.from({length:5},(_,c)=>runs(art.map(s=>s[c]==='1')));
-    const values=Array(25).fill(0);let mode=1;
-    function match(n,i){return n.join(',')===i.join(',');}
-    const paint=p.button('Paint','塗色',()=>{mode=1;updateMode();}),cross=p.button('Mark X','標記 X',()=>{mode=2;updateMode();});
-    function updateMode(){paint.setAttribute('aria-pressed',String(mode===1));cross.setAttribute('aria-pressed',String(mode===2));}
+    const p=puzzle(g,'pixel-picross','Choose the ink named by the clue. Each number counts a run of painted squares. Finish the picture in the right ink; tap a square with another ink to repaint it.','先找出線索指定的墨水。數字代表連續塗色格數，用正確墨水完成圖畫。選新墨水後點舊格即可改色。');
+    const patterns=[
+      ['00100','01110','11111','01110','00100'],['01010','11111','11111','01110','00100'],['00100','10101','11111','00100','01110'],
+      ['11111','10001','10101','10001','11111'],['00100','01110','11111','00100','00100'],['01110','10000','11110','10000','01110'],
+      ['11110','10001','11110','10001','11110'],['00100','01110','00100','01110','11111']
+    ];
+    const art=transformRows(p.rng.pick(patterns),p.rng.int(8)),rows=art.map(s=>runs(s.map(c=>c==='1'))),cols=Array.from({length:5},(_,c)=>runs(art.map(s=>s[c]==='1')));
+    const terms=p.words(3),target=terms.findIndex(w=>w.word===g.word.word)+1,colors=['#775d94','#38857a','#b56b4e'],values=Array(25).fill(0);
+    let mode=0;
+    const inks=terms.map((w,i)=>{
+      const b=el('button','ap-action ap-ink');b.type='button';b.lang='en';b.textContent=w.word;b.style.setProperty('--ink',colors[i]);b.dataset.ink=i+1;b.dataset.code=String.fromCharCode(65+i);
+      b.addEventListener('click',()=>{mode=i+1;sync();p.status('Brush loaded with '+w.word+'.','畫筆已換上 '+w.word+' 墨水。');});p.tools.append(b);return b;
+    });
+    const cross=p.button('Mark X','標記 X',()=>{mode=-1;sync();});
+    function sync(){inks.forEach((b,i)=>b.setAttribute('aria-pressed',String(mode===i+1)));cross.setAttribute('aria-pressed',String(mode===-1));}
     function draw(focus=-1){
       p.board.className='ap-board ap-picross';p.board.replaceChildren();
-      const rowDone=rows.map((x,r)=>match(x,runs(values.slice(r*5,r*5+5).map(v=>v===1))));
-      const colDone=cols.map((x,c)=>match(x,runs(art.map((_,r)=>values[r*5+c]===1))));
+      const rowDone=rows.map((x,r)=>String(x)===String(runs(values.slice(r*5,r*5+5).map(v=>v>0))));
+      const colDone=cols.map((x,c)=>String(x)===String(runs(art.map((_,r)=>values[r*5+c]>0))));
       const corner=el('span','ap-clue ap-corner');corner.textContent='▦';p.board.append(corner);
-      cols.forEach((nums,i)=>{const n=el('span','ap-clue'+(colDone[i]?' ap-clue-done':''));n.textContent=nums.join(' ');n.setAttribute('aria-label','Column '+(i+1)+': '+nums.join(', '));p.board.append(n);});
+      cols.forEach((nums,i)=>{const n=el('span','ap-clue'+(colDone[i]?' ap-clue-done':''));n.textContent=nums.join(' ');n.dataset.colClue=nums.join(',');n.setAttribute('aria-label','Column '+(i+1)+': '+nums.join(', '));p.board.append(n);});
       rows.forEach((nums,r)=>{
-        const clue=el('span','ap-clue'+(rowDone[r]?' ap-clue-done':''));clue.textContent=nums.join(' ');clue.setAttribute('aria-label','Row '+(r+1)+': '+nums.join(', '));p.board.append(clue);
+        const clue=el('span','ap-clue'+(rowDone[r]?' ap-clue-done':''));clue.textContent=nums.join(' ');clue.dataset.rowClue=nums.join(',');clue.setAttribute('aria-label','Row '+(r+1)+': '+nums.join(', '));p.board.append(clue);
         for(let c=0;c<5;c++){
-          const i=r*5+c,v=values[i];
-          const b=cell(p.board,v===2?'×':'','Row '+(r+1)+' column '+(c+1)+': '+['empty','painted','marked X'][v],()=>{values[i]=values[i]===mode?0:mode;draw(i);},'ap-pixel ap-val-'+v);b.dataset.pixel=i;b.setAttribute('aria-pressed',String(v===1));
+          const i=r*5+c,v=values[i],name=v>0?terms[v-1].word:v<0?'X':'empty';
+          const b=cell(p.board,v<0?'×':v>0?String.fromCharCode(64+v):'','Row '+(r+1)+' column '+(c+1)+', '+name,()=>{
+            if(!mode){p.status('Choose a word ink first.','請先選一種單字墨水。');return;}
+            values[i]=values[i]===mode?0:mode;draw(i);
+          },'ap-pixel ap-val-'+(v>0?1:v<0?2:0));
+          b.dataset.pixel=i;b.dataset.ink=v;if(v>0){b.style.background=colors[v-1];b.style.color='#fff';}b.setAttribute('aria-pressed',String(v>0));
         }
       });
-      if(rowDone.every(Boolean)&&colDone.every(Boolean)){p.solved();return;}
+      const mismatch=values.filter(v=>v>0&&v!==target).length;
+      if(rowDone.every(Boolean)&&colDone.every(Boolean)){
+        if(!mismatch){p.solved();return;}
+        p.status('Picture complete! Repaint the '+mismatch+' squares whose ink does not match the clue.','圖形正確了！還有 '+mismatch+' 格需要改成線索指定的墨水。');
+      }else p.status(rowDone.filter(Boolean).length+' / 5 rows · '+colDone.filter(Boolean).length+' / 5 columns',rowDone.filter(Boolean).length+' / 5 橫列 · '+colDone.filter(Boolean).length+' / 5 直行');
       if(focus>=0)p.board.querySelector('[data-pixel="'+focus+'"]')?.focus({preventScroll:true});
-      p.status(rowDone.filter(Boolean).length+' / 5 rows · '+colDone.filter(Boolean).length+' / 5 columns',rowDone.filter(Boolean).length+' / 5 橫列 · '+colDone.filter(Boolean).length+' / 5 直行');
     }
-    p.tools.append(paint,cross,p.button('Reset','重來',()=>{values.fill(0);draw();}));updateMode();draw();
+    p.tools.append(cross,p.button('Reset','重來',()=>{values.fill(0);mode=0;sync();draw();}));sync();draw();
   }
+
   function startPacking(g){
-    const p=puzzle(g,'quilt-pack','Choose a fabric piece. Turn it if needed, then tap where its gold dot should land. Cover all squares without overlap. Choose a placed piece to lift it.','先選一片布，必要時旋轉，再點墊子上要對齊金點的位置。不可重疊；點已鋪好的布片可拿起。');
-    const patterns=[['AABB','ACCB','ADCB','DDCC'],['AAAB','CDAB','CDDB','CCDB'],['ABBB','AABC','DACC','DDDC']][variant(g)];
-    const all=[...new Set(patterns.join(''))],colors=['#d78a63','#72a88b','#9091bd','#d2b35f'];
+    const p=puzzle(g,'quilt-pack','Pick the word fabric for patch A. Turn and fit four pieces onto the blanket. The gold dot marks the square you tap. Lift a piece by tapping it in the tray.','A 片要用符合線索的單字布。旋轉拼片，把金點對齊想放的格子，鋪滿整張墊。點托盤裡的拼片可拿起。');
+    const choices=[['AABB','ACCB','ADCB','DDCC'],['AAAB','CDAB','CDDB','CCDB'],['ABBB','AABC','DACC','DDDC'],
+      ['AABB','ACBB','ACCC','DDDD'],['AAAB','DCCB','DCCB','DDDB']];
+    // A solvable cut of the blanket is reflected or turned before its pieces are mixed.
+    const patterns=transformRows(p.rng.pick(choices),p.rng.int(8)).map(row=>row.join(''));
+    const all=['A','B','C','D'],colors=['#d78a63','#72a88b','#9091bd','#d2b35f'];
+    const terms=p.words(3),fabrics=['#ca7856','#528d94','#9d74a5'];
+    let dye=-1;
     function normalize(cells){
       const sorted=cells.map(x=>[...x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
       const [r,c]=sorted[0];return sorted.map(([y,x])=>[y-r,x-c]);
     }
     const pieces=all.map((ch,i)=>{
       const points=[];patterns.forEach((row,r)=>[...row].forEach((v,c)=>{if(v===ch)points.push([r,c]);}));
-      return {name:ch,color:colors[i],base:normalize(points),turn:(i+variant(g)+1)%4,placed:null};
+      const spin=p.rng.int(4);return {name:ch,color:colors[i],base:normalize(points),turn:spin,spin,placed:null};
     });
     function shape(piece){
       let cells=piece.base;for(let i=0;i<piece.turn;i++)cells=normalize(cells.map(([r,c])=>[c,-r]));return cells;
@@ -397,27 +531,40 @@
       pieces.forEach((piece,i)=>{
         const b=el('button','ap-swatch'+(selected===i?' ap-chosen':'')+(piece.placed?' ap-laid':''));b.type='button';b.dataset.piece=piece.name;
         b.setAttribute('aria-label','Piece '+piece.name+(piece.placed?' · lift':' · select'));b.setAttribute('aria-pressed',String(selected===i));
-        const label=el('b');label.textContent=piece.name+(piece.placed?' ✓':'');b.append(miniature(piece),label);b.addEventListener('click',()=>{piece.placed=null;selected=i;repaint();p.status('Tap a square for the gold dot.','點一下金點要放的位置。');});tray.append(b);
+        const label=el('b');label.textContent=piece.name+(piece.placed?' ✓':'');b.dataset.rotation=piece.turn;b.append(miniature(piece),label);b.addEventListener('click',()=>{piece.placed=null;selected=i;repaint();p.status('Tap a square for the gold dot.','點一下金點要放的位置。');});tray.append(b);
       });
       grid(p.board,4,'ap-patchwork');
       for(let i=0;i<16;i++){
         const occupant=pieces.find(piece=>piece.placed?.includes(i));
         const b=cell(p.board,occupant?.name||'','Square '+(Math.floor(i/4)+1)+','+(i%4+1)+(occupant?' · piece '+occupant.name:''),()=>place(i),occupant?'ap-sewn':'');b.dataset.square=i;
-        if(occupant)b.style.backgroundColor=occupant.color;
+        if(occupant){b.style.backgroundColor=occupant.color;if(occupant.name==='A'&&dye>=0)b.title=terms[dye].word;}
       }
     }
     function place(i){
       if(selected<0){
         const q=pieces.findIndex(t=>t.placed?.includes(i));if(q<0)return;pieces[q].placed=null;selected=q;repaint();return;
       }
+      if(selected===0&&dye<0){p.status('Choose the word fabric for A before sewing it.','請先選 A 片的單字布，再縫到墊子上。');return;}
       const piece=pieces[selected],r=Math.floor(i/4),c=i%4,points=shape(piece).map(([yy,xx])=>[r+yy,c+xx]);
       if(points.some(([yy,xx])=>!inBounds(yy,xx,4,4)||pieces.some(other=>other.placed?.includes(yy*4+xx)))){p.status('This piece hangs over the edge or overlaps another. Rotate it or choose another anchor.','這片布超出邊界或與其他布重疊。試著旋轉或換個金點位置。');return;}
       piece.placed=points.map(([yy,xx])=>yy*4+xx);selected=pieces.findIndex(q=>!q.placed);
-      if(selected===-1){p.solved();return;}
+      if(selected===-1){
+        repaint();if(terms[dye]?.word===g.word.word){p.solved();return;}
+        p.status('The pieces fit, but A says '+terms[dye].word+' ('+terms[dye].definition+'). Choose a different fabric for A and replace it.','拼圖形狀正確，A 片是「'+terms[dye].zh+'」。換成線索指定的布，再把 A 片放回去。');return;
+      }
       repaint();p.status('Piece '+pieces[selected].name+' is ready.', '接著放入 '+pieces[selected].name+' 號拼片。');
     }
+    const fabricsRow=el('div','ap-fabrics');p.tools.prepend(fabricsRow);
+    const labels=terms.map((w,i)=>{
+      const b=el('button','ap-action ap-ink');b.type='button';b.textContent=w.word;b.lang='en';b.dataset.fabric=i;b.style.setProperty('--ink',fabrics[i]);b.setAttribute('aria-pressed','false');
+      b.addEventListener('click',()=>{
+        dye=i;pieces[0].placed=null;pieces[0].color=fabrics[i];selected=0;
+        labels.forEach((n,j)=>n.setAttribute('aria-pressed',String(i===j)));
+        repaint();p.status('Patch A is now printed with '+w.word+'. Position it on the blanket.','A 片已換成 '+w.word+' 單字布，請放上墊子。');
+      });fabricsRow.append(b);return b;
+    });
     p.tools.append(p.button('↻ Turn piece','↻ 轉動拼片',()=>{if(selected>=0){const piece=pieces[selected];piece.turn=(piece.turn+1)%4;repaint();}}),
-      p.button('Start over','重新鋪設',()=>{pieces.forEach((piece,i)=>{piece.turn=(i+variant(g)+1)%4;piece.placed=null;});selected=0;repaint();p.status('Choose where to place A.','選擇 A 片的位置。');}));
+      p.button('Start over','重新鋪設',()=>{pieces.forEach((piece,i)=>{piece.turn=piece.spin;piece.placed=null;});dye=-1;pieces[0].color=colors[0];labels.forEach(n=>n.setAttribute('aria-pressed','false'));selected=0;repaint();p.status('Choose where to place A.','選擇 A 片的位置。');}));
     repaint();p.status('The gold dot marks the square you tap.','金點是你要在墊子上點選的位置。');
   }
   register('crate-trail',startWarehouse);register('sky-mosaic',startMosaic);register('spring-pipes',startPipes);
