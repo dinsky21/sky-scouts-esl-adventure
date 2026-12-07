@@ -2,49 +2,10 @@
   'use strict';
 
   const descriptors = {
-    social: { title: ['Cargo Flight','飛行補給線'], subject:['Social Studies','社會'], instruction:'Fly to the destination and deliver the cargo.' },
-    reading: { title: ['Story Adventures','故事冒險'], subject:['Reading','閱讀'], instruction:'Read the story and direct the action.' },
-    science: { title: ['Habitat Rescue','生態救援隊'], subject:['Science','自然'], instruction:'Explore the habitat and complete the experiment.' },
     spelling: { title: ['Star Speller','星光拼字航線'], subject:['Spelling','拼字'], instruction:'Listen to the word and collect the letters in order.' }
   };
   const recallInstruction = 'Listen and find the word that fits the scene.';
   const chapterSize = 5;
-  const deliveryOrders = {
-    license: {
-      store:['License Office','證件室'], cargo:['flight permit','許可證'], dock:['Control Tower','塔台'],
-      order:['The tower needs proof that the pilot may fly. Take the permit to the tower crew.','塔台要確認飛行員已取得飛行許可，將簽發的證件交給管制員。']
-    },
-    flight: {
-      store:['Airport','航空站'], cargo:['flight log','航班紀錄'], dock:['Air Museum','飛行博物館'],
-      order:['Our trip through the sky is over. Take the log to the place that keeps stories of old planes.','今天的空中旅程結束了，將航班紀錄交給典藏飛行歷史的地方。']
-    },
-    pilot: {
-      store:['Uniform Shop','制服倉庫'], cargo:['flying cap','飛行帽'], dock:['Cockpit','駕駛艙'],
-      order:['The plane is ready. Take the cap to the person at the controls.','飛機即將起飛，把帽子送給坐在操縱桿前、負責駕駛的人。']
-    },
-    property: {
-      store:['Town Hall','鎮公所'], cargo:['boat tag','所有權標籤'], dock:['Boat Yard','船塢'],
-      order:['The rescue boat belongs to the town. Take its new tag to the place where people fix boats.','鎮上的救援船剛修好，把代表這艘船屬於小鎮的標籤交給修船的人。']
-    },
-    guardian: {
-      store:['School','學校'], cargo:['trip form','出遊同意書'], dock:['Family Home','監護人之家'],
-      order:['A child is going on a trip. Take the form to the adult who cares for the child and can sign it.','小隊員想參加出遊，將表格交給負責照顧他、能簽名同意的大人。']
-    },
-    map: {
-      store:['Map Shop','製圖室'], cargo:['trail map','步道圖'], dock:['Trail Start','登山口'],
-      order:['Hikers need a drawing of the paths and rivers. Take it to the start of the trail.','登山隊準備上山。他們需要一張畫出步道與河流位置的圖來找路。']
-    },
-    location: {
-      store:['Rescue Center','救援中心'], cargo:['camp coordinates','營地座標'], dock:['Search Station','搜救站'],
-      order:['A search team needs to find the camp. Take the coordinates to their station.','搜救員正在找營地。把標示營地所在位置的座標交到他們的站點。']
-    },
-    landforms: {
-      store:['Survey Station','測量站'], cargo:['hill and valley models','山谷與丘陵模型'], dock:['Landform Museum','地形館'],
-      order:['These models show the shapes of the land. Take them to the museum with hills and valleys.','要展出不同的天然地表形狀。把山谷和丘陵模型運到收藏地形的展館。']
-    }
-  };
-  const landmarks = [['Pine Woods','松林'],['Lighthouse','燈塔'],['Windmill','風車村'],['Valley','溪谷'],['Orchard','果園'],['Lake','水庫'],['Harbor','港口'],['Hilltop','山頂']];
-  const columns = 'ABC';
   const defaultState = () => ({
     cursor: 0, stage: 'act', mode: 'learn', mistakes: [],
     reviewQueue: [], reviewCursor: 0, returnStage: 'chapter', action: null
@@ -69,7 +30,6 @@
   };
   const getWords = id => window.WORDS.filter(w => id === 'spelling' || w.subjects.includes(id));
   const seedOf = word => [...word].reduce((a,c) => a * 31 + c.charCodeAt(0) >>> 0, 7);
-  const coord = i => columns[i % 3] + (Math.floor(i / 3) + 1);
   const normalize = str => str.trim().replace(/\s+/g, ' ').toLowerCase();
   const chunkCount = game => Math.ceil(game.words.length / chapterSize);
   const wFor = game => game.state.mode === 'review' ? game.words.find(w => w.word === game.state.reviewQueue[game.state.reviewCursor]) : game.words[game.state.cursor];
@@ -143,14 +103,6 @@
     return '<div class="sm-panelhead"><h2>' + G(en,zh) + '</h2>' + inline + '</div>';
   }
   const micButton = () => '<button type="button" class="sm-mic" data-mic>' + icon('mic',16) + copy('Record my voice','跟讀錄音') + '</button>';
-  function wordPanel(w) {
-    const mobile = window.matchMedia('(max-width:760px)').matches;
-    return '<aside class="sm-word-card"><div class="sm-definition-title"><div><span class="sm-label">' + G('Word card','飛行詞卡') + '</span><h2 lang="en">' + esc(w.word) + '</h2></div>' +
-      '<span class="sm-meaning zh-guide" lang="zh-Hant">' + esc(w.zh) + '</span></div>' +
-      '<div class="sm-audio-group sm-word-audio">' + audioButton(w.word,'Hear word','聽發音') + audioButton(w.word,'Slow','慢速',true) + micButton() + '</div>' +
-      '<details class="sm-word-details"' + (mobile ? '' : ' open') + '><summary>' + G('Meaning and example','英文解釋與例句') + '</summary><p lang="en">' + esc(w.definition) + '</p>' +
-      '<div class="sm-example"><span class="sm-label">' + G('Example','例句') + '</span><p lang="en">' + esc(w.example) + '</p>' + audioButton(w.example,'Hear example','聽例句') + '</div></details></aside>';
-  }
   function header(g) {
     const s = g.state;
     const total = g.words.length;
@@ -181,24 +133,7 @@
     if (step === 'chapter' || step === 'complete') recap(g, zone);
     else if (step === 'recall') recall(g,w,zone);
     else if (step === 'log') log(g,w,zone);
-    else if (g.id === 'spelling') spelling(g,w,zone);
-    else {
-      zone.innerHTML = '<div class="sm-mission-layout"><div class="sm-gamepane"></div>' + wordPanel(w) + '</div>';
-      const p = zone.querySelector('.sm-gamepane');
-      const saveAction = value => {
-        if (g !== active || g.state.stage !== 'act' || wFor(g)?.word !== w.word) return;
-        g.state.action = value;
-        saving(g);
-      };
-      if (g.id === 'social') {
-        if (['equator','continent','globe'].includes(w.word) && window.GlobeFlight) {
-          g.dispose = window.GlobeFlight.mount(p,w,() => actionWon(g),() => markMistake(g),{value:s.action,save:saveAction});
-        } else flight(g,w,p);
-      } else {
-        const scene=window.SkyScenes.render(g.id,w,p,() => actionWon(g),() => markMistake(g),s.action,saveAction);
-        g.dispose=typeof scene==='function'?scene:()=>window.SkyScenes.leave?.();
-      }
-    }
+    else spelling(g,w,zone);
     shell.addEventListener('click', e => {
       const btn = e.target.closest('button');
       if (!btn || !shell.contains(btn)) return;
@@ -220,11 +155,6 @@
   }
   function actionWon(g) {
     if (active !== g || g.state.stage !== 'act') return;
-    if(g.id==='reading'){
-      const word=wFor(g).word;sky().award('reading',word);
-      if(g.state.mode==='review')g.state.mistakes=g.state.mistakes.filter(v=>v!==word);
-      g.state.stage='log';next(g);return;
-    }
     g.state.stage = 'recall';
     g.state.action = null;
     saving(g);
@@ -332,143 +262,6 @@
     zone.querySelector('[data-continue]')?.addEventListener('click',() => go('learn'));
     zone.querySelector('[data-review]')?.addEventListener('click',() => go('review'));
     zone.querySelector('[data-replay]')?.addEventListener('click',() => go('replay'));
-  }
-
-  function courierLines(word) {
-    const order=deliveryOrders[word];
-    const pickup=seedOf(word)%9;
-    return {
-      pickup:['Fly to ' + coord(pickup) + '. Pick up the ' + order.cargo[0] + ' at the ' + order.store[0] + '.', '先飛往 ' + coord(pickup) + ' 的' + order.store[1] + '，領取「' + order.cargo[1] + '」。'],
-      drop:order.order,
-      done:['Cargo delivered! Send a word back to base.', '貨物已送到' + order.dock[1] + '。向基地回報你學會的單字。']
-    };
-  }
-  function flight(g,w,host) {
-    const seed = seedOf(w.word);
-    const order = deliveryOrders[w.word];
-    const pickup = seed % 9;
-    const drop = (pickup + 1 + (seed % 7)) % 9;
-    const start = (drop + 1) % 9 === pickup ? (drop + 2) % 9 : (drop + 1) % 9;
-    let action = g.state.action;
-    if (!action || action.word !== w.word) {
-      action = {word:w.word,position:start, carrying:false, delivered:false,trail:[start]};
-      g.state.action = action;
-    }
-    const sites = Array.from({length:9}, (_,i) => landmarks[(i + seed % 7) % landmarks.length]);
-    sites[pickup] = order.store;
-    sites[drop] = order.dock;
-    sites[start] = ['Airfield','起降場'];
-    if(sites[0]===sites[8])sites[8]=['Beach','沙灘'];
-    const orders = courierLines(w.word);
-    const tileNames = ['wood','mount','water','wood','plain','mount','water','plain','wood'];
-    const directions=[['up','↑','Fly up','向上飛'],['left','←','Fly left','向左飛'],['right','→','Fly right','向右飛'],['down','↓','Fly down','向下飛']];
-    host.innerHTML = panelTitle('Map delivery','座標補給任務',audioButton(descriptors.social.instruction,'Hear directions','聽指令')) +
-      '<div class="sm-order"><div class="sm-instructions"><span class="sm-label">' + G('Cargo order','貨運單') + '</span><p data-order></p>' +
-      '<div class="sm-order-audio"><button type="button" class="sm-audio" data-order-voice data-say>' + icon('volume',15) + copy('Hear order','聽貨運單') + '</button><button type="button" class="sm-audio sm-coordinates" data-say></button></div></div>' +
-      '<span class="sm-crate">' + icon('flag',16) + copy(...order.cargo) + '</span></div>' +
-      '<div class="sm-flight-frame"><div class="sm-flight-stage" data-flight-view="cargo"></div><div class="sm-mapwrap"><div class="sm-map-axis sm-map-cols" aria-hidden="true"><span>A</span><span>B</span><span>C</span></div>' +
-      '<div class="sm-map-axis sm-map-rows" aria-hidden="true"><span>1</span><span>2</span><span>3</span></div>' +
-      '<div class="sm-board" role="group" ' + aria('Flight map. Columns A to C, rows 1 to 3. Tap a square or use the arrow keys.','飛行地圖，A 到 C 欄，第 1 到 3 列；點選方格或使用方向鍵移動。') + '>' +
-      sites.map((name,i) => '<button type="button" data-cell="' + coord(i) + '" class="sm-cell sm-terrain-' + tileNames[(i+seed%3)%9] + '" ' + aria(coord(i)+' '+name[0],coord(i)+' '+name[1]) + '><span class="sm-topo" aria-hidden="true"></span><span class="sm-site">' + G(...name) + '</span></button>').join('') +
-      '<div class="sm-aircraft" aria-hidden="true">' + (arts().hero ? '<img src="' + esc(arts().hero) + '" alt="">' : '<span>✈</span>') + '</div></div></div></div>' +
-      '<div class="sm-dock"><div class="sm-compass" role="group" ' + aria('Flight controls','飛行方向') + '>' +
-      directions.map(([dir,glyph,en,zh]) => '<button type="button" data-dir="'+dir+'" '+aria(en,zh)+'>'+glyph+'</button>').join('') + '<span class="sm-center" aria-hidden="true">✥</span></div>' +
-      '<div class="sm-cargo"><span class="sm-gps" data-pos></span><button type="button" class="sm-primary" data-deliver></button></div></div>' +
-      '<p class="sm-map-help">' + G('Tap a square or press an arrow to fly. Land there to pick up or drop off cargo.','點地圖或按方向鍵移動，抵達後再取件或交貨。') + '</p><p class="sm-inline-feedback" data-flight-feedback aria-live="polite"></p>';
-    const cells = [...host.querySelectorAll('[data-cell]')];
-    const board = host.querySelector('.sm-board');
-    const aircraft = host.querySelector('.sm-aircraft');
-    const note = host.querySelector('[data-flight-feedback]');
-    const deliver = host.querySelector('[data-deliver]');
-    const directionButtons = [...host.querySelectorAll('[data-dir]')];
-    let flightView=null;
-    function update() {
-      const i = action.position;
-      aircraft.style.setProperty('--flight-x', String(i % 3));
-      aircraft.style.setProperty('--flight-y', String(Math.floor(i / 3)));
-      setText(host.querySelector('[data-pos]'),'At '+coord(i)+' · '+sites[i][0],'目前座標 '+coord(i)+' · '+sites[i][1]);
-      const message = action.delivered ? orders.done : action.carrying ? orders.drop : orders.pickup;
-      setText(host.querySelector('[data-order]'),...message);
-      host.querySelector('[data-order-voice]').dataset.say=message[0];
-      const coordinates = host.querySelector('.sm-coordinates');
-      coordinates.dataset.say = 'Fly to ' + coord(action.carrying ? drop : pickup) + '.';
-      coordinates.hidden = action.delivered;
-      coordinates.innerHTML = icon('volume',15) + (action.carrying ? copy('Coordinate hint','需要座標提示') : copy('Hear coordinates','聽塔台座標'));
-      deliver.innerHTML = action.delivered ? copy('Call base →','向基地回報 →') : action.carrying ? copy('Drop off here','在此交貨') : copy('Pick up here','在此取件');
-      cells.forEach((btn,index) => {
-        btn.classList.toggle('sm-present',index === i);
-        btn.classList.toggle('sm-visited',action.trail.includes(index));
-        btn.classList.toggle('sm-pickup',index === pickup && !action.carrying);
-        btn.setAttribute('aria-current',String(index === i));
-        btn.disabled = action.delivered;
-      });
-      directionButtons.forEach(btn => {
-        const dir = btn.dataset.dir;
-        const edge = (dir==='left' && i%3===0) || (dir==='right' && i%3===2) || (dir==='up' && i<3) || (dir==='down' && i>5);
-        btn.disabled = action.delivered || edge;
-      });
-      saving(g);
-      flightView?.update(action);
-    }
-    let stopCourse=null;
-    function move(to) {
-      if (action.delivered || to===action.position || to<0 || to>8)return;
-      listen("Fly to "+coord(to)+".",false,host.closest(".sm-mission"));
-      stopCourse=SkySimulator.open(sites[to],seed+to,()=>arrive(to),null,w.word);
-    }
-    function arrive(to) {
-      if (action.delivered || to < 0 || to > 8) return;
-      action.position = to;
-      action.trail = [...new Set([...action.trail,to])];
-      note.textContent = '';
-      update();
-    }
-    const offsets = {up:-3,down:3,left:-1,right:1};
-    function steer(dir) {
-      const btn = directionButtons.find(k => k.dataset.dir === dir);
-      if (btn && !btn.disabled) move(action.position + offsets[dir]);
-    }
-    cells.forEach((btn,i) => btn.onclick = () => move(i));
-    directionButtons.forEach(btn => btn.onclick = () => steer(btn.dataset.dir));
-    host.addEventListener('keydown', e => {
-      const dir = { ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down' }[e.key];
-      if (dir && (board.contains(e.target) || e.target.closest('.sm-compass'))) {
-        e.preventDefault();
-        steer(dir);
-      }
-    });
-    deliver.onclick = () => {
-      if (action.delivered) return actionWon(g);
-      const expected = action.carrying ? drop : pickup;
-      if (action.position !== expected) {
-        api().effect('wrong');
-        markMistake(g);
-        const hint = action.carrying ?
-          ['You are at the ' + sites[action.position][0] + '. Read the order. Who needs this cargo?', '這裡是' + sites[action.position][1] + '。讀讀貨運單，找出需要這件貨物的地點。'] :
-          ['Look for column ' + columns[pickup%3] + ', then row ' + (Math.floor(pickup/3)+1) + '. Pick up the cargo there.', '取件地點是 '+coord(pickup)+'。先找 '+columns[pickup%3]+' 欄，再找第 '+(Math.floor(pickup/3)+1)+' 列。'];
-        setText(note,...hint);
-        return;
-      }
-      api().effect('correct');
-      if (action.carrying) {
-        action.delivered = true;
-        setText(note,'Nice landing! The '+order.dock[0]+' got the '+order.cargo[0]+'.','成功降落！'+order.dock[1]+'已簽收「'+order.cargo[1]+'」。');
-      } else {
-        action.carrying = true;
-        setText(note,'Cargo on board! Check your next order.','已裝載貨物。讀取新指令，飛往收件地點。');
-      }
-      update();
-      listen(action.delivered ? orders.done[0] : orders.drop[0],false,host.closest('.sm-mission'));
-    };
-    const stage=host.querySelector('[data-flight-view="cargo"]');
-    flightView=window.Flight3D?.cargo(stage,{sites,pickup,drop,start,state:action,buttons:cells,onMove:move});
-    if (flightView) {
-      stage.parentElement.classList.add('sm-3d');
-      
-    } else stage.hidden=true;
-    g.dispose=()=>{stopCourse?.();flightView?.dispose();};
-    update();
-    if (!action.carrying) listen(orders.pickup[0],false,host.closest('.sm-mission'));
   }
 
   function spelling(g,w,host) {
@@ -635,8 +428,6 @@
   const coreInstructions = [...Object.values(descriptors).map(d=>d.instruction),recallInstruction];
   const guideLines = [...new Set([
     ...coreInstructions,
-    ...Object.keys(deliveryOrders).flatMap(key => Object.values(courierLines(key)).map(pair=>pair[0])),
-    ...Array.from({length:9},(_,i)=>'Fly to '+coord(i)+'.'),
     ...window.WORDS.flatMap(w=>[w.sceneEn,w.definition])
   ])];
   window.Missions = {

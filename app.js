@@ -2,9 +2,7 @@
   'use strict';
   const {html:pair,label}=window.Guide;
   const routes = {
-    social: {title:'社會課文聽讀', name:'Social Studies Reader', guide:'Listen to sentences about people and places.', english:'Social Studies', day:'週三', desc:'聽人物與地點的例句，理解意思。', accent:'#237d72', mist:'#e1f1e7'},
-    reading: {title:'別讓巨人看見', name:'Hide from the Giant', guide:'Sneak past the giant and bring the giant acorn home.', english:'Reading', day:'週三', desc:'趁巨人閉眼時，把巨大的橡果帶回樹洞。', accent:'#8264a1', mist:'#efe7f5'},
-    science: {title:'自然課文探索', name:'Science Explorer', guide:'Listen to examples and explore the food web.', english:'Science', day:'週四', desc:'聽自然例句、觀察食物網。', accent:'#4a8048', mist:'#e8f0da'},
+    reading:{english:'Reading'},
     spelling: {title:'星光拼字航線', name:'Star Speller', guide:'Trace a constellation to spell the word you hear.', english:'Spelling', day:'週四', desc:'聽單字，用手指劃出字母星座。', accent:'#5469a7', mist:'#e7eaf5'}
   };
   const icons = {
@@ -41,22 +39,7 @@
   const words = window.WORDS;
   const escape = str => String(str ?? '').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   const px = window.IslandArt || {};
-  const getArt = id => (window.RouteCovers || {})[id] || px[id] || '';
-  let forestCover='';
-  function missionCover(id){
-    if(id!=='reading')return getArt(id);
-    if(!forestCover){
-      const canvas=document.createElement('canvas');
-      canvas.width=640;canvas.height=320;
-      if(!canvas.getContext('2d'))return getArt(id);
-      GiantWorld.draw(canvas,{position:.33,phase:'warn',carrying:false,running:true,time:1,won:false,caught:false,reduced:true});
-      forestCover=canvas.toDataURL('image/png');
-    }
-    return forestCover;
-  }
   const examNames=new Set(words.map(w=>w.word));
-  const contextOnly=id=>id==='social'||id==='science';
-  const examRoutes=['reading','spelling'];
   const key = 'sky-scouts.esl2.v1';
   function emptyState(){return {missions:{},earned:{},events:[],last:''};}
   function read(){
@@ -114,21 +97,11 @@
     const next=flightWords(id).find(w=>!done.includes(w.word));
     return {href:flightLink(id,next||words[0]),resumed:done.length>0&&Boolean(next)};
   }
-  function styles(r){return '--accent:'+r.accent+';--mist:'+r.mist;}
-  function routeCard(id){
-    const r=routes[id],n=earned(id),total=count(id);
-    const day=id==='reading'||id==='social'?'Wed':'Thu';
-    const progress=id==='reading' ? (state.giantCleared?pair('Acorn brought home','已帶橡果回家'):pair('Bring the acorn home','把橡果帶回家')) :
-      contextOnly(id)?pair('Listen and understand','課文理解'):pair(n+' / '+total+' words',n+' / '+total+' 詞已完成');
-    const percent=id==='reading'?(state.giantCleared?100:0):total?Math.round(n/total*100):0;
-    return '<a data-subject="'+id+'" class="mission-card" style="'+styles(r)+'" href="'+routeLink(id)+'"><div class="mission-cover"><img alt="" src="'+missionCover(id)+'"><span class="day-tag">'+pair(day,r.day+'考科')+'</span></div><div class="mc-body"><span class="mc-en" lang="en">'+r.english+'</span><h3>'+pair(r.name,r.title)+'</h3><p>'+pair(r.guide,r.desc)+'</p><div class="mc-foot"><div class="mc-progress"><small>'+progress+'</small><div class="bar"><i style="width:'+percent+'%"></i></div></div><span class="card-arrow">'+icon('arrow',16)+'</span></div></div></a>';
-  }
   let hangar=null, closeSimulator=null;
   function home(){
     const flight=homeFlight();
     root.innerHTML='<div class="hub"><section class="hub-hero" aria-labelledby="hero-head"><div class="sky-fallback"></div><img class="sky-layer" src="sky.webp?v=2b75bb3f4f73" alt=""><div class="hero-fade"></div><div class="hangar-stage" aria-hidden="true"></div><div class="hero-copy"><span class="exam-tag">'+icon('star',13)+' ESL 2 &nbsp;·&nbsp; '+pair('EXAM 2','第二次評量')+'</span><h1 id="hero-head"><span class="en-guide" lang="en">Ready for<br><span class="hero-emphasis">takeoff?</span></span><span class="zh-guide title-translation" lang="zh-Hant">小小飛行員，<span class="hero-emphasis">準備起飛！</span></span></h1><p>'+pair('Steer around obstacles and fly through the letters to spell each word.','用搖桿閃過障礙，依序飛過字母，拼出考試單字。')+'</p><div class="hero-buttons"><a class="primary-action" href="'+flight.href+'">'+icon('play',15)+(flight.resumed?pair('Keep flying','繼續飛行'):pair('Take off','開始飛行'))+'</a><button class="link-action" data-how>'+icon('help',17)+pair('How to play','玩法說明')+'</button></div></div></section>'+
-    '<aside class="duty-strip"><strong>'+icon('tower',17)+pair('Tower radio','塔台廣播')+'</strong><i class="duty-sep"></i><div class="dates">'+pair('Dec 9 · Social Studies & Reading','12/9 週三 · 社會、閱讀')+pair('Dec 10 · Science & Spelling','12/10 週四 · 自然、拼字')+'</div></aside>'+
-    '<section aria-labelledby="missions-title"><div class="section-line"><div class="heading-lock"><span class="heading-icon">'+icon('map',20)+'</span><h2 id="missions-title">'+pair('Choose a mission','選擇飛行任務')+'</h2></div><span class="section-count">'+icon('compass',15)+pair('4 routes','4 條航線')+'</span></div><div class="mission-grid">'+Object.keys(routes).map(routeCard).join('')+'</div></section>'+
+    '<div data-arcade-catalog></div>'+
     '<div class="utility"><div class="util-card"><span class="util-icon">'+icon('log',26)+'</span><div><h2>'+pair('My flight log','我的飛行紀錄')+'</h2><p>'+pair(unique()+' / 32 words learned','已完成 '+unique()+' / 32 個不同的單字')+'</p></div><a class="mini util-end" href="#log">'+pair('Open log','查看紀錄')+icon('chevron',15)+'</a></div><div class="util-card"><span class="util-icon">'+icon('radio',26)+'</span><div><h2>'+pair('Pilot radio','飛行員對講機')+'</h2><p>'+pair('Listen to “decide.” Then record your voice.','聽聽 decide，再錄下自己的聲音。')+'</p></div><button class="mini util-end" data-demo>'+pair('Try it','試試跟讀')+icon('mic',14)+'</button></div></div></div>';
     if(location.protocol!=='file:' && !document.documentElement.hasAttribute('data-offline')){
       const foot=document.createElement('footer');
@@ -138,16 +111,12 @@
     }
     const hero=root.querySelector('.sky-layer');
     hero.onerror=()=>hero.remove();
-    root.querySelectorAll('a[data-subject]').forEach(card=>{
-      const group=document.createElement('div');group.className='mission-options';card.before(group);group.append(card);
-      const link=document.createElement('a');link.className='mini';link.href='#flights/'+card.dataset.subject;link.innerHTML=icon('play',15)+pair('Fly these words','飛這科的單字');if(!contextOnly(card.dataset.subject))group.append(link);if(card.dataset.subject==='reading')group.insertAdjacentHTML('beforeend',storyPracticeLink());if(card.dataset.subject==='science')group.insertAdjacentHTML('beforeend',scienceLabLink());
-    });
+    Arcade.catalog(root.querySelector('[data-arcade-catalog]'),flight.href);
     const viewport=root.querySelector('.hangar-stage');
     hangar=window.ScoutHangar?.mount(viewport);
     if(!hangar && px.hero){
       const fallback=new Image();fallback.alt='';fallback.src=px.hero;viewport.append(fallback);
     }
-    const trainer=document.createElement('a');trainer.className='mini';trainer.href='#flights';trainer.innerHTML=pair('Explore all games','所有玩法');root.querySelector('.hero-buttons').append(trainer);
     root.querySelector('[data-how]').onclick=showHow;
     root.querySelector('[data-demo]').onclick=()=>openMic('decide');
   }
@@ -204,9 +173,9 @@
     slot.onclick=e=>{const card=e.target.closest('[data-word]');if(!card)return;const w=card.dataset.word;if(e.target.closest('[data-listen]'))say(w);if(e.target.closest('[data-detail]'))detail(w);};
   }
   function log(){
-    const finished=examRoutes.filter(id=>state.missions[id]?.stage==='complete' || state.finished?.includes(id)).length;
-    const mistakes=examRoutes.reduce((n,id)=>n+(state.missions[id]?.mistakes?.filter(w=>examNames.has(w)).length||0),0);
-    root.innerHTML='<section class="subpage"><div class="subhead"><span class="heading-icon">'+icon('log',25)+'</span><div><h1>'+pair('Flight log','飛行紀錄')+'</h1><p>'+pair('Your progress is saved in this browser.','進度會保存在目前使用的瀏覽器。')+'</p></div></div><div class="log-summary"><div><strong>'+unique()+' / 32</strong>'+pair('Words learned','已完成單字')+'</div><div><strong>'+finished+' / 2</strong>'+pair('Routes finished','完成整條航線')+'</div><div><strong>'+mistakes+'</strong>'+pair('Words to revisit','航線中的待複習詞次')+'</div></div><div class="log-list">'+Object.entries(routes).filter(([id])=>!contextOnly(id)).map(([id,r])=>'<article class="log-row" style="'+styles(r)+'"><img alt="" src="'+getArt(id)+'"><div><span class="mc-en" lang="en">'+r.english+'</span><h2>'+(id==='reading'?pair('Word stories','單字故事'):pair(r.name,r.title))+'</h2><p>'+pair(earned(id)+' / '+count(id)+' words',earned(id)+' / '+count(id)+' 詞完成')+'</p></div><a class="mini" href="'+(id==='reading'?'#stories':routeLink(id))+'">'+(state.missions[id]?pair('Resume','回航線'):pair('Fly','出發'))+icon('arrow',14)+'</a></article>').join('')+'</div><div class="section-line"><div class="heading-lock"><span class="heading-icon">'+icon('star',18)+'</span><h2>'+pair('Recent words','最近完成的單字')+'</h2></div></div>'+(state.events.length?'<div class="recent">'+[...new Set(state.events.map(ev=>ev.word))].slice(0,18).map(w=>'<button class="mini" data-recent="'+escape(w)+'">'+escape(w)+' '+icon('book',14)+'</button>').join('')+'</div>':'<p class="empty">'+pair('Finish your first word to see it here.','完成第一個詞的任務後，它就會出現在這裡。')+'</p>')+'</section>';
+    const progress=Object.values(state.arcade||{}).filter(s=>s.clears>0).length;
+    const flights=new Set(Object.values(state.flights||{}).flat()).size;
+    root.innerHTML='<section class="subpage"><h1>'+pair('Flight log','飛行紀錄')+'</h1><div class="log-summary"><div><strong>'+flights+' / 32</strong>'+pair('Words flown','飛過的單字')+'</div><div><strong>'+earned('spelling')+' / 32</strong>'+pair('Star words','星星拼字')+'</div><div><strong>'+progress+'</strong>'+pair('Arcade games cleared','已通關的新遊戲')+'</div></div></section>';
     const footer=document.createElement('footer');
     footer.className='log-footer';
     footer.innerHTML='<button class="mini" type="button" data-reset-progress>'+icon('repeat',16)+pair('Reset game progress','重置遊戲進度')+'</button>';
@@ -216,7 +185,7 @@
   }
   function confirmReset(){
     const d=modal('<h2 id="sheet-title">'+pair('Reset all progress?','重置全部進度？')+'</h2>'+
-      '<p id="reset-detail">'+pair('This will erase progress for all four subjects, learned words, and review lists in this browser. This cannot be undone.','這會清除這個瀏覽器裡四科的闖關進度、已完成單字和待複習清單。清除後無法復原。')+'</p>'+
+      '<p id="reset-detail">'+pair('This will erase game progress and review lists in this browser.','這會清除這個瀏覽器裡的遊戲進度和待複習清單。')+'</p>'+
       '<div class="sheet-actions"><button class="mini" type="button" data-reset-cancel>'+pair('Cancel','取消')+'</button>'+
       '<button class="mini reset-confirm" type="button" data-reset-confirm>'+pair('Reset all progress','確認重置')+'</button></div>');
     d.setAttribute('aria-describedby','reset-detail');
@@ -233,7 +202,7 @@
       notify(saved?label('Game progress reset.','遊戲進度已重置。'):label('Progress was reset in this tab. Browser storage is unavailable.','本分頁的進度已重置，目前無法存取瀏覽器儲存空間。'));
     };
   }
-  window.Sky={routes,guideLines:howSteps.map(step=>step[0]),icon,main:()=>root,loadMission,saveMission,award,home:()=>{location.hash='home';}};
+  window.Sky={routes,guideLines:howSteps.map(step=>step[0]),icon,arcadeSave:(id,v)=>{(state.arcade||={})[id]=v;write();},arcadeRead:id=>state.arcade?.[id],main:()=>root,loadMission,saveMission,award,home:()=>{location.hash='home';}};
   const names={home:['home','Base','任務基地'],library:['book','Word book','單字圖鑑'],log:['log','Flight log','飛行紀錄']};
   const links=[...document.querySelectorAll('.topnav [data-view]')];
   links.forEach(a=>{const [i,en,zh]=names[a.dataset.view];a.innerHTML=icon(i,17)+pair(en,zh);});
@@ -251,29 +220,11 @@
   function finishPractice(){location.hash=practiceReturn || '#library';}
   window.Sky.finishPractice=finishPractice;
   const flightNames={social:'社會',reading:'閱讀',science:'自然',spelling:'拼字'};
-  function flightWords(id){return contextOnly(id)?[]:words;}
+  function flightWords(){return words;}
   function flightLink(id,w){return '#flights/'+id+'/'+encodeURIComponent(w.word);}
-  function storyPracticeLink(){return '<a class="mini" href="#stories">'+pair('32 word stories','32 個單字故事')+'</a>';}
-  function scienceLabLink(){return '<a class="mini" href="#foodweb">'+pair('Food web detective','食物網偵探')+'</a><a class="mini" href="#quarry">'+pair('Fossil quarry','化石挖掘場')+'</a>';}
   function flightMenu(id){
-    const subject=Object.hasOwn(routes,id)?id:null;
-    if(!subject){
-      root.innerHTML='<section class="subpage"><a class="mini" href="#home">'+pair('Back to base','回任務基地')+'</a><div class="subhead"><h1>'+pair('Choose your adventure','選擇你的冒險')+'</h1></div><div class="adventure-list">'+Object.entries(routes).map(([k,r])=>{
-        return '<article class="adventure-row"><img src="'+missionCover(k)+'" alt=""><div><small>'+pair(r.english,flightNames[k])+'</small><h2>'+pair(r.name,r.title)+'</h2><p>'+pair(r.guide,r.desc)+'</p><div class="adventure-links"><a class="mini" href="'+routeLink(k)+'">'+pair('Play mission','進入任務')+'</a>'+
-          (k==='science'?scienceLabLink():k==='reading'?storyPracticeLink():'')+(contextOnly(k)?'':'<a class="mini" href="#flights/'+k+'">'+pair('Fly the words','飛行拼字')+'</a>')+'</div></div></article>';
-      }).join('')+'</div></section>' ;return;
-    }
-    const list=flightWords(subject),done=state.flights?.[subject]||[];
-    const next=list.find(w=>!done.includes(w.word));
-    root.innerHTML='<section class="subpage"><a class="mini" href="#flights">'+pair('Choose subject','選科目')+'</a><div class="subhead"><div><h1>'+pair(routes[subject].english+' spelling flights',flightNames[subject]+'飛行拼字')+'</h1><p>'+pair(done.length+' / '+list.length+' words flown',done.length+' / '+list.length+' 詞已完成')+'</p></div></div>'+
-      '<div class="adventure-links"><a class="mini" href="'+routeLink(subject)+'">'+pair(routes[subject].name,routes[subject].title)+'</a>'+(subject==='science'?scienceLabLink():'')+'</div>'+
-      (next?'<a class="primary-action" href="'+flightLink(subject,next)+'">'+icon('play',16)+pair('Fly next','接著飛')+' · '+escape(next.word)+'</a>':'<p>'+pair('Route complete! Pick any word to fly again.','整條航線完成！點單字就能再飛一次。')+'</p>')+
-      '<div class="flight-word-list">'+list.map(w=>'<a class="mini" href="'+flightLink(subject,w)+'">'+(done.includes(w.word)?icon('check',16):'')+escape(w.word)+'</a>').join('')+'</div></section>';
-  }
-  function lessonReading(id){
-    const list=window.LESSON_ENTRIES.filter(w=>w.subjects.includes(id));
-    root.innerHTML='<section class="subpage"><a class="mini" href="#flights">'+pair('All activities','所有玩法')+'</a><div class="subhead"><div><h1>'+pair(routes[id].english+' · Listen and understand',flightNames[id]+'・課文理解')+'</h1><p>'+pair('Listen to the example sentences for meaning.','這裡用例句幫助理解，只需聽讀。')+'</p></div></div>'+(id==='science'?'<div class="adventure-links">'+scienceLabLink()+'</div>':'')+'<div class="word-grid">'+list.map((w,i)=>'<article class="word-card"><p lang="en">'+escape(w.example)+'</p><button class="mini" data-passage="'+i+'">'+icon('volume',15)+pair('Listen','聽例句')+'</button></article>').join('')+'</div></section>';
-    root.querySelectorAll('[data-passage]').forEach(b=>b.onclick=()=>say(list[b.dataset.passage].example));
+    const done=state.flights?.[id]||[];
+    root.innerHTML='<section class="subpage"><a class="mini" href="#home">'+pair('Game hangar','遊戲大廳')+'</a><h1>'+pair('Spelling flights','飛行拼字')+'</h1><div class="flight-word-list">'+words.map(w=>'<a class="mini" href="'+flightLink(id,w)+'">'+(done.includes(w.word)?'✓ ':'')+w.word+'</a>').join('')+'</div></section>';
   }
   function subjectFlight(id,encoded){
     const list=flightWords(id),w=list.find(w=>encodeURIComponent(w.word)===encoded);
@@ -297,19 +248,13 @@
       try{const candidate=decodeURIComponent(id||'');practiceWord=words.find(w=>w.word===candidate)?.word||'';}catch{}
     }
     if(practiceWord && page!=='practice')practiceReturn=previousHash && previousHash.startsWith('#')?previousHash:'#library';
-    const current=practiceWord?'practice':view==='mission' && Object.hasOwn(routes,id)?'mission':view==='library'||view==='log'?view:'home';
+    const current=practiceWord?'practice':view==='mission' && id==='spelling'?'mission':view==='library'||view==='log'?view:'home';
     closeSimulator?.();closeSimulator=null;hangar?.dispose();hangar=null;closeSheet();window.Missions?.leave();window.Radio?.closeMic();window.Radio?.stopSpeech();
     links.forEach(a=>{const active=a.dataset.view===(current==='mission'?'home':current==='practice'?'library':current);a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-    if(view==='mission' && id==='reading'){
-      state.last='reading';write();
-      closeSimulator=GiantGame.open(root,()=>{state.giantCleared=true;write();});
-    }
-    else if(view==='stories'){window.Missions.show('reading');}
-    else if(current==='mission'){if(contextOnly(id))lessonReading(id);else{state.last=id;write();window.Missions.show(id);}}
-    else if(current==='practice'){window.Missions.practice(practiceWord);}
-    else if(view==='quarry'){FossilDig.open(root);}
-    else if(view==='foodweb'){closeSimulator=FoodWebLab.open(root);}
-    else if(view==='flights'){if(contextOnly(id))lessonReading(id);else{flightMenu(id);if(Object.hasOwn(routes,id))subjectFlight(id,encoded);}}
+    if(current==='mission')window.Missions.show('spelling');
+    else if(current==='practice')window.Missions.practice(practiceWord);
+    else if(view==='game' && Arcade.has(id))closeSimulator=Arcade.play(root,id);
+    else if(view==='flights' && ['spelling','reading'].includes(id)){flightMenu(id);subjectFlight(id,encoded);}
     else if(current==='library')library();else if(current==='log')log();else home();
     if(view==='simulator'){const list=words.map(w=>w.word);const n=Math.max(0,list.findIndex(w=>encodeURIComponent(w)===id));const end=()=>{location.hash='home';};closeSimulator=SkySimulator.open(['Island airstrip','海島機場'],Math.floor(Math.random()*90),()=>{location.hash='simulator/'+encodeURIComponent(list[(n+1)%list.length]);},end,list[n]);}
     pageTitle(current,id);
@@ -318,7 +263,7 @@
     updateMusic();
   }
   function pageTitle(current,id){
-    if(location.hash==='#stories'){document.title=label('Word stories','單字故事')+' · Sky Scouts';return;}
+    if(location.hash.startsWith('#game/')&&Arcade.has(id)){document.title=label(...Arcade.get(id).title)+' · Sky Scouts';return;}
     const activeRoute=routes[id];
     document.title=(current==='mission'&&activeRoute?label(activeRoute.name,activeRoute.title):current==='practice'?label('Spelling practice','指定單字拼字'):label(names[current][1],names[current][2]))+' · Sky Scouts';
   }
