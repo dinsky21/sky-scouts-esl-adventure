@@ -555,6 +555,16 @@ body[data-guide-mode=both] .sm-aircraft {padding-bottom:24px}
 .tb-board .tm-ok{background:#266858;color:white}.tb-board .tm-near{background:#ffe5a5}.tb-board .tm-no{background:#d6d5ce}.tb-board .domino{max-width:240px;display:flex;align-items:center;flex-direction:column;gap:4px;color:#26343d}.tb-board .domino small{display:block;line-height:1.3;border-top:1px dashed #a6a99d;font-weight:500;padding-top:4px}
 .tb-board .dropboard{display:grid;grid-template-columns:repeat(4,minmax(0,64px));gap:4px;justify-content:center;background:#385766;padding:.65rem;border-radius:14px;width:fit-content;margin:auto}.dropboard .port{background:#d2e7de;border-radius:50%;aspect-ratio:1;min-width:32px;display:grid;place-items:center;font-size:1.15rem;color:#214451}.tb-board .port.sun{background:#ffda82}.tb-board .port.cloud{background:#bdc6ef}.dropboard button{min-width:0;padding:0}.tb-board .stack{display:grid;justify-items:center;align-content:end;border-bottom:4px solid #506c65;padding:.5rem;min-width:64px;min-height:140px;gap:3px}.tb-board .stack small{background:#e4dcc4;width:45px;text-align:center;border-radius:4px}
 .press-board .grid16{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:5px;max-width:510px;width:100%;margin:auto}.press-board .grid16 button{padding:4px;font-size:clamp(.82rem,1.7vw,1rem)}.press-board .picked,.tb-board .picked{background:#ffe0a2;border-color:#a76d33}.press-board .ticket{border:2px dashed #c59965;background:#fff5dc;border-radius:12px;padding:12px;text-align:center}.press-board .city{background:linear-gradient(170deg,#34516c,#253946);padding:1.1rem;border:6px solid #758a84;border-radius:16px;text-align:center;color:#fff0b5}.press-board .city button{min-width:32px;padding:3px;background:transparent;color:#ffe69a;box-shadow:none;font-family:monospace;font-size:1.45rem;border:1px solid #9f9673}.press-board .train-car{background:#ddf0ef;border:2px solid #497885;border-bottom:5px solid #325463}.press-board .flagged{background:#ffdc91}.press-board .dug{background:#d0e4c8}.press-board .schedule{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.tb-board .tb-stat{margin:0;text-align:center;font-weight:700;color:#385452}
+.tb-board .tb-dials,.tb-board .tb-dice{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.tb-board .tb-dial,.tb-board .tb-die,.tb-board .tb-rack{display:grid;gap:5px;justify-items:center;align-content:start;text-align:center;padding:8px;border:1px solid #93aaa2;background:#edf3e8;border-radius:10px;min-width:0}
+.tb-board .tb-dial>div{display:flex;gap:4px}.tb-board .tb-dial>b,.tb-board .tb-die>b{font-size:1.35rem;letter-spacing:.05em}.tb-board .tb-die small,.tb-board .tb-dial small{font-weight:650}
+.tb-board .tb-dice .picked,.tb-board .tb-racks .picked{background:#ffe2aa;border-color:#ab7526}.tb-board .tb-die button{width:100%}.tb-board .tb-used{align-content:center;min-width:68px;color:#3a654c}
+.tb-board .tb-tickets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr));gap:6px}.tb-board .tb-tickets .domino{max-width:none;width:100%;overflow-wrap:anywhere}
+.tb-board .tb-racks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tb-board .tb-rack button{width:100%;min-width:0}
+.tb-board .tb-pieces{display:flex;flex-direction:column;gap:3px;align-items:center;min-height:45px}.tb-board .tb-pieces span{background:#ddd5bd;border-radius:4px;padding:.05em .7em;font-weight:750}.tb-board .tb-pieces .top-piece{color:white;background:#355e63}
+.tb-board .tb-cursor{outline:2px solid #8c5d15;background:#ffdd96}.tb-board .tb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:500px){.tb-board .tb-dial,.tb-board .tb-die,.tb-board .tb-rack{padding:5px}.tb-board .tb-dial button{min-width:44px;padding:3px}.tb-board .tb-die{max-width:46%}.tb-board .tb-tickets{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 </style>
 <style>
@@ -739,6 +749,26 @@ body[data-guide-mode=both] .sm-aircraft {padding-bottom:24px}
 .pr-claim-tools b{color:#496857;font-size:.86rem}
 .pr-tag{background:#fff8d4;border:1px dashed #b3a268;border-radius:5px;padding:9px 12px;font:700 clamp(1.1rem,3vw,1.45rem)/1.3 Georgia,serif;color:#51452b}
 @media(max-width:480px){.press-board{gap:10px}.press-board .pr-toolbar{gap:5px}.press-board button{padding-inline:8px}.pr-railtrack,.pr-siding{padding-inline:6px}.pr-quote-part{gap:1px}}
+.pr-cast{display:flex;flex-wrap:wrap;gap:8px}
+.pr-speech{padding:9px 12px;display:grid;gap:7px;min-width:0;flex:1 1 185px;border:2px solid #91aea4;border-radius:16px 16px 16px 3px;background:#f5fbef}
+.pr-speech small,.pr-field-notes b{font-size:.83rem;color:#4c655a}
+.pr-speech q,.pr-posted{font:700 clamp(1.05rem,3vw,1.4rem)/1.4 Georgia,serif}
+.press-board .pr-switch{width:34px;min-width:34px;min-height:43px;padding:0;background:#fff5d1;color:#5b4727;border:1px dashed #997848}
+.pr-siding>span{font-size:2rem;line-height:43px;color:#85927c}
+.pr-dispatch,.pr-map-path,.pr-field-notes{display:flex;gap:7px;flex-wrap:wrap}
+.pr-dispatch,.pr-field-notes>div,.pr-map-path{background:#ebf2df;border:1px solid #b7c5a9;border-radius:8px;padding:8px 10px;align-items:center}
+.pr-dispatch{display:grid;gap:3px}.pr-dispatch b{font-size:1.4rem}.pr-field-notes>div{flex:1 1 100px;display:grid;gap:2px;min-width:0}
+.pr-docks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.pr-dock{border:1px solid #a5b79e;background:#edf3dc;border-radius:12px;padding:clamp(7px,2vw,14px);min-width:0;display:grid;gap:7px;align-content:start}
+.pr-dock:nth-child(2){background:#e1eff1;border-color:#9bbab9}
+.pr-dock h3,.pr-dock p{margin:0}.pr-dock h3{font-size:1.04rem}.pr-dock p{font-size:.9rem;font-weight:650}
+.pr-cargo{display:flex;flex-wrap:wrap;padding:5px;gap:4px;align-items:center;justify-content:space-between;min-height:42px;border:1px dashed #8b9c84;border-radius:6px}
+.pr-cargo span{font-size:clamp(1rem,3.5vw,1.6rem);overflow-wrap:anywhere;letter-spacing:-.08em}.pr-cargo b{min-width:22px;text-align:center;background:#fff9;border-radius:5px}
+.pr-factory-form{justify-content:flex-end}.pr-factory-form label{font-size:.86rem}
+.pr-map-path{color:#35584c;line-height:1.6;min-height:42px}.pr-map-path .pr-dead{color:#8b452f}
+.pr-posted{color:#fff7d9;padding:.25em}.pr-fork{display:grid;justify-items:start;gap:8px;padding:8px 10px;border-left:3px solid #91a994}
+.pr-item small{border-radius:4px;background:#f0e8ca;font-size:.86rem;width:100%}
+@media(max-width:400px){.press-board .pr-dock button{font-size:.9rem;padding-inline:6px}.pr-dock .pr-toolbar{gap:3px}.pr-railtrack{gap:3px}}
 
 </style>
 <style>
@@ -4491,69 +4521,226 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 <script>
 (() => {
   'use strict';
+
   const add=(id,title,icon,help,start)=>Arcade.add({id,title,area:'table',icon,help,start});
-  const clean=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function table(g){
-    const board=document.createElement('div');board.className='tb-board';g.stage.append(board);
-    const btn=(action,text,style='')=>'<button type="button" data-do="'+action+'" class="'+style+'">'+text+'</button>';
+    const board=document.createElement('div');
+    board.className='tb-board';
+    g.stage.append(board);
+    const btn=(action,text,style='',disabled=false)=>'<button type="button" data-do="'+action+'" class="'+style+'"'+(disabled?' disabled':'')+'>'+text+'</button>';
     const clue=w=>'<p class="stage-sign">'+g.pair(w.definition,w.zh)+'</p>';
-    const ear=w=>btn('hear','🔊 '+g.pair('Hear word','聽單字'));
-    function listen(fn){g.on(board,'click',e=>{const b=e.target.closest('[data-do]');if(b&&!b.disabled&&g.alive())fn(b.dataset.do);});}
-    return {board,btn,clue,ear,listen};
+    const ear=()=>btn('hear','🔊 '+g.pair('Hear word','聽單字'));
+    const tray=items=>'<div class="tray">'+items+'</div>';
+    const stat=(en,zh)=>'<p class="tb-stat">'+g.pair(en,zh)+'</p>';
+    const context=(en,zh)=>'<span class="tb-sr"> '+g.pair(en,zh)+'</span>';
+    function listen(fn){
+      g.on(board,'click',e=>{
+        const b=e.target.closest('[data-do]');
+        if(!b||b.disabled||!g.alive())return;
+        const action=b.dataset.do,restoreFocus=e.detail===0&&document.activeElement===b;
+        fn(action);
+        if(restoreFocus&&!b.isConnected&&g.alive()){
+          const target=board.querySelector('[data-do="'+action+'"]:enabled')||board.querySelector('button:enabled');
+          target?.focus({preventScroll:true});
+        }
+      });
+    }
+    return {board,btn,clue,ear,tray,stat,context,listen};
   }
+
   add('word-vault',['Letter Vault','字母密碼鎖'],'🔐',
-    ['Build the secret word. Green locks are exact; amber letters belong elsewhere.','排出密碼單字。綠色代表位置正確，黃色代表字母要換位置。'],g=>{
-    const {board,btn,clue,ear,listen}=table(g),word=g.word.word;
-    const alphabet=g.shuffle([...new Set(word+'aeir')]);let guess='',history=[];
-    function markers(input){
-      const pool=[...word],out=[...input].map((c,i)=>{if(c!==word[i])return 'no';pool[i]='';return 'ok';});
-      [...input].forEach((c,i)=>{if(out[i]==='ok')return;const j=pool.indexOf(c);if(j!==-1){out[i]='near';pool[j]='';}});return out;
+    ['Turn the dials to spell the clue. Each dial also turns its neighbor. Test the lock before your turns run out.',
+     '轉動字盤拼出線索單字。每次也會帶動相鄰的字盤，趁轉數用完前試開鎖。'],g=>{
+    const {board,btn,clue,ear,tray,stat,listen}=table(g),word=g.word.word;
+    const count=Math.min(word.length,g.round+2),direction=g.round===2?-1:1;
+    const faces=[],solution=[];
+    for(let i=0;i<count;i++){
+      const part=word.slice(Math.floor(i*word.length/count),Math.floor((i+1)*word.length/count));
+      const pool=g.shuffle([...new Set(g.words.flatMap(w=>[...w.word]))]).filter(c=>c!==part[0]);
+      const options=g.shuffle([part,pool[0]+part.slice(1),pool[1]+part.slice(1)]);
+      faces.push(options);solution.push(options.indexOf(part));
+    }
+    const rings=solution.slice(),past=[],limit=count+2;
+    let marks=null;
+    function twist(i,step){
+      rings[i]=(rings[i]+step+3)%3;
+      const next=i+direction;
+      if(next>=0&&next<count)rings[next]=(rings[next]-step+3)%3;
+    }
+    g.shuffle(rings.map((_,i)=>i)).forEach(i=>twist(i,g.pick([-1,1])));
+    function draw(){
+      const dials=faces.map((fs,i)=>{
+        const j=i+direction,neighbor=j>=0&&j<count?g.pair('Moves dial '+(j+1),'連動第 '+(j+1)+' 盤'):g.pair('Independent','獨立字盤');
+        return '<div class="tb-dial"><small>'+g.pair('Dial '+(i+1),'第 '+(i+1)+' 盤')+'</small><b class="seal '+(marks?(marks[i]?'tm-ok':'tm-near'):'')+'">'+fs[rings[i]].toUpperCase()+(marks?(marks[i]?' ✓':' ↻'):'')+'</b><div>'+btn('left-'+i,'↶ <span class="tb-sr">'+g.pair('Reverse dial '+(i+1),'倒轉第 '+(i+1)+' 盤')+'</span>','',past.length>=limit)+btn('right-'+i,'↷ <span class="tb-sr">'+g.pair('Advance dial '+(i+1),'正轉第 '+(i+1)+' 盤')+'</span>','',past.length>=limit)+'</div><small>'+neighbor+'</small></div>';
+      });
+      board.innerHTML=clue(g.word)+tray(ear())+stat('Turns left: '+(limit-past.length),'剩餘轉數：'+(limit-past.length))+'<div class="tb-dials">'+dials.join('')+'</div>'+tray(btn('undo',g.pair('Undo turn','退回一轉'),'',!past.length)+btn('test',g.pair('Test lock','試開鎖'),'ink'));
+    }
+    listen(a=>{
+      if(a==='hear')return g.speak(word);
+      if(a==='test'){
+        marks=rings.map((p,i)=>p===solution[i]);draw();
+        if(marks.every(Boolean)){g.speak(word);g.win();}else g.note('✓ fits. Start at the end that no other dial moves.','✓ 表示正確。先處理不會被其他盤帶動的那一端。');
+        return;
+      }
+      if(a==='undo'){const [i,d]=past.pop();twist(i,-d);}
+      else{const [key,n]=a.split('-'),i=Number(n),d=key==='left'?-1:1;twist(i,d);past.push([i,d]);}
+      marks=null;draw();if(past.length===limit)g.note('Test this code or undo a turn.','可以試開鎖，或退回一步重新調整。');
+    });draw();
+  });
+
+  add('domino-ferry',['Domino Ferry','字義骨牌渡口'],'🁫',
+    ['Reach the harbor with a stamp and enough fuel. Choose a ticket whose departure word matches your dock clue.',
+     '先收集郵戳，再帶著足夠的燃料抵港。船票的出發單字要符合碼頭線索。'],g=>{
+    const {board,btn,tray,clue,stat,listen}=table(g);
+    const ports=[...g.shuffle(g.words.filter(w=>w.word!==g.word.word)).slice(0,5),g.word];
+    const first=g.pick([1,2]),other=3-first,stampPort=g.pick([3,4]),plain=7-stampPort;
+    const prices=g.round===1?[1,1,2]:g.round===2?[2,1,1]:[1,2,1];
+    const spend=prices.reduce((a,b)=>a+b,0),tank=spend+(g.round===1?1:0);
+    const edges=g.shuffle([[0,first,prices[0]],[0,other,prices[0]],
+      [first,plain,prices[1]],[first,stampPort,prices[1]+1],
+      [other,stampPort,prices[1]],[other,plain,prices[1]],
+      [first,other,1],[other,first,1],[plain,5,prices[2]],[stampPort,5,prices[2]]]);
+    const stamped=p=>p===first||p===stampPort;
+    let dock=0,fuel=tank,stamp=false;const path=[];
+    function draw(){
+      const tiles=edges.map(([from,to,cost],i)=>btn('tile-'+i,'<b>'+ports[from].word+' → '+ports[to].word+'</b><small>⛽ '+cost+(stamped(to)?' · '+g.pair('Stamp','郵戳'):'')+'</small>','domino'));
+      board.innerHTML=clue(ports[dock])+tray(btn('listen','🔊 '+g.pair('Hear dock clue','聽碼頭線索')))+stat('Fuel '+fuel+' / '+tank+' · '+(stamp?'Stamp aboard':'Collect a stamp')+' · Harbor: '+g.word.word,'燃料 '+fuel+' / '+tank+'・'+(stamp?'已有郵戳':'需取得郵戳')+'・終點：'+g.word.word)+'<div class="rail">⚓ '+(path.length?path.map(s=>ports[s.dock].word).join(' → ')+' → ':'')+g.pair('This dock','目前碼頭')+'</div><div class="tb-tickets">'+tiles.join('')+'</div>'+tray(btn('undo',g.pair('Sail back one stop','退回上一港'),'',!path.length));
+    }
+    listen(a=>{
+      if(a==='listen')return g.speak(ports[dock].definition);
+      if(a==='undo'){const prev=path.pop();({dock,fuel,stamp}=prev);draw();return;}
+      const [from,to,cost]=edges[Number(a.slice(5))];
+      if(from!==dock){g.note('That ticket leaves a different dock. Match the departure word to the clue.','這張票從別的碼頭出發。請把出發單字和線索配對。');return;}
+      if(to===5&&!stamp){g.note('The harbor needs a stamp. Sail back and visit a stamp dock.','進港要有郵戳。退回上一港，改走有郵戳的路線。');return;}
+      if(cost>fuel){g.note('Not enough fuel for this crossing. Sail back to recover your fare.','燃料不足。退回上一港可拿回船資，再改走較省的路。');return;}
+      path.push({dock,fuel,stamp});dock=to;fuel-=cost;stamp=stamp||stamped(to);g.speak(ports[to].word);draw();if(to===5)g.win();
+    });draw();
+  });
+
+  add('letter-foundry',['Letter Foundry','鑄字工廠'],'🏭',
+    ['Cast the word from the tops of three stacks. Select a piece, then cast it or move it to another stack. Each correct cast cools the crane.',
+     '從三疊頂端依序鑄出單字。選取字塊後可鑄字或移到另一疊；每鑄對一個字母，吊車就會冷卻。'],g=>{
+    const {board,btn,clue,ear,tray,stat,context,listen}=table(g),word=g.word.word;
+    const stacks=[[],[],[]],size=g.round===1?2:3,order=g.shuffle([0,1,2]),groups=[];
+    for(let i=0;i<word.length;i+=size)groups.push([...word.slice(i,i+size)]);
+    for(let i=groups.length-1;i>=0;i--){
+      const block=groups[i];if(g.round===3&&block.length===3)[block[1],block[2]]=[block[2],block[1]];
+      stacks[order[i%2]].push(...block);
+    }
+    const past=[],limit=g.round===3?2:3;
+    let n=0,heat=0,sel=null;
+    function draw(){
+      const racks=stacks.map((s,i)=>'<div class="tb-rack '+(sel===i?'picked':'')+'"><b>'+g.pair('Stack '+(i+1),'第 '+(i+1)+' 疊')+'</b><div class="tb-pieces">'+[...s].reverse().map((c,j)=>'<span class="'+(j?'':'top-piece')+'">'+c.toUpperCase()+'</span>').join('')+'</div>'+btn('pick-'+i,(sel===i?g.pair('Selected','已選取'):g.pair('Lift','吊起'))+context('from stack '+(i+1),'第 '+(i+1)+' 疊的頂塊'),'',!s.length)+btn('place-'+i,g.pair('Move here','放到這裡')+context('on stack '+(i+1),'第 '+(i+1)+' 疊'),'',sel===null||i===sel)+'</div>');
+      board.innerHTML=clue(g.word)+tray(ear())+'<div class="rail"><strong>'+word.slice(0,n).toUpperCase()+'</strong>'+'□ '.repeat(word.length-n)+'</div>'+stat('Transfers before cooling: '+(limit-heat),'冷卻前還可移疊 '+(limit-heat)+' 次')+'<div class="tb-racks">'+racks.join('')+'</div>'+tray(btn('cast',g.pair('Cast selected letter','鑄入選取的字母'),'ink',sel===null)+btn('undo',g.pair('Undo last action','退回上一步'),'',!past.length));
+    }
+    listen(a=>{
+      if(a==='hear')return g.speak(word);
+      if(a==='undo'){const prev=past.pop();prev.stacks.forEach((s,i)=>stacks[i]=s);n=prev.n;heat=prev.heat;sel=null;draw();return;}
+      const [op,num]=a.split('-'),i=Number(num);
+      if(op==='pick'){sel=sel===i?null:i;draw();return;}
+      if(op==='cast'&&stacks[sel].at(-1)!==word[n]){g.note('That letter does not fit yet. Park it or select a different stack.','這個字母還接不上。先暫放到別疊，或從另一疊吊字。');return;}
+      if(op==='place'&&heat>=limit){g.note('Crane too hot. Cast a letter to cool it, or undo a move.','吊車過熱。鑄對字母來冷卻，或退回一步。');return;}
+      past.push({stacks:stacks.map(s=>[...s]),n,heat});
+      const c=stacks[sel].pop();sel=null;
+      if(op==='cast'){n++;heat=0;}else{stacks[i].push(c);heat++;}
+      draw();if(n===word.length){g.speak(word);g.win();}
+    });draw();
+  });
+
+  add('three-suns',['Three Suns','三陽連線'],'🌞',
+    ['Match a clue for a sun, then drop it to make three in a row before the clouds. A gust removes an exposed cloud.',
+     '認出單字以取得太陽，再選欄落子。搶先連成三顆；陣風能吹走欄頂的雲。'],g=>{
+    const {board,btn,clue,tray,stat,listen}=table(g),cells=Array(16).fill(0);
+    const seed=g.shuffle([0,1,2,3]),lines=[];
+    for(let i=0;i<16;i++)for(const [dx,dy] of [[1,0],[0,1],[1,1],[-1,1]]){
+      const x=i%4+2*dx,y=(i>>2)+2*dy;
+      if(x>=0&&x<4&&y<4)lines.push([i,i+4*dy+dx,i+8*dy+2*dx]);
+    }
+    let current,opts,charged,wind,aim,ended;
+    function ask(w){current=w;opts=g.shuffle([w,...g.shuffle(g.words.filter(other=>other.word!==w.word)).slice(0,2)]);charged=false;aim=false;}
+    function reset(){cells.fill(0);if(g.round>1){cells[12+seed[0]]=1;cells[12+seed[1]]=2;}if(g.round===3)cells[12+seed[2]]=2;wind=g.round===1?2:1;ended=false;ask(g.word);}
+    function drop(c){for(let i=c+12;i>=0;i-=4)if(!cells[i])return i;return -1;}
+    function top(c){for(let i=c;i<16;i+=4)if(cells[i])return i;return -1;}
+    const three=p=>lines.some(line=>line.every(i=>cells[i]===p));
+    const legal=()=>[0,1,2,3].map(drop).filter(i=>i>=0);
+    function threats(p){return legal().filter(i=>{cells[i]=p;const win=three(p);cells[i]=0;return win;});}
+    function cloudMove(){
+      const free=legal(),take=threats(2),block=threats(1);
+      if(take.length)return g.pick(take);
+      if(block.length)return g.pick(block);
+      let best=-Infinity,choices=[];
+      for(const i of free){
+        cells[i]=2;
+        const forks=threats(2).length;
+        let value=forks*(g.round+1)-threats(1).length*8;
+        if(g.round>1)value+=lines.filter(line=>line.includes(i)&&!line.some(j=>cells[j]===1)).length*.3;
+        cells[i]=0;
+        if(value>best){best=value;choices=[i];}else if(value===best)choices.push(i);
+      }
+      return choices.length?g.pick(choices):-1;
     }
     function draw(){
-      board.innerHTML=clue(g.word)+'<div class="tray">'+ear(g.word)+'</div>'+history.slice(-3).map(v=>'<div class="rail">'+[...v].map((c,i)=>'<span class="seal tm-'+markers(v)[i]+'">'+c.toUpperCase()+({ok:'✓',near:'↔',no:'·'}[markers(v)[i]])+'</span>').join('')+'</div>').join('')+
-        '<div class="rail">'+clean(guess.toUpperCase())+'<span>'+('＿'.repeat(word.length-guess.length))+'</span></div><div class="tray">'+alphabet.map(c=>btn(c,c.toUpperCase())).join('')+'</div><div class="tray">'+btn('undo',g.pair('Erase one','退一格'))+btn('try',g.pair('Unlock','試開鎖'),'ink')+'</div>';
+      const column=c=>btn('col-'+c,(aim?'🌬 ':'↓ ')+(c+1)+'<span class="tb-sr">'+g.pair('Column '+(c+1),'第 '+(c+1)+' 欄')+'</span>','ink',ended||!charged||(aim?cells[top(c)]!==2:drop(c)<0));
+      board.innerHTML=clue(current)+tray(btn('hear','🔊 '+g.pair('Hear clue','聽線索')))+tray(ended?g.pair('Clouds closed the sky. Try a different opening.','雲朵封住了天空。再試一次，換個開局。'):charged?g.pair(aim?'Choose a column topped by a cloud.':'Choose a column for your sun.',aim?'選擇頂端有雲的欄。':'選一欄放入太陽。'):opts.map((w,i)=>btn('word-'+i,w.word)).join(''))+
+        '<div class="dropboard">'+[0,1,2,3].map(column).join('')+cells.map(v=>'<span class="port '+(['','sun','cloud'][v])+'">'+['·','☀','☁'][v]+'</span>').join('')+'</div>'+stat('Gusts left: '+wind,'剩餘陣風：'+wind)+tray(ended?btn('rematch',g.pair('Rematch','同盤再戰'),'ink'):btn('wind',aim?g.pair('Keep the gust','保留陣風'):g.pair('Use a gust','使用陣風'),'',!wind||!charged||![0,1,2,3].some(c=>cells[top(c)]===2)));
     }
-    listen(a=>{if(a==='hear'){g.speak(word);return;}if(a==='undo')guess=guess.slice(0,-1);
-      else if(a==='try'){if(guess.length!==word.length){g.note('Fill each slot first.','先填滿每個空格。');return;}history.push(guess);if(guess===word){draw();g.win();return;}guess='';g.note('Use the marks to change your code.','看上一排記號，調整你的密碼。');}
-      else if(guess.length<word.length)guess+=a;draw();});draw();
+    listen(a=>{
+      if(a==='hear')return g.speak(current.definition);
+      if(a==='rematch'){reset();draw();return;}
+      if(a==='wind'){aim=!aim;draw();return;}
+      const [op,value]=a.split('-'),i=Number(value);
+      if(op==='word'){
+        if(opts[i].word!==current.word){g.note('Try the word that fits this clue.','再找找符合這個意思的單字。');return;}
+        charged=true;g.speak(current.word);draw();return;
+      }
+      if(aim){cells[top(i)]=0;wind--;aim=false;draw();g.note('Cloud cleared. Now place your sun.','雲吹走了。現在可以放太陽。');return;}
+      cells[drop(i)]=1;
+      if(three(1)){draw();g.win();return;}
+      const reply=cloudMove();if(reply>=0)cells[reply]=2;
+      if(three(2)||legal().length===0){ended=true;draw();g.note('Study the final board, then try a rematch.','看看最後一盤，再來一場。');return;}
+      ask(g.pick(g.words.filter(w=>w.word!==current.word)));draw();
+    });reset();draw();
   });
-  add('domino-ferry',['Domino Ferry','字義骨牌渡口'],'🁫',
-    ['Extend the pier. Match each definition to the word on the next tile.','把碼頭接長。上一塊牌的字義，要接到下一塊牌的英文。'],g=>{
-    const {board,btn,listen}=table(g);
-    const seq=[g.word,...g.shuffle(g.words.filter(v=>v!==g.word)).slice(0,2+g.round)],tiles=g.shuffle(seq.map((w,i)=>i));let step=0;
-    function draw(){board.innerHTML='<div class="rail">⚓ '+seq.slice(0,step).map(w=>'<span class="seal">'+w.word+'</span>').join(' ')+' ⛴</div><p class="stage-sign">'+g.pair(seq[step].definition,seq[step].zh)+'</p><div class="tray">'+btn('listen','🔊 '+g.pair('Hear clue','聽線索'))+'</div><div class="tray">'+tiles.filter(i=>i>=step).map(i=>btn(i,'<b>'+seq[i].word+'</b><small>'+ (seq[i+1]?g.pair(seq[i+1].definition,seq[i+1].zh):'⚓ '+g.pair('Harbor','港口'))+'</small>','domino')).join('')+'</div>';}
-    listen(a=>{if(a==='listen'){g.speak(seq[step].definition);return;}if(+a!==step){g.note('That joint does not match the open end.','這張牌接不上碼頭最前端的線索。');return;}g.speak(seq[step].word);if(++step===seq.length){board.innerHTML='<p class="stage-sign">⛴ '+seq.map(v=>v.word).join(' · ')+'</p>';g.win();}else draw();});draw();
-  });
-  add('letter-foundry',['Letter Foundry','鑄字工廠'],'🏭',
-    ['Unload the top of each stack to cast the word in order. Undo if a stack gets blocked.','依序從各疊頂端取字，鑄出聽到的單字。卡住可以退回。'],g=>{
-    const {board,btn,clue,ear,listen}=table(g),w=g.word.word,stacks=[[],[],[]],picks=[];
-    [...w].reverse().forEach((c,i)=>stacks[(i+Math.floor(i/3)+g.round)%3].push(c));
-    function draw(){board.innerHTML=clue(g.word)+'<div class="tray">'+ear(g.word)+'</div><div class="rail">'+clean(w.slice(0,picks.length).toUpperCase())+' '+ '□'.repeat(w.length-picks.length)+'</div><div class="tray">'+stacks.map((s,i)=>'<div class="stack">'+(s.length?btn(i,s.at(-1).toUpperCase(),'ink'):'·')+s.slice(0,-1).reverse().map(c=>'<small>'+c.toUpperCase()+'</small>').join('')+'</div>').join('')+'</div><div class="tray">'+btn('undo',g.pair('Lift last piece back','放回最後一塊'))+'</div>';}
-    listen(a=>{if(a==='hear')return g.speak(w);if(a==='undo'){if(picks.length){const i=picks.pop();stacks[i].push(w[picks.length]);}draw();return;}const i=+a;
-      if(stacks[i].at(-1)!==w[picks.length]){g.note('Listen for the next letter. You can return a piece.','再聽一次，找下一個字母；也可以把上一塊放回去。');return;}
-      stacks[i].pop();picks.push(i);draw();if(picks.length===w.length)g.win();});draw();
-  });
-  add('three-suns',['Three Suns','三陽連線'],'🌞',
-    ['Earn a sun by matching its clue, then drop it into a column. Line up three before the clouds do.','認出線索的字，拿到太陽棋子，再選欄落子。搶先把三顆連成線。'],g=>{
-    const {board,btn,clue,listen}=table(g),cells=Array(16).fill(0);
-    let current=g.word,opts=[],charged=false,ended=false;
-    const ask=()=>{opts=g.shuffle([current,...g.shuffle(g.words.filter(v=>v!==current)).slice(0,2)]);charged=false;};ask();
-    const drop=(col)=>{for(let y=3;y>=0;y--)if(!cells[y*4+col])return y*4+col;return -1;};
-    function three(player){return cells.some((v,i)=>v===player&&[[1,0],[0,1],[1,1],[-1,1]].some(([dx,dy])=>{const x=i%4,y=i>>2;return x+2*dx>=0&&x+2*dx<4&&y+2*dy<4&&cells[(y+dy)*4+x+dx]===player&&cells[(y+2*dy)*4+x+2*dx]===player;}));}
-    function draw(){board.innerHTML=clue(current)+'<div class="tray">'+(charged?g.pair('Choose a column for your sun.','選一欄放太陽。'):opts.map((w,i)=>btn('word'+i,w.word)).join(''))+'</div><div class="dropboard">'+[0,1,2,3].map(i=>btn('col'+i,'↓ '+(i+1),'ink')).join('')+cells.map(v=>'<span class="port '+(['','sun','cloud'][v])+'">'+['·','☀','☁'][v]+'</span>').join('')+'</div>';}
-    listen(a=>{if(ended)return;if(a.startsWith('word')){if(opts[+a.slice(4)].word!==current.word){g.note('Read the clue and try another word.','看看線索，再選一個字。');return;}charged=true;draw();return;}
-      if(!charged){g.note('Earn a sun first.','先認出正確的字來拿太陽。');return;}const i=drop(+a.slice(3));if(i<0)return;cells[i]=1;
-      if(three(1)){draw();g.win();return;}const free=g.shuffle([0,1,2,3]).map(drop).filter(v=>v>=0);
-      if(free.length){const threat=free.find(i=>{cells[i]=2;const yes=three(2);cells[i]=0;return yes;});cells[threat??free[0]]=2;}
-      if(three(2)||cells.every(Boolean)){ended=true;draw();g.note('Clouds closed the sky. Restart this round to play again.','雲朵擋住了，按「本回合重來」再挑戰。');return;}
-      current=g.pick(g.words.filter(v=>v!==current));ask();draw();});draw();
-  });
+
   add('letter-dice',['Letter Dice','字母骰盅'],'🎲',
-    ['Keep a die for the next letter. Shake the rest to find the missing letters.','留下能接在後面的字母骰，重搖其餘骰子，把單字湊齊。'],g=>{
-    const {board,btn,clue,ear,listen}=table(g),w=g.word.word;let n=0,dice=[];
-    function roll(){const rest=w.slice(n);dice=g.shuffle([rest[0],rest[1]||g.pick([...w]),g.pick([...w]),g.pick([...'aeiourst']),g.pick([...w])]);}
-    function draw(){board.innerHTML=clue(g.word)+'<div class="tray">'+ear(g.word)+'</div><div class="rail">'+[...w].map((c,i)=>'<span class="seal">'+(i<n?c.toUpperCase():'·')+'</span>').join('')+'</div><div class="tray">'+dice.map((c,i)=>c?btn(i,'⚄ '+c.toUpperCase()):'<span>·</span>').join('')+'</div><div class="tray">'+btn('shake','🎲 '+g.pair('Shake remaining dice','重搖骰盅'),'ink')+'</div>';}
-    listen(a=>{if(a==='hear')return g.speak(w);if(a==='shake'){roll();draw();return;}if(dice[+a]!==w[n]){g.note('Keep a die that comes next, or shake.','找下一個需要的字母，或重搖。');return;}dice[+a]='';n++;draw();if(n===w.length)g.win();});roll();draw();
+    ['Collect the letters in order over several hands. Lock dice you need later. Each shake turns every unlocked die to its next face.',
+     '分幾手依序收集單字的字母。可以鎖住稍後會用的骰子；每次搖動，所有未鎖的骰子就翻到下一面。'],g=>{
+    const {board,btn,ear,clue,tray,stat,context,listen}=table(g),word=g.word.word,capacity=g.round+1;
+    let base=0,picked=0,dice=[],turns=0;
+    function deal(){
+      const pack=[...word.slice(base,base+capacity)],other=[...'abcdefghijklmnopqrstuvwxyz'].filter(c=>!pack.includes(c));
+      const steps=g.shuffle([0,1,2,3]);
+      dice=g.shuffle(pack.map((c,i)=>{
+        const faces=g.shuffle(other).slice(0,3);faces.splice(steps[i],0,c);
+        return {faces,face:0,locked:false,used:false};
+      }));turns=0;
+    }
+    function resetHand(){dice.forEach(d=>{d.face=0;d.locked=false;d.used=false;});picked=0;turns=0;}
+    function draw(){
+      const n=base+picked,tiles=dice.map((d,i)=>{
+        if(d.used)return '<div class="tb-die tb-used">✓</div>';
+        return '<div class="tb-die '+(d.locked?'picked':'')+'"><b>'+d.faces[d.face].toUpperCase()+'</b><small>'+g.pair('Next face: '+d.faces[(d.face+1)%4].toUpperCase(),'下一面：'+d.faces[(d.face+1)%4].toUpperCase())+'</small>'+
+          btn('take-'+i,g.pair('Collect','收下')+context('die '+(i+1)+', '+d.faces[d.face],'第 '+(i+1)+' 顆骰子，字母 '+d.faces[d.face]))+btn('hold-'+i,(d.locked?g.pair('Unlock','解鎖'):g.pair('Lock','鎖住'))+context('die '+(i+1),'第 '+(i+1)+' 顆骰子'))+'</div>';
+      });
+      board.innerHTML=clue(g.word)+tray(ear())+'<div class="rail">'+[...word].map((c,i)=>'<span class="seal '+(i===n?'tb-cursor':'')+'">'+(i<n?c.toUpperCase():'·')+'</span>').join('')+'</div>'+
+        stat('Hand '+(1+Math.floor(base/capacity))+' · Shakes left: '+(3-turns),'第 '+(1+Math.floor(base/capacity))+' 手・剩餘搖骰次數：'+(3-turns))+'<div class="tb-dice">'+tiles.join('')+'</div>'+
+        tray(btn('shake',g.pair('Shake unlocked dice','搖動未鎖的骰子'),'ink',turns===3||dice.every(d=>d.used||d.locked))+btn('recast',g.pair('Retry this hand','重來這一手'),'',!turns&&!picked&&!dice.some(d=>d.locked)));
+    }
+    listen(a=>{
+      if(a==='hear')return g.speak(word);
+      if(a==='recast'){resetHand();draw();return;}
+      if(a==='shake'){
+        turns++;dice.forEach(d=>{if(!d.used&&!d.locked)d.face=(d.face+1)%4;});draw();
+        if(turns===3)g.note('Last faces. Collect your saved letters, or retry this hand.','這是最後一面。收下保留的字母，或只重來這一手。');return;
+      }
+      const [op,num]=a.split('-'),d=dice[Number(num)];
+      if(op==='hold'){d.locked=!d.locked;draw();return;}
+      if(d.faces[d.face]!==word[base+picked]){g.note('That is not the next letter. You can lock it for later.','這不是下一個字母。若稍後會用到，可以先鎖住。');return;}
+      d.used=true;picked++;
+      if(base+picked===word.length){draw();g.speak(word);g.win();return;}
+      if(picked===dice.length){base+=picked;picked=0;deal();g.note('Hand complete. Read the new dice before shaking.','這一手完成了。先看看新骰面，再決定是否搖動。');}
+      draw();
+    });deal();draw();
   });
 })();
 
@@ -5245,7 +5432,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const board=document.createElement('section');
       board.className='press-board press-'+id;g.stage.replaceChildren(board);
       const p=(en,zh)=>g.pair(en,zh);
-      const aria=(en,zh)=>esc(window.Guide?.label?.(en,zh)||en);
+      const named=new Map();
+      const aria=(en,zh)=>{
+        const label=window.Guide?.label?.(en,zh)||en;named.set(label,[en,zh]);return esc(label);
+      };
       const btn=(act,content,i='',attributes='')=>'<button type="button" data-press="'+act+'" data-i="'+i+'" '+attributes+'>'+content+'</button>';
       const bar=(en,zh,txt,listen='')=>'<div class="pr-brief"><div><p>'+p(en,zh)+'</p>'+(txt?'<div class="pr-copy" lang="en">'+esc(txt)+'</div>':'')+'</div>'+
         (listen?btn('hear','🔊','', 'class="pr-hear" aria-label="'+aria('Hear the example','聽英文例句')+'"'):'')+'</div>';
@@ -5253,9 +5443,19 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const render=(html,focus)=>{
         const el=document.activeElement,previous=board.contains(el)&&el.dataset.press!=null?[el.dataset.press,el.dataset.i]:null;
         board.innerHTML=html;
+        for(const node of board.querySelectorAll('[aria-label]')){
+          const pair=named.get(node.getAttribute('aria-label'));
+          if(pair){node.dataset.pressEn=pair[0];node.dataset.pressZh=pair[1];}
+        }
+        named.clear();
         const wanted=focus||previous;
         if(wanted){const b=[...board.querySelectorAll('[data-press]:not(:disabled)')].find(n=>n.dataset.press===wanted[0]&&n.dataset.i===String(wanted[1]));b?.focus({preventScroll:true});}
       };
+      g.on(window,'guidechange',()=>{
+        for(const node of board.querySelectorAll('[data-press-en]')){
+          node.setAttribute('aria-label',window.Guide?.label?.(node.dataset.pressEn,node.dataset.pressZh)||node.dataset.pressEn);
+        }
+      });
       g.on(board,'click',async e=>{
         const b=e.target.closest('button[data-press]');if(!b||!board.contains(b)||b.disabled||!g.alive())return;
         if(b.dataset.press==='hear'){
@@ -5270,15 +5470,27 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   // Direct speech and its punctuation are enclosed together, including a comma before a following tag.
   game('quotes',['Quotation Workshop','引號排印所'],'❝',[
-    'Choose an opening or closing mark, then stamp a gap in the sentence. Stamp a mark again to erase it.',
-    '選擇前引號或後引號，再點字與字之間的空位蓋印。重蓋同一個符號就能擦掉。'
+    'Stamp opening and closing marks around speech. Then give each speech bubble to its speaker.',
+    '在說話內容前後蓋上引號，再把出現的對話泡泡分給正確的角色。重蓋同一個符號可以擦掉。'
   ],({g,p,aria,btn,bar,render,round,setActions,setSound})=>{
     const d=[
       {words:['Mina','said,','We','found','a','pond.'],marks:{2:'open',6:'close'},en:'Mina speaks after the comma.',zh:'逗號後面是 Mina 說的話。'},
       {words:['Can','we','rest?','Leo','asked.'],marks:{0:'open',3:'close'},en:'Leo asks a question before the words that tell who spoke.',zh:'Leo 先問了一個問題，後面才寫是誰說的。'},
       {words:['Wait','here,','said','Mina.','I','hear','a','bird,','said','Leo.'],marks:{0:'open',2:'close',4:'open',8:'close'},en:'Two people speak. Give each voice its own pair of marks.',zh:'兩個人分別說話，每個人的話都要有自己的一對引號。'}
     ][round];
-    const marks=new Map();let tool='open';
+    const marks=new Map(),voices=new Map();let tool='open';
+    const cast=[['Mina','Leo'],['Leo','Mina'],['Mina','Leo']][round];
+    const correctCast=[['Mina'],['Leo'],['Mina','Leo']][round];
+    function lines(){
+      let start=null;const result=[];
+      for(let i=0;i<=d.words.length;i++){
+        if(marks.get(i)==='open')start=i;
+        else if(marks.get(i)==='close'&&start!==null){
+          if(start<i)result.push({start,end:i,text:d.words.slice(start,i).join(' ')});start=null;
+        }
+      }
+      return result;
+    }
     const shape=k=>k==='open'?'“':'”';
     setSound(d.words.join(' '));
     function paint(){
@@ -5288,7 +5500,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       };
       const line=d.words.map((w,i)=>'<span class="pr-quote-part">'+gap(i)+'<span lang="en">'+esc(w)+'</span></span>').join('')+gap(d.words.length);
       render(bar(d.en,d.zh,'',true)+'<div class="pr-toolbar">'+['open','close'].map(k=>btn('tool','<b>'+shape(k)+'</b> '+(k==='open'?p('Open','前引號'):p('Close','後引號')),k,'aria-pressed="'+(tool===k)+'"')).join('')+'</div>'+
-        '<div class="pr-proof">'+line+'</div><div class="pr-foot">'+btn('check',p('Print proof','印出校樣'),'','class="pr-primary"')+'</div>');
+        '<div class="pr-proof">'+line+'</div><div class="pr-cast">'+lines().map(({start,end,text})=>{
+          const key=start+'-'+end;
+          return '<div class="pr-speech"><small>'+p('Who says this?','誰說了這句話？')+'</small><q lang="en">'+esc(text)+'</q><div class="pr-toolbar">'+cast.map(name=>btn('voice',esc(name),key+'|'+name,'aria-pressed="'+(voices.get(key)===name)+'"')).join('')+'</div></div>';
+        }).join('')+'</div><div class="pr-foot">'+btn('check',p('Publish comic','出版漫畫'),'','class="pr-primary"')+'</div>');
     }
     setActions((act,id)=>{
       if(act==='tool'){tool=id;paint();}
@@ -5296,172 +5511,257 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const i=+id;if(marks.get(i)===tool)marks.delete(i);else marks.set(i,tool);
         paint();
       }
+      if(act==='voice'){const [key,name]=id.split('|');voices.set(key,name);paint();}
       if(act==='check'){
-        if(marks.size===Object.keys(d.marks).length&&Object.entries(d.marks).every(([i,m])=>marks.get(+i)===m))g.win();
-        else g.note('Put the marks around only the spoken words. Their final punctuation goes inside.','引號只包住角色說的話。那句話最後的標點也要放在引號裡。');
+        const exact=marks.size===Object.keys(d.marks).length&&Object.entries(d.marks).every(([i,m])=>marks.get(+i)===m);
+        if(!exact){g.note('Read the speech bubbles you made. Keep the spoken words inside, with their punctuation. Leave the storyteller outside.','讀讀你做出的對話泡泡。引號裡要包含說話內容和標點；旁白要留在外面。');return;}
+        const castRight=lines().every(({start,end},i)=>voices.get(start+'-'+end)===correctCast[i]);
+        if(!castRight){g.note('Use said or asked to find the speaker. Give each bubble to the person who spoke.','用 said 或 asked 判斷是誰開口，再幫每個對話泡泡選對人物。');return;}
+        g.win();
       }
     });paint();
   });
 
   game('rail',['Sentence Switching Yard','句子調車場'],'🚂',[
-    'Tap cars to couple them from left to right. Tap a coupled car to send it back to the yard.',
-    '依序點選車廂，從左到右接成一句話。點已連結的車廂可以送回車場。'
-  ],({g,p,btn,bar,render,round,setActions,setSound})=>{
+    'Send cars from the train to the two-space siding. Select a parked car, then insert it at a + on the train.',
+    '把車廂移到只有兩格的側線。選擇停好的車廂，再點列車上的 + 把它接回。'
+  ],({g,p,aria,btn,bar,render,round,setActions,setSound})=>{
     const d=[
-      {base:'A bird sings.',goal:['Begin with when. Add which bird and where it sings.','先交代時間，再補充是哪隻鳥，以及牠在哪裡唱歌。'],cars:['At dawn,','the young bird','sings','in its nest'],valid:['At dawn, the young bird sings in its nest.']},
-      {base:'Pip can hop. Pip can swim.',goal:['Combine both actions. Use Pip and can just once.','把兩個動作合成一句。Pip 和 can 各用一次。'],cars:['Pip','can','hop','and','swim','Pip can'],valid:['Pip can hop and swim.','Pip can swim and hop.']},
-      {base:'Sam packed a map. Sam packed a cup. Sam packed a rope.',goal:['Make one list of three things. This train uses a comma before and, too.','將三件物品列在同一句。這班列車也要在 and 之前放逗號。'],cars:['Sam packed','a map',',','a cup',',','and','a rope']}
+      {base:'A bird sings.',goal:['Start with when. Expand the train to say which bird and where. You may change its destination.','以時間開頭，擴句交代哪隻鳥和唱歌的地點。你可以改變列車目的地。'],cars:['At dawn,','the young bird','sings','in its nest','by the pond'],train:[1,0,2],siding:[3],stock:[4]},
+      {base:'Pip can hop. Pip can swim.',goal:['Use one subject and one can for both actions. Choose which adventure Pip does first.','用一個主詞和一個 can 合併兩個動作。你可以決定 Pip 先做什麼。'],cars:['Pip','can','hop','and','swim'],train:[1,0,2,4],siding:[3],stock:[]},
+      {base:'Sam packed a map. Sam packed a cup. Sam packed a rope.',goal:['Load all three things into one sentence, in any order. Separate the list with two commas and and.','把三件物品裝進同一句，順序由你決定。用兩個逗號和 and 連接。'],cars:['Sam packed','a map',',','a cup',',','and','a rope'],train:[0,1,3,6,5],siding:[2,4],stock:[]}
     ][round];
-    const cars=g.shuffle(d.cars.map((text,id)=>({text,id}))), train=[];
-    const sentence=()=>train.map(id=>cars.find(c=>c.id===id).text).join(' ').replace(/ ,/g,',')+'.';
+    const train=d.train.slice(),siding=d.siding.slice(),stock=d.stock.slice();let selected=null,dispatched=false;
     setSound(d.base);
+    const sentence=()=>train.map(id=>d.cars[id]).join(' ').replace(/ ,/g,',')+'.';
+    function valid(){
+      if(round===0)return /^At dawn, the young bird sings (in its nest|by the pond)\.$/.test(sentence());
+      if(round===1)return ['Pip can hop and swim.','Pip can swim and hop.'].includes(sentence());
+      return train.length===7&&/^Sam packed (a map|a cup|a rope), (a map|a cup|a rope), and (a map|a cup|a rope)\.$/.test(sentence());
+    }
+    function itinerary(){
+      if(round===0)return train.includes(4)?['🪺 → 🟢','Next stop: the pond.','下一站是池塘。']:['🟢 → 🪺','Next stop: the nest.','下一站是鳥巢。'];
+      if(round===1)return train.indexOf(2)<train.indexOf(4)?['🦘 → 🌊','First hop, then swim.','先跳，再游泳。']:['🌊 → 🦘','First swim, then hop.','先游泳，再跳。'];
+      return [train.filter(id=>[1,3,6].includes(id)).map(id=>({1:'🗺️',3:'🥤',6:'🪢'})[id]).join(' → '),'Unload in the order you packed.','依照裝車順序卸下物品。'];
+    }
     function paint(focus){
-      const wagon=(c,where)=>btn(where,esc(c.text),c.id,'class="pr-wagon'+(c.text===','?' pr-comma':'')+'" lang="en"');
-      render(bar(...d.goal,d.base,true)+'<div class="pr-railtrack"><span aria-hidden="true">🚂</span>'+train.map(id=>wagon(cars.find(c=>c.id===id),'uncouple')).join('')+'<span class="pr-period">.</span></div>'+
-        '<div class="pr-siding">'+cars.filter(c=>!train.includes(c.id)).map(c=>wagon(c,'couple')).join('')+'</div>'+
-        '<div class="pr-foot">'+btn('check',p('Dispatch train','調度發車'),'','class="pr-primary"')+'</div>',focus);
+      const car=(id,act)=>btn(act,esc(d.cars[id]),id,'class="pr-wagon'+(d.cars[id]===','?' pr-comma':'')+'" lang="en"'+(act==='select'?' aria-pressed="'+(selected===id)+'"':''));
+      const gap=i=>selected===null?'':btn('insert','+',i,'class="pr-switch" aria-label="'+aria('Insert car at position '+(i+1),'將車廂插入第 '+(i+1)+' 格')+'"');
+      const trip=itinerary();
+      render(bar(...d.goal,d.base,true)+'<div class="pr-railtrack"><span aria-hidden="true">🚂</span>'+train.map((id,i)=>gap(i)+car(id,'park')).join('')+gap(train.length)+'<span class="pr-period">.</span></div>'+
+        '<div><strong>'+p('Siding','側線')+' · '+siding.length+'/2</strong><div class="pr-siding">'+siding.map(id=>car(id,'select')).join('')+(' <span aria-hidden="true">▱</span>').repeat(2-siding.length)+'</div></div>'+
+        (stock.length?'<div class="pr-toolbar"><small>'+p('Spare car','備用車廂')+'</small>'+stock.map(id=>car(id,'stock')).join('')+'</div>':'')+
+        (dispatched?'<div class="pr-dispatch"><b>'+trip[0]+'</b><span>'+p(trip[1],trip[2])+'</span><span lang="en">'+esc(sentence())+'</span></div>':'')+
+        '<div class="pr-foot">'+(selected!==null?btn('store',p('Send to depot','送回倉庫')):'')+btn('check',p('Dispatch train','調度發車'),'','class="pr-primary"')+'</div>',focus);
     }
     setActions((act,id)=>{
       const n=Number(id);
-      if(act==='couple'&&!train.includes(n)){train.push(n);paint(['uncouple',n]);}
-      if(act==='uncouple'){train.splice(train.indexOf(n),1);paint(['couple',n]);}
+      if(act==='park'||act==='stock'){
+        if(siding.length===2){g.note('The siding is full. Insert a parked car into the train or send it to the depot.','側線已滿。先把一節車廂接回列車，或把它送回倉庫。');return;}
+        const from=act==='park'?train:stock;from.splice(from.indexOf(n),1);siding.push(n);selected=n;paint(['select',n]);
+      }
+      if(act==='select'){selected=selected===n?null:n;paint();}
+      if(act==='store'&&selected!==null){stock.push(selected);siding.splice(siding.indexOf(selected),1);selected=null;paint();}
+      if(act==='insert'&&selected!==null){const moved=selected;train.splice(n,0,moved);siding.splice(siding.indexOf(moved),1);selected=null;paint(['park',moved]);}
       if(act==='check'){
-        const text=sentence(),listPattern=/^Sam packed (a map|a cup|a rope), (a map|a cup|a rope), and (a map|a cup|a rope)\.$/;
-        const valid=d.valid?d.valid.includes(text):train.length===d.cars.length&&listPattern.test(text);
-        if(valid)g.win();else g.note(...[['Start with the time, then name the bird, its action and the place.','依序放時間、主角、動作和地點。'],['Name Pip once. Put and between the two actions.','Pip 只出現一次，兩個動作中間加上 and。'],['Put a comma after the first two items. The last item follows and.','前兩項物品後面要放逗號，最後一項前面放 and。']][round]);
+        if(valid()){dispatched=true;paint();g.win();}
+        else g.note(...[['Use the time car first. Add the bird, its action and one place.','先接時間，再接上鳥、動作和一個地點。'],['Name Pip once. Put can before both actions and and between them.','Pip 只出現一次。can 放在兩個動作之前，and 放在動作之間。'],['Put a comma after each of the first two items. The last item follows and.','前兩項物品後面需要逗號，最後一項前面放 and。']][round]);
       }
     });paint();
   });
 
-  // Mines clues count the eight neighboring squares; tokens must be read in sentence context.
+  // Each probe counts all eight adjacent targets. A flag also records the word's role.
   game('nounfield',['Noun Minefield','名詞探勘場'],'🚩',[
-    'Survey a non-target square to reveal how many targets touch it. Then flag every target in the sentence.',
-    '探勘一格非目標詞，數字代表旁邊八格有幾個目標詞。接著替句子裡所有目標插旗。'
-  ],({g,p,btn,bar,render,round,setActions,setSound})=>{
+    'Survey a non-target square. Its number counts targets next to it. Choose a flag type and tag each target by its meaning.',
+    '探勘非目標格，數字代表相鄰的目標詞數量。選擇旗幟種類，再依詞義標記目標。'
+  ],({g,p,aria,btn,bar,render,round,setActions,setSound})=>{
     const d=[
-      {s:'The fox carries a stick to the den.',ids:[1,4,7],name:['all nouns','所有名詞'],tip:['Look for an animal, a thing and a place.','找一種動物、一件物品和一個地點。']},
-      {s:'Mina and Leo visit Taipei by train.',ids:[0,2,4],name:['proper nouns','專有名詞'],tip:['Flag the names of the two people and the city.','替兩個人名和一個城市名插旗。']},
-      {s:'The flock circles an oak. A herd crosses the meadow.',ids:[1,6],name:['collective nouns','集合名詞'],tip:['Flag the words that name a whole group together.','找出一個詞就代表一整群動物的名詞。']}
-    ][round],words=d.s.split(' '), flagged=new Set(),revealed=new Set();let mode='survey';
-    const neighbors=i=>d.ids.filter(j=>j!==i&&Math.abs(j%4-i%4)<=1&&Math.abs(Math.floor(j/4)-Math.floor(i/4))<=1).length;
+      {s:'The fox carries a stick to the den.',targets:{1:0,4:1,7:2},types:[['Animal','動物','🐾'],['Thing','物品','📦'],['Place','地點','📍']],brief:['Map the animal, the thing it carries and its destination.','找出動物、牠攜帶的物品和目的地。']},
+      {s:'Mina and Leo visit Taipei by train.',targets:{0:0,2:0,4:1},types:[['Person’s name','人名','🧑'],['City name','城市名','🏙️']],brief:['Map the proper nouns. Mark the travelers and the city they visit.','找出專有名詞，區分旅客姓名和他們前往的城市。']},
+      {s:'The flock circles an oak. A herd crosses the meadow.',targets:{1:0,6:1},types:[['Bird group','鳥群','🐦'],['Grazing group','草食獸群','🦌']],brief:['Our lookout sees birds in the air and deer in the meadow. Tag each collective noun with its group.','觀察員看見空中的鳥和草地上的鹿。找出集合名詞並標記是哪種動物群。']}
+    ][round],words=d.s.split(' '),flagged=new Map(),revealed=new Set();
+    const ids=Object.keys(d.targets).map(Number),budget=round===0?3:2;
+    let tool='survey',probesUsed=0;
+    const neighbors=i=>ids.filter(j=>j!==i&&Math.abs(j%4-i%4)<=1&&Math.abs(Math.floor(j/4)-Math.floor(i/4))<=1).length;
     setSound(d.s);
     function paint(){
-      render(bar('Targets: '+d.name[0]+'.','目標：'+d.name[1]+'。',d.s,true)+'<div class="pr-toolbar">'+btn('mode',p('Survey','探勘'),'survey','aria-pressed="'+(mode==='survey')+'"')+btn('mode',p('Flag','插旗'),'flag','aria-pressed="'+(mode==='flag')+'"')+'</div>'+
+      render(bar(...d.brief,d.s,true)+'<div class="pr-toolbar">'+btn('mode',p('Survey','探勘')+' '+(budget-probesUsed)+'/'+budget,'survey','aria-pressed="'+(tool==='survey')+'"')+
+        (probesUsed===budget?btn('reload',p('Clear readings & recharge','清除讀數並充電')):'')+
+        d.types.map(([en,zh,icon],i)=>btn('mode','<span aria-hidden="true">'+icon+'</span> '+p(en,zh),i,'aria-pressed="'+(tool===String(i))+'"')).join('')+'</div>'+
         '<div class="pr-minegrid">'+words.map((w,i)=>{
-          const badge=flagged.has(i)?'⚑':revealed.has(i)?neighbors(i):'';
-          return btn('cell','<span lang="en">'+esc(w)+'</span><small>'+badge+'</small>',i,'class="'+(flagged.has(i)?'pr-flag':revealed.has(i)?'pr-safe':'')+'" aria-pressed="'+flagged.has(i)+'"');
-        }).join('')+'</div><div class="pr-foot">'+btn('check',p('Check flags','核對旗標'),'','class="pr-primary"')+'</div>');
+          const type=d.types[flagged.get(i)],count=neighbors(i);
+          const badge=type?type[2]:revealed.has(i)?count:'';
+          const desc=type?[type[0],type[1]]:revealed.has(i)?[count+' neighboring targets','周圍有 '+count+' 個目標']:['unmarked','未標記'];
+          return btn('cell','<span lang="en">'+esc(w)+'</span><small>'+badge+'</small>',i,'class="'+(type?'pr-flag':revealed.has(i)?'pr-safe':'')+'" aria-label="'+aria(w+' · '+desc[0],w+' · '+desc[1])+'"');
+        }).join('')+'</div><div class="pr-field-notes">'+d.types.map(([en,zh,icon],t)=>'<div><b>'+icon+' '+p(en,zh)+'</b> <span lang="en">'+([...flagged].filter(([,v])=>v===t).map(([i])=>esc(words[i].replace(/[.!?]/g,''))).join(', ')||'—')+'</span></div>').join('')+'</div>'+
+        '<div class="pr-foot">'+btn('check',p('File field map','提交觀察圖'),'','class="pr-primary"')+'</div>');
     }
     setActions((act,id)=>{
-      if(act==='mode'){mode=id;paint();}
+      if(act==='mode'){tool=id;paint();}
+      if(act==='reload'){revealed.clear();probesUsed=0;tool='survey';paint(['mode','survey']);return;}
       if(act==='cell'){
         const i=+id;
-        if(mode==='survey'){
-          if(d.ids.includes(i))g.note('This is a target word. Switch to Flag to mark it.','這是目標詞，切換成「插旗」來標記。');
-          else{flagged.delete(i);revealed.add(i);g.note('The number counts targets in touching squares.','數字表示周圍相鄰格子的目標數量。');}
-        }else if(!revealed.has(i)){if(flagged.has(i))flagged.delete(i);else flagged.add(i);}
+        if(tool==='survey'){
+          if(revealed.has(i)){g.note('Each number counts all touching target squares, even at the corners.','每個數字都計算相鄰的目標格，包含斜角。');return;}
+          if(probesUsed>=budget){g.note('Your probes are used. Read the existing clues, or clear your readings to recharge.','探勘器的電已用完。你可以閱讀現有線索，或清除讀數並重新充電。');return;}
+          probesUsed++;
+          if(ids.includes(i))g.note('Signal blocked! That probe used one charge. Read this word in the sentence to choose a flag.','訊號受阻！這次探勘用掉一格電。讀讀這個詞的用法來選旗幟。');
+          else{flagged.delete(i);revealed.add(i);}
+        }else if(!revealed.has(i)){
+          const t=Number(tool);if(flagged.get(i)===t)flagged.delete(i);else flagged.set(i,t);
+        }else{g.note('This surveyed square is clear. Flag a word in another square.','這個已探勘的格子裡沒有目標。請替其他單字插旗。');return;}
         paint();
       }
       if(act==='check'){
-        if(!revealed.size)g.note('Survey one non-target word first.','先探勘一個非目標詞。');
-        else if(flagged.size===d.ids.length&&d.ids.every(i=>flagged.has(i)))g.win();else g.note(...d.tip);
+        if(!revealed.size){g.note('Survey one non-target square first to get a map reading.','先探勘一個非目標格，取得觀察圖讀數。');return;}
+        if(flagged.size!==ids.length||!ids.every(i=>flagged.has(i))){g.note(...d.brief);return;}
+        if(!ids.every(i=>flagged.get(i)===d.targets[i])){g.note('You found the target words. One flag gives the wrong meaning. Choose another flag and retag it.','目標單字都找到了，有旗幟的意思不對。選另一面旗重新標記。');return;}
+        g.win();
       }
-    });paint();
-  });
-  game('plurals',['Plural Packing Line','複數包裝廠'],'📦',[
-    'Make a label for the whole shipment. Stamp an ending or edit the word by hand, then seal the box.',
-    '把一整箱貨物的名稱改成複數。可以蓋上字尾或直接修改，再封箱出貨。'
-  ],({g,p,btn,bar,render,board,round,setActions,setSound})=>{
-    const orders=[
-      [['map','maps',3,'🗺️'],['cup','cups',2,'🥤']],
-      [['box','boxes',3,'📦'],['brush','brushes',2,'🖌️'],['kite','kites',4,'🪁']],
-      [['mouse','mice',2,'🐭'],['tooth','teeth',3,'🦷'],['child','children',4,'🧒']]
-    ][round], packed=[];let i=0;
-    function paint(focus){
-      const [one,,n,icon]=orders[i];setSound(one);
-      render(bar(...[['Add an ending to name more than one.','加上字尾，表示不只一個。'],['Choose between -s and -es for each shipment.','依每批貨物的單字，選擇 -s 或 -es。'],['These plurals change their spelling. Replace the label by hand.','這些複數要改變拼法，請直接修改標籤。']][round],'',true)+
-        '<div class="pr-factory"><div class="pr-manifest"><span aria-hidden="true">'+icon+'</span><small>'+p('Sample · 1','樣品 · 1')+'</small><b lang="en">'+esc(one)+'</b></div>'+
-        '<div class="pr-batch"><div aria-hidden="true">'+Array.from({length:n},()=>'<span>'+icon+'</span>').join('')+'</div><b>'+p('Shipment × '+n,'本箱 × '+n)+'</b></div></div>'+
-        '<form class="pr-label-form"><label>'+p('Box label','貨箱標籤')+'<input data-press="entry" data-i="" lang="en" autocapitalize="none" spellcheck="false" value="'+esc(one)+'"></label>'+
-        '<div class="pr-toolbar">'+btn('suffix','+ s','s')+btn('suffix','+ es','es')+btn('reset',p('Reset label','重設標籤'))+'</div><button type="submit" class="pr-primary">'+p('Seal box','封箱')+'</button></form>'+
-        (packed.length?'<div class="pr-receipts">'+packed.map(x=>'<span lang="en">✓ '+esc(x)+'</span>').join('')+'</div>':''),focus);
-    }
-    setActions((act,id)=>{
-      const input=board.querySelector('input');
-      if(act==='suffix'){input.value=input.value.trim()+id;}
-      if(act==='reset'){input.value=orders[i][0];input.focus();input.select();}
-    });
-    g.on(board,'submit',e=>{
-      e.preventDefault();if(!g.alive())return;
-      const input=board.querySelector('input'),[one,many,n]=orders[i];
-      if(input.value.trim().toLowerCase()!==many){
-        g.note(...(round===2?['This word has a special plural. Try changing the letters inside the label.','這個詞的複數不只加字尾，試著改寫單字裡的字母。']:
-          many===one+'es'?['This ending needs an extra e before s. Reset the label and try again.','這個字的複數需要在 s 前多一個 e。重設標籤再試一次。']:
-          ['Use the whole word and add one s.','保留原來的單字，最後加一個 s。']));
-        input.focus();input.select();return;
-      }
-      packed.push(n+' '+many);i++;if(i===orders.length){g.win();return;}
-      g.note('Shipment sealed. Label the next box.','這箱封好了，換下一箱。');paint(['entry','']);
     });paint();
   });
 
+  game('plurals',['Plural Packing Line','複數包裝廠'],'📦',[
+    'Read both orders. Move goods between your two boxes and print a label for the number inside each one. Seal the shipment together.',
+    '閱讀兩張訂單，在兩箱間調整貨物數量，依箱內數量印出單複數標籤，再整批封箱。'
+  ],({g,p,btn,bar,render,board,round,setActions,setSound})=>{
+    // Dock A and dock B share one finite supply.
+    const orders=[
+      [['map','maps',2,1,'🗺️'],['cup','cups',1,2,'🥤']],
+      [['box','boxes',2,2,'📦'],['brush','brushes',1,2,'🖌️'],['kite','kites',3,1,'🪁']],
+      [['mouse','mice',1,2,'🐭'],['tooth','teeth',3,1,'🦷'],['child','children',2,3,'🧒']]
+    ][round],packed=[];
+    let i=0,amount=[0,0],labels=['',''];
+    function begin(){
+      const [one,,a,b]=orders[i];amount=[0,a+b];labels=[one,one];setSound(one);paint();
+    }
+    function paint(focus){
+      const [one,,a,b,icon]=orders[i],jobs=[['Hill camp','山丘營地',a],['Lake camp','湖畔營地',b]];
+      render(bar(...[['Make a label for one or many.','依數量決定使用單數或複數。'],['Decide which shipments need -s or -es.','判斷各箱的標籤該加 -s 還是 -es。'],['Write the special plural for a box with more than one.','一箱有多個時，請自行改寫成不規則複數。']][round],one,true)+
+        '<form class="pr-label-form pr-factory-form"><div class="pr-docks">'+jobs.map(([en,zh,requested],n)=>{
+          const stock=Array.from({length:amount[n]},()=>icon).join('');
+          return '<section class="pr-dock"><h3>'+p(en,zh)+'</h3><p>'+p('Order: '+requested,'訂單需求：'+requested)+'</p><div class="pr-cargo"><span aria-hidden="true">'+stock+'</span><b>'+amount[n]+'</b></div>'+
+            btn('transfer',p(n?'← Move one to Hill':'Move one to Lake →',n?'← 搬一個到山丘':'搬一個到湖畔 →'),n,amount[n]?'':'disabled')+
+            '<label>'+p('Box label','貨箱標籤')+'<input data-press="entry" data-i="'+n+'" lang="en" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(labels[n])+'"></label>'+
+            '<div class="pr-toolbar">'+['s','es'].map(s=>btn('suffix','+ '+s,n+'-'+s)).join('')+btn('reset',p('Reset','重設'),n)+'</div></section>';
+        }).join('')+'</div><button type="submit" class="pr-primary">'+p('Seal both boxes','兩箱一起封箱')+'</button></form>'+
+        (packed.length?'<div class="pr-receipts">'+packed.map(x=>'<span lang="en">✓ '+esc(x)+'</span>').join('')+'</div>':''),focus);
+    }
+    g.on(board,'input',e=>{if(e.target.matches('input[data-press="entry"]'))labels[+e.target.dataset.i]=e.target.value;});
+    setActions((act,id)=>{
+      if(act==='transfer'){const from=+id;if(!amount[from])return;amount[from]--;amount[1-from]++;paint(amount[from]?['transfer',from]:['transfer',1-from]);}
+      if(act==='suffix'){const [n,s]=id.split('-');labels[n]=labels[n].trim()+s;paint();}
+      if(act==='reset'){labels[+id]=orders[i][0];paint(['entry',id]);board.querySelector('input[data-i="'+id+'"]').select();}
+    });
+    g.on(board,'submit',e=>{
+      e.preventDefault();if(!g.alive())return;
+      const [one,many,a,b]=orders[i];
+      if(amount[0]!==a||amount[1]!==b){g.note('One camp would get the wrong number. Compare each box with its order and move one item at a time.','有營地會收到錯誤數量。比較箱內數量和訂單，每次移動一件。');return;}
+      for(let n=0;n<2;n++){
+        const input=board.querySelector('input[data-i="'+n+'"]'),answer=amount[n]===1?one:many;
+        if(input.value.trim().toLowerCase()!==answer){
+          const hint=amount[n]===1?['There is just one in this box. Use the sample word.','這箱只有一個，請使用樣品的單數名稱。']:round===2?['This box needs a special plural. Change the spelling of the sample word.','這箱需要不規則複數，請改寫樣品單字。']:many===one+'es'?['This box needs a plural ending in -es. Check the whole label.','這箱需要加 -es 的複數，請檢查整個標籤。']:['This box needs a plural ending in -s. Check the whole label.','這箱需要加 -s 的複數，請檢查整個標籤。'];
+          g.note(...hint);input.focus();input.select();return;
+        }
+      }
+      packed.push(amount.map(n=>n+' '+(n===1?one:many)).join(' / '));i++;
+      if(i===orders.length){g.win();return;}
+      g.note('Both camps received their order. Pack the next shipment.','兩個營地都收到正確貨物。請準備下一批。');begin();
+    });begin();
+  });
+
   game('signs',['City Sign Crew','路牌修復隊'],'🪧',[
-    'Tap any word to flip its first letter between lowercase and uppercase. Hang the sign when its names are correct.',
-    '點選單字切換第一個字母的大小寫。把名稱都修好，再掛上路牌。'
+    'Fix the capital letters and hang the sign. Then use your repaired sign to steer the cart at each fork.',
+    '點選單字修復字首大小寫並掛起路牌，再照路牌內容，在每個岔口為小車帶路。'
   ],({g,p,aria,btn,bar,render,round,setActions,setSound})=>{
     const d=[
       {words:'meet lina at the gate.'.split(' '),before:[0,4],after:[0,1],brief:['Lina is a person. The gate is an ordinary place.','Lina 是人名，gate 是一般地點。']},
       {words:'take elm street to the old library.'.split(' '),before:[0,5,6],after:[0,1,2],brief:['The street is named for an elm tree. The old library has no name on this sign.','這條街以榆樹命名，老圖書館在路牌上沒有專屬名稱。']},
       {words:'on friday, maya will visit blue lake with mr. sol.'.split(' '),before:[2,4,5,7],after:[0,1,2,5,6,8,9],brief:['This sign names a weekday, two people and a lake called Blue Lake. Remember the title before a name.','這面告示有星期、兩個人名和湖名 Blue Lake；人名前面的稱謂也要檢查。']}
     ][round],upper=new Set(d.before);
+    const routes=[
+      [{prompt:['Where do you meet?','在哪裡見面？'],exits:[['🌉','bridge'],['🚪','gate']],right:1},{prompt:['Who is waiting?','誰在等你？'],exits:[['🧑','Lina'],['🧒','Leo']],right:0}],
+      [{prompt:['Which street does the sign name?','路牌上是哪條街？'],exits:[['🌳','Oak Street'],['🌿','Elm Street']],right:1},{prompt:['Which building do you visit?','前往哪棟建築？'],exits:[['📚','old library'],['🏫','old school']],right:0}],
+      [{prompt:['Choose a day for the trip.','選擇出發日。'],exits:[['📅','Friday'],['📅','Sunday']],right:0},{prompt:['Which lake is named on the sign?','路牌上寫的是哪座湖？'],exits:[['🏞️','Lake Blue'],['🌊','Blue Lake']],right:1},{prompt:['Who will meet Maya?','誰將和 Maya 見面？'],exits:[['🧑','Mr. Sol'],['🧔','Mr. Song']],right:0}]
+    ][round],trail=[];
+    let driving=false,wrongExit=null;
     const caseWord=(w,up)=>(up?w[0].toUpperCase():w[0])+w.slice(1);
+    const sign=()=>d.words.map((w,i)=>caseWord(w,upper.has(i))).join(' ');
     setSound(d.words.map((w,i)=>caseWord(w,d.after.includes(i))).join(' '));
-    function paint(){
-      render(bar(...d.brief,'',true)+'<div class="pr-sign-scene"><div class="pr-street-sign">'+d.words.map((w,i)=>{
+    function paint(focus){
+      const fork=routes[trail.length];
+      const board=driving?'<div class="pr-posted" lang="en">'+esc(sign())+'</div>':d.words.map((w,i)=>{
         const letter=caseWord(w,upper.has(i))[0];
         return btn('word','<b>'+esc(letter)+'</b>'+esc(w.slice(1)),i,'lang="en" aria-pressed="'+upper.has(i)+'" aria-label="'+aria(caseWord(w,upper.has(i))+', first letter '+(upper.has(i)?'uppercase':'lowercase'),caseWord(w,upper.has(i))+'，開頭'+(upper.has(i)?'大寫':'小寫'))+'"');
-      }).join('')+'</div><div class="pr-posts" aria-hidden="true"></div></div><div class="pr-foot">'+btn('check',p('Hang sign','掛上路牌'),'','class="pr-primary"')+'</div>');
+      }).join('');
+      const track='<div class="pr-map-path"><span>🛒</span>'+trail.map(v=>'<span>→ '+esc(v[0])+' '+esc(v[1])+'</span>').join('')+(wrongExit?'<span class="pr-dead" lang="en">↘ '+esc(wrongExit[1])+'</span>':'')+'</div>';
+      render(bar(...d.brief,'',true)+'<div class="pr-sign-scene"><div class="pr-street-sign">'+board+'</div><div class="pr-posts" aria-hidden="true"></div></div>'+
+        (driving?(track+(wrongExit?'<div class="pr-fork"><b>'+p('That route leads away from the place on your sign.','這條路會離開路牌指示的目的地。')+'</b>'+btn('back',p('Turn back to the fork','掉頭回岔口'))+'</div>':
+          fork?'<div class="pr-fork"><b>'+p(...fork.prompt)+'</b><div class="pr-toolbar">'+fork.exits.map(([icon,name],i)=>btn('exit',icon+' <span lang="en">'+esc(name)+'</span>',i)).join('')+'</div></div>':'<div class="pr-receipts"><span>'+p('Cart arrived!','小車抵達！')+'</span></div>')):'<div class="pr-foot">'+btn('check',p('Hang sign','掛上路牌'),'','class="pr-primary"')+'</div>'),focus);
     }
     setActions((act,id)=>{
-      if(act==='word'){const n=+id;if(upper.has(n))upper.delete(n);else upper.add(n);paint();}
-      if(act==='check'){
-        if(upper.size===d.after.length&&d.after.every(i=>upper.has(i)))g.win();
-        else g.note('Start the sentence and each part of a proper name with a capital. Check ordinary words, too.','句首和專有名稱的各部分要大寫，也檢查看看一般單字是否誤用了大寫。');
+      if(act==='word'&&!driving){const n=+id;if(upper.has(n))upper.delete(n);else upper.add(n);paint();}
+      if(act==='check'&&!driving){
+        if(upper.size===d.after.length&&d.after.every(i=>upper.has(i))){driving=true;paint(['exit',0]);}
+        else{
+          const word=d.words.find((_,i)=>upper.has(i)!==d.after.includes(i)),i=d.words.indexOf(word);
+          if(d.after.includes(i))g.note('Check “'+word+'”. A sentence beginning, a title or part of a name needs a capital here.','請檢查「'+word+'」。這裡是句首、稱謂或名稱的一部分，需要大寫。');
+          else g.note('Check “'+caseWord(word,true)+'”. A capital would make this ordinary word look like a name.','請檢查「'+caseWord(word,true)+'」。這是一般用詞，大寫會讓人誤以為是名稱。');
+        }
       }
+      if(act==='exit'&&driving&&!wrongExit){
+        const r=routes[trail.length],choice=r.exits[+id];
+        if(+id!==r.right){wrongExit=choice;paint(['back','']);return;}
+        trail.push(choice);paint(['exit',0]);if(trail.length===routes.length)g.win();
+      }
+      if(act==='back'&&wrongExit){wrongExit=null;paint(['exit',0]);}
     });paint();
   });
 
   game('lost',['Lost-Property Desk','失物認領所'],'🧳',[
-    'Use the clues to return each item. Choose the item, its owner and the possessive ending to print a name tag.',
-    '根據線索歸還失物。先選物品，再選主人與所有格字尾，印出認領標籤。'
-  ],({g,p,btn,render,round,setActions,setSound})=>{
+    'Use the clues to build a claim board. Tag every item with an owner and ending. Move tags as your theory changes, then open the counter.',
+    '讀線索，在認領板上替每件物品標上主人和所有格。可以更改推理結果，全數配對後再開櫃歸還。'
+  ],({g,p,aria,btn,render,round,setActions,setSound})=>{
     const d=[
       {owners:['Lina','Omar'],items:[['book','📘',0,'’s'],['cap','🧢',1,'’s']],clues:[['Lina lost something she reads.','Lina 遺失的是可以閱讀的物品。'],['Omar lost something he wears.','Omar 遺失的是可以穿戴的物品。']]},
-      {owners:['the scouts','the pilot'],items:[['map','🗺️',1,'’s'],['bell','🔔',0,'’']],clues:[['The pilot needs a drawing of the trail.','飛行員需要畫有路線的圖。'],['The scouts share the item that rings.','童軍們共用會發出鈴聲的物品。']]},
-      {owners:['the children','the twins','Mia'],items:[['compass','🧭',1,'’'],['scarf','🧣',2,'’s'],['book','📕',0,'’s']],clues:[['Mia lost the warmest item.','Mia 遺失了最能保暖的物品。'],['The twins lost the item that points north.','雙胞胎遺失了會指出北方的物品。'],['The children share the remaining item.','孩子們共用剩下的那件物品。']]}
+      {owners:['the scouts','the pilot','Lina'],items:[['map','🗺️',1,'’s'],['bell','🔔',0,'’'],['cap','🧢',2,'’s']],clues:[['Only the scouts share an item.','只有童軍們共用一件物品。'],['The shared item rings.','共用的物品會發出鈴聲。'],['The pilot did not lose the cap.','飛行員沒有遺失帽子。']]},
+      {owners:['the children','the twins','Mia','the ranger'],items:[['compass','🧭',1,'’'],['scarf','🧣',2,'’s'],['book','📕',0,'’s'],['key','🗝️',3,'’s']],clues:[['The children and the twins lost the two things you can read: a compass and a book.','孩子們和雙胞胎遺失的是兩樣可以閱讀的東西：指南針和書。'],['The children do not need to know which way is north.','孩子們不需要知道哪個方向是北。'],['Mia did not lose anything made of metal.','Mia 沒有遺失金屬製的物品。']]}
     ][round],rack=g.shuffle(d.items.map((_,i)=>i)),filed=new Map();
-    let item=null,owner=null,ending=null;
+    let item=null,owner=null,ending=null,closed=false;
     setSound(d.clues.map(r=>r[0]).join(' '));
     function paint(focus){
       const itemName=item===null?'___':d.items[item][0],ownerName=owner===null?'___':d.owners[owner];
-      render('<div class="pr-case"><ul>'+d.clues.map(cl=>'<li>'+p(...cl)+'</li>').join('')+'</ul>'+btn('hear','🔊','','class="pr-hear" aria-label="Hear clues / 聽線索"')+'</div>'+
-        '<div class="pr-item-rack">'+rack.map(i=>btn('item','<span aria-hidden="true">'+d.items[i][1]+'</span><span lang="en">'+esc(d.items[i][0])+'</span>',i,'class="pr-item" aria-pressed="'+(item===i)+'"'+(filed.has(i)?' disabled':''))).join('')+'</div>'+
-        '<div class="pr-claim-tools"><div><b>'+p('Owner','主人')+'</b><div class="pr-toolbar">'+d.owners.map((name,i)=>btn('owner',esc(name),i,'lang="en" aria-pressed="'+(owner===i)+'"'+([...filed.values()].includes(i)?' disabled':''))).join('')+'</div></div>'+
-        '<div><b>'+p('Ending','所有格字尾')+'</b><div class="pr-toolbar">'+['’s','’'].map((v,i)=>btn('end',v,i,'aria-pressed="'+(ending===v)+'" aria-label="'+(i?'Apostrophe only / 只加撇號':'Apostrophe s / 撇號加 s')+'"')).join('')+'</div></div></div>'+
-        '<div class="pr-tag" lang="en">'+esc(ownerName)+(ending===null?'…':ending)+' '+esc(itemName)+'</div>'+
-        (filed.size?'<div class="pr-receipts">'+[...filed].map(([n,o])=>'<span lang="en">✓ '+esc(d.owners[o]+d.items[n][3]+' '+d.items[n][0])+'</span>').join('')+'</div>':'')+
-        '<div class="pr-foot">'+btn('check',p('Return item','歸還物品'),'','class="pr-primary"'+([item,owner,ending].some(x=>x===null)?' disabled':''))+'</div>',focus);
+      render('<div class="pr-case"><ul>'+d.clues.map(cl=>'<li>'+p(...cl)+'</li>').join('')+'</ul>'+btn('hear','🔊','','class="pr-hear" aria-label="'+aria('Hear the clues','聽線索')+'"')+'</div>'+
+        '<div class="pr-item-rack">'+rack.map(i=>{
+          const tag=filed.get(i);
+          return btn('item','<span aria-hidden="true">'+d.items[i][1]+'</span><span lang="en">'+esc(d.items[i][0])+'</span><small lang="en">'+(tag?esc(d.owners[tag.owner]+tag.ending):'—')+'</small>',i,'class="pr-item" aria-pressed="'+(item===i)+'"');
+        }).join('')+'</div>'+
+        (!closed?'<div class="pr-claim-tools"><div><b>'+p('Owner','主人')+'</b><div class="pr-toolbar">'+d.owners.map((name,i)=>btn('owner',esc(name),i,'lang="en" aria-pressed="'+(owner===i)+'"')).join('')+'</div></div>'+
+        '<div><b>'+p('Ending','所有格字尾')+'</b><div class="pr-toolbar">'+['’s','’'].map((v,i)=>btn('end',v,i,'aria-pressed="'+(ending===v)+'" aria-label="'+aria(i?'Apostrophe only':'Apostrophe s',i?'只加撇號':'撇號加 s')+'"')).join('')+'</div></div></div>'+
+        '<div class="pr-tag" lang="en">'+esc(ownerName)+(ending===null?'…':ending)+' '+esc(itemName)+'</div>':'')+
+        '<div class="pr-foot">'+(!closed?btn('tag',p('Pin claim','別上認領標籤'),'',[item,owner,ending].some(x=>x===null)?'disabled':''):'')+
+        btn('check',p('Open the counter','開櫃歸還')+' · '+filed.size+'/'+d.items.length,'','class="pr-primary"'+(filed.size===d.items.length?'':' disabled'))+'</div>',focus);
     }
     setActions((act,id)=>{
-      if(act==='item')item=+id;else if(act==='owner')owner=+id;else if(act==='end')ending=['’s','’'][+id];
-      else if(act==='check'){
-        if(item===null||owner===null||ending===null)return;
-        if(d.items[item][2]!==owner){g.note('Read the clues again. Who needs this item?','再讀一次線索，這件物品是誰需要的？');return;}
-        if(d.items[item][3]!==ending){g.note(...(d.items[item][3]==='’'?['This plural already ends in s. Add only an apostrophe.','這個複數已經以 s 結尾，只要加撇號。']:['Add an apostrophe and s to this owner’s name.','這個主人的名稱要加撇號和 s。']));return;}
-        filed.set(item,owner);
-        if(filed.size===d.items.length){paint();g.win();return;}
-        item=null;owner=null;ending=null;g.note('One item returned. Find the next owner.','一件失物已歸還，接著找下一位主人。');
-        paint(['item',rack.find(i=>!filed.has(i))]);return;
+      if(act==='item'){
+        item=+id;const claim=filed.get(item);owner=claim?.owner??null;ending=claim?.ending??null;
+      }else if(act==='owner')owner=+id;else if(act==='end')ending=['’s','’'][+id];
+      else if(act==='tag'){
+        if([item,owner,ending].some(x=>x===null))return;
+        const prior=[...filed].find(([other,claim])=>other!==item&&claim.owner===owner);
+        if(prior){filed.delete(prior[0]);g.note('The owner’s tag moved to this item. The old item needs a new claim.','認領標籤已移到這件失物，原本那件需要重新配對。');}
+        filed.set(item,{owner,ending});item=null;owner=null;ending=null;
+        const next=rack.find(i=>!filed.has(i));paint(next===undefined?['check','']:['item',next]);return;
+      }else if(act==='check'){
+        if(filed.size!==d.items.length)return;
+        const wrongOwner=[...filed].some(([n,v])=>v.owner!==d.items[n][2]);
+        if(wrongOwner){g.note('These claims conflict with the clues. Reopen an item and move its tag. Each owner has just one item.','認領結果和線索有衝突。重新選取失物並移動標籤，每位主人只有一件物品。');return;}
+        const bad=[...filed].find(([n,v])=>v.ending!==d.items[n][3]);
+        if(bad){
+          const [n,v]=bad;const text=d.owners[v.owner];
+          g.note(...(d.items[n][3]==='’'?['The owners match. Check '+text+': this plural ends in s, so add only an apostrophe.','主人都配對正確。檢查 '+text+'：這個複數以 s 結尾，只要加撇號。']:['The owners match. Check '+text+': this name needs an apostrophe and s.','主人都配對正確。檢查 '+text+'：這個名稱要加撇號和 s。']));return;
+        }
+        closed=true;paint();g.win();return;
       }else return;
       paint();
     });paint();
