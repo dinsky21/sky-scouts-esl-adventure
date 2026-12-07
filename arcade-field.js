@@ -129,37 +129,6 @@
       });draw();
     });
 
-  add('field-weather',['Biome Weather Lab','棲地氣象艙'],'🌦️',
-    ['Guide a habitat through three forecasts. Keep heat and water in the safe bands.','查看三天的天氣，讓棲地的溫度與水量持續留在安全範圍。'],
-    ({round,text,em,head,button,render,finish,note,listen,onInput})=>{
-      const climates=[
-        [['A tropical rain forest needs warm air and lots of rain.','熱帶雨林又暖又多雨。'],[5,5],[[2,-1],[-1,2],[1,-2]],'🦜'],
-        [['Make a hot desert for a cactus. Keep the air hot and the rain very low.','替仙人掌維持炎熱乾燥的沙漠。'],[5,1],[[2,-1],[-2,1],[1,2]],'🌵'],
-        [['Make a cold Arctic desert. It is cold and gets very little rain or snow.','北極荒漠寒冷，降水稀少。'],[1,1],[[2,1],[-1,-1],[1,2]],'🦊']];
-      const actions=[['🌤️','Observe','只觀察',0,0],['⛱️','Shade soil','遮蔭保水',-2,1],['🌀','Open vent','通風除濕',-1,-2],['☀️','Warm glass','暖房日照',2,-1],['💦','Mist leaves','噴灑細霧',-1,2]];
-      const [brief,center,days,animal]=climates[round],clamp=n=>Math.min(8,Math.max(0,n)),sign=n=>(n>0?'+':'')+n;
-      let heat=center[0],water=center[1],day=0,chosen=null,mist=2,failed=false;const history=[];
-      function safe(n,c){return Math.abs(n-c)<=1;}
-      function draw(){
-        const viewDay=Math.max(0,Math.min(2,failed||day===3?day-1:day)),current=days[viewDay];
-        const weather=current[0]>=2?'🌞':current[0]<0?'🌬️':'🌦️';
-        const meters=[[heat,center[0],'🌡️','Heat','溫度'],[water,center[1],'💧','Water','水量']].map(([n,c,ic,en,zh])=>'<section class="'+(safe(n,c)?'met':'')+'">'+em(ic)+'<b>'+text(en,zh)+'</b><div class="fld-track">'+Array.from({length:9},(_,i)=>'<i class="'+(safe(i,c)?'safe ':'')+(i===n?'here':'')+'">'+(i===n?'●':'')+'</i>').join('')+'</div><small>'+n+' · '+text('safe '+(c-1)+'–'+(c+1),'安全 '+(c-1)+'–'+(c+1))+'</small></section>').join('');
-        render(head('🌦️',...brief)+'<div class="fld-biome env-'+(heat<=2?0:heat>=4?2:1)+' rain-'+(water<=2?0:water>=4?2:1)+'"><span>'+weather+'</span><b>'+(heat<=2?'🏔️':water<=2?'🏜️':water>=4?'🌴':'🌳').repeat(3)+'</b><i>'+animal+'</i></div>'+
-          '<div class="fld-meters">'+meters+'</div><div class="fld-simhead"><b>'+text('Day','第')+' '+(viewDay+1)+' / 3</b><span>'+text('Forecast','天氣預報')+' '+weather+' 🌡️ '+sign(current[0])+' · 💧 '+sign(current[1])+'</span></div><div class="fld-controls fld-treatments">'+actions.map(([ic,en,zh,h,w],i)=>button('pick',em(ic)+text(en,zh)+'<small>🌡️ '+sign(h)+' · 💧 '+sign(w)+(i===4?' · '+mist+'×':'')+'</small>',i,chosen===i,failed||day===3||i===4&&!mist)).join('')+'</div><div class="fld-controls">'+button('apply',text('Run one day','模擬一天'),'',false,failed||day===3||chosen===null)+button('back',text('Rewind a day','回到前一天'),'',false,!history.length||day===3&&!failed)+'</div>');
-      }
-      listen(brief[0]);
-      onInput((a,i)=>{
-        if(a==='back'&&history.length){[heat,water,day,mist]=history.pop();failed=false;chosen=null;draw();return;}
-        if(a==='pick'&&!failed){chosen=+i;draw();return;}
-        if(a!=='apply'||chosen===null||failed||day>=3)return;
-        history.push([heat,water,day,mist]);const move=actions[chosen];
-        heat=clamp(heat+days[day][0]+move[3]);water=clamp(water+days[day][1]+move[4]);if(chosen===4)mist--;day++;chosen=null;
-        failed=!safe(heat,center[0])||!safe(water,center[1]);draw();
-        if(failed){const warm=!safe(heat,center[0]);note(warm?'The heat left its safe band. Rewind and try a different shelter.':'Water left its safe band. Rewind and try a different shelter.',warm?'溫度超出安全範圍。回到前一天，換個措施。':'水量超出安全範圍。回到前一天，換個措施。');}
-        else if(day===3)finish();else note('The habitat stayed healthy. Check tomorrow’s forecast.','棲地平安度過今天了。看看明天的天氣預報。');
-      });draw();
-    });
-
   add('field-energy',['Energy Relay','能量接力站'],'☀️',
     ['Feed the hunter twice, but leave both prey populations alive through three sunsets.','讓獵食者吃兩餐，也讓兩種獵物都能活過三個日落。'],
     ({round,text,em,head,button,render,finish,note,listen,onInput})=>{

@@ -13,6 +13,7 @@
 
 | 遊戲 | 操作與任務 |
 | --- | --- |
+| Word Claw · 單字夾娃娃機 | 先依英文線索夾出考詞，再操控夾爪取出符合該字意思的情境。 |
 | Coral Breaker · 珊瑚打磚塊 | 沿虛線斜向發球，用球拍的邊緣接球來改變球路、避開礁岩。 |
 | Orbital Dock · 太空靠泊 | 先穿過衛星網的缺口，再對準字母艙口。接近時點煞車減速，按住可停住。 |
 | Glacier Curling · 冰川滑石 | 瞄準後按住蓄力。當虛線接近字母圓壘就放開。途中刷冰可以滑更遠，也可以先撞開擋路的石頭。 |
@@ -60,7 +61,6 @@
 | Map Courier · 方格地圖郵差 | 排好方格路線，再派出郵差。 |
 | Town Council · 小鎮議事廳 | 比較工程效果，分配預算，再觀察小鎮能否撐過天氣考驗。 |
 | Time Machine · 時光放映機 | 用一份文件、一件實物和年代線修復歷史膠卷。 |
-| Biome Weather Lab · 棲地氣象艙 | 查看三天的天氣，讓棲地的溫度與水量持續留在安全範圍。 |
 | Energy Relay · 能量接力站 | 讓獵食者吃兩餐，也讓兩種獵物都能活過三個日落。 |
 | Coastline Crane · 海岸清理吊臂 | 看潮流方向、選吊具，在垃圾漂入外海前把它撈起。 |
 | Rock Record Bridge · 地層證據橋 | 從兩側剖面連出能證明同一古環境的化石。 |
@@ -98,5 +98,5 @@
 - 滑塊、水管、數橋和數織保留各自的空間約束，用考試字義決定目標或路線。[Fifteen](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/fifteen.html) · [Net](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/net.html) · [Bridges](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/bridges.html) · [Pattern](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/pattern.html)
 - 星光採樣可參照收藏路線遊戲如何讓玩家兼顧移動限制與選擇收集品。[Inertia](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/inertia.html)
 - 聲音館參考回聲記憶、點畫長短和循環音序。遊戲使用英文單字、釋義與例句。[Free Simon](https://freesimon.org/) · [Morse with Google](https://morse.withgoogle.com/learn/) · [Learning Music](https://learningmusic.ableton.com/) · [BeepBox](https://www.beepbox.co/)
-- 方格地圖郵差要先規劃再行走，小鎮議事廳要分配有限預算，棲地氣象艙要調出動物需要的環境。[Blockly Maze](https://blockly.games/maze) · [Smithsonian Aquation](https://ssec.si.edu/aquation) · [Smithsonian Habitats](https://ssec.si.edu/habitats)
+- 方格地圖郵差要先規劃再行走，小鎮議事廳要分配有限預算，群島數橋要沿完成的橋前往線索指定的港口。[Blockly Maze](https://blockly.games/maze) · [Smithsonian Aquation](https://ssec.si.edu/aquation) · [Smithsonian Habitats](https://ssec.si.edu/habitats)
 - 字母密碼鎖、三陽連線和名詞探勘分別改編位置提示、落子連線與鄰格計數。[Guess](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/guess.html) · [4 In A Line](https://www.mathsisfun.com/games/connect4.html) · [Mines](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/mines.html)

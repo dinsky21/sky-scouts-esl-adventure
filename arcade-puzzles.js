@@ -2,13 +2,13 @@
   'use strict';
   const names={
     'crate-trail':['Cargo Coves','港口推箱','📦','Deliver the word parcel to the dock named by its meaning.','依字義把包裹推到正確的碼頭。'],
-    'sky-mosaic':['Balloon Mosaic','熱氣球拼圖','🎈','Restore the postcard, leaving the clue’s stamp corner empty.','還原明信片，為線索指定的郵票留出角落。'],
+    'sky-mosaic':['Balloon Mosaic','熱氣球拼圖','🎈','Slide three word parts into the gold postmark on the postcard.','滑動三塊字片，在明信片的金色郵戳拼出目標字。'],
     'spring-pipes':['Spring Works','山泉水道','💧','Water the greenhouse that matches the clue.','把山泉引到線索指定的溫室。'],
     'mirror-beam':['Prism Post','稜鏡燈塔','🪞','Aim the beam at the word receiver named by the clue.','把光引到符合字義的接收站。'],
     'word-trail':['Letter Thicket','森林找字','🔎','Find the word that fits the clue among other hidden words.','從字陣裡的多個單字找出符合線索的字。'],
-    'quilt-pack':['Patchwork Camp','營地拼布','🧩','Turn the pieces to fill the blanket without gaps.','旋轉拼片，把整張野餐墊鋪滿。'],
+    'quilt-pack':['Patchwork Camp','營地拼布','🧩','Flip the fabric and stitch a word across the numbered pins.','翻轉字布，把單字依序縫進墊上的針位。'],
     'island-bridges':['Island Bridges','群島數橋','🌉','Build bridges to match every island number.','連接所有小島，讓橋數符合島上的數字。'],
-    'pixel-picross':['Pixel Postcard','像素數織','🟪','Use the row and column clues to uncover a picture.','看橫列和直行數字，塗出隱藏圖案。'],
+    'pixel-picross':['Pixel Postcard','像素數織','🟪','Print a picture with the first and last letters of the mystery word.','用目標字的首尾字母蓋章，印出藏在數字裡的圖案。'],
     'key-maze':['Lighthouse Keys','燈塔鑰匙','🗝️','Find the matching word key to unlock the lighthouse.','用線索選對單字鑰匙，開門前往燈塔。']
   };
   function el(tag,cls=''){
@@ -191,39 +191,54 @@
     const path=c.toDataURL('image/png');artCache.set(k,path);return path;
   }
 
+  // Three printed parts keep the complete spelling legible on small tiles.
+  function parts(word){
+    const cut1=Math.ceil(word.length/3),cut2=cut1+Math.ceil((word.length-cut1)/2);
+    return [word.slice(0,cut1),word.slice(cut1,cut2),word.slice(cut2)];
+  }
   function startMosaic(g){
-    const p=puzzle(g,'sky-mosaic','The stamp belongs in one lettered corner. Read the clue to find it. Slide the tiles into order 1–8 from top left, skipping that stamp square.','找出符合線索的郵票角落。滑動拼片，從左上依序排好 1 到 8，留下郵票角落當空格。');
-    const terms=p.words(3),codes=['A','B','C'],homes=p.rng.shuffle([0,2,6,8]).slice(0,3),home=homes[terms.findIndex(w=>w.word===g.word.word)];
-    const picture=mosaicArt(p.rng.int(3)),goal=[],initial=[];let number=0;for(let i=0;i<9;i++)goal.push(i===home?8:number++);
-    p.legend(terms,codes);
-    initial.push(...goal);let gap=home,previous=-1;
-    for(let s=0;s<10+variant(g)*4;s++){
-      const next=p.rng.pick(dirs.map((_,d)=>stepCell(gap,d,3,3)).filter(i=>i>=0&&i!==previous));
-      [initial[gap],initial[next]]=[initial[next],initial[gap]];previous=gap;gap=next;
+    const p=puzzle(g,'sky-mosaic','Slide tiles next to the open space. Spell the word for the clue across the gold postmark, from left to right.','滑動與空位相鄰的字塊，從左到右在金色郵戳列拼出符合線索的單字。');
+    const terms=p.words(3),others=terms.filter(w=>w.word!==g.word.word),picture=mosaicArt(p.rng.int(3));
+    p.legend(terms,['•','•','•']);
+    const letters=[...parts(g.word.word),...parts(others[0].word),...p.rng.shuffle(parts(others[1].word)).slice(0,2)];
+    const strip=[3,4,5],empty=8;
+    function imprint(arr){return strip.map(i=>arr[i]===empty?'':letters[arr[i]]).join('');}
+    function scramble(){
+      // Begin at a legal solution, then scramble without immediately undoing a move.
+      const spare=p.rng.shuffle([3,4,5,6,7,empty]),solved=[...spare.slice(0,3),0,1,2,...spare.slice(3)];
+      const state=[...solved];let gap=state.indexOf(empty),from=-1;
+      for(let n=0;n<128&&(n<12+variant(g)*4||strip.filter(i=>solved[i]===state[i]).length>1||terms.some(w=>w.word===imprint(state)));n++){
+        const options=dirs.map((_,d)=>stepCell(gap,d,3,3)).filter(i=>i>=0&&i!==from),next=p.rng.pick(options);
+        [state[next],state[gap]]=[state[gap],state[next]];from=gap;gap=next;
+      }
+      if(terms.some(w=>w.word===imprint(state))){
+        const next=gap<3?gap+3:gap-3;[state[gap],state[next]]=[state[next],state[gap]];
+      }
+      return state;
     }
-    if(initial.every((v,i)=>v===goal[i])){const n=dirs.map((_,d)=>stepCell(gap,d,3,3)).find(j=>j>=0);[initial[n],initial[gap]]=[initial[gap],initial[n]];}
-    let state,steps;
-    function draw(focusTile=-1){
-      grid(p.board,3,'ap-mosaic');
-      state.forEach((tile,pos)=>{
-        const addr=homes.indexOf(pos),n=cell(p.board,tile===8?'':String(tile+1),(tile===8?'Empty':'Tile '+(tile+1))+(addr>=0?', stamp '+codes[addr]:''),tile===8?null:()=>slide(pos),'ap-tile'+(tile===8?' ap-gap':''));
-        if(tile!==8){const spot=goal.indexOf(tile);n.dataset.tile=tile;n.style.backgroundImage='url('+picture+')';n.style.backgroundPosition=((spot%3)*50)+'% '+(Math.floor(spot/3)*50)+'%';}
-        if(addr>=0){tag(n,codes[addr]);n.dataset.home=codes[addr];}
+    const initial=scramble(),history=[];let state=[...initial];
+    p.board.style.setProperty('--postcard','url('+picture+')');
+    function draw(focus=-1){
+      grid(p.board,3,'ap-mosaic ap-postcard');
+      state.forEach((tile,i)=>{
+        const inStrip=strip.includes(i),blank=tile===empty;
+        const n=cell(p.board,blank?'':letters[tile],(blank?'Open space':'Stamp '+letters[tile])+', row '+(1+Math.floor(i/3))+', column '+(1+i%3),blank?null:()=>slide(i),'ap-mailtile'+(inStrip?' ap-print-row':'')+(blank?' ap-gap':''));
+        if(!blank){n.dataset.tile=tile;n.dataset.chunk=letters[tile];n.lang='en';}
+        if(inStrip)n.dataset.postmark=strip.indexOf(i)+1;
       });
-      if(focusTile>=0)p.board.querySelector('[data-tile="'+focusTile+'"]')?.focus({preventScroll:true});
+      if(focus>=0)p.board.querySelector('[data-tile="'+focus+'"]')?.focus({preventScroll:true});
     }
     function slide(i){
-      const blank=state.indexOf(8);if(Math.abs(i%3-blank%3)+Math.abs(Math.floor(i/3)-Math.floor(blank/3))!==1){p.status('Slide a tile touching the gap.','滑動與空格相鄰的拼片。');return;}
-      const tile=state[i];[state[i],state[blank]]=[state[blank],state[i]];steps++;draw(tile);
-      if(state.every((v,j)=>v===goal[j])){p.solved();return;}
-      const stamp=homes.indexOf(i),ordered=state.filter(n=>n!==8).every((n,j)=>n===j);
-      if(ordered&&stamp>=0)p.status('That corner is for '+terms[stamp].word+'. Move the gap to the stamp matching the clue.','這個角落是「'+terms[stamp].zh+'」。請依線索更換郵票位置。');
-      else p.status(steps+' slides · Leave the stamp corner empty.',steps+' 次移動 · 把郵票角落留空。');
+      const gap=state.indexOf(empty);
+      if(Math.abs(i%3-gap%3)+Math.abs(Math.floor(i/3)-Math.floor(gap/3))!==1){p.status('Only a tile beside the open space can slide.','只有空位旁的字塊可以滑入。');return;}
+      history.push([...state]);const moved=state[i];[state[i],state[gap]]=[state[gap],state[i]];draw(moved);
+      const word=imprint(state),other=strip.every(j=>state[j]!==empty)&&others.find(w=>w.word===word);
+      if(!strip.some(j=>state[j]===empty)&&word===g.word.word){p.solved();return;}
+      if(other){p.status('Your postmark says '+other.word+' ('+other.definition+'). Try the word on your dispatch.','郵戳拼成了 '+other.word+'（'+other.zh+'），再試試符合任務線索的字。');return;}
+      const read=strip.map(j=>state[j]===empty?'□':letters[state[j]]).join(' · ');p.status('Postmark: '+read,'目前郵戳：'+read);
     }
-    function reset(){state=[...initial];steps=0;draw();p.status('The letters mark possible stamp corners.','字母標出郵票可放的角落。');}
-    const reference=el('img','ap-reference');reference.src=picture;reference.alt='Completed balloon postcard / 完整熱氣球明信片';reference.hidden=true;
-    const toggle=p.button('Show picture','看完整圖片',()=>{reference.hidden=!reference.hidden;toggle.setAttribute('aria-expanded',String(!reference.hidden));});
-    toggle.setAttribute('aria-expanded','false');p.tools.append(toggle,p.button('Reset','重來',reset),reference);reset();
+    p.tools.append(p.button('Undo slide','退一步',()=>{if(history.length){state=history.pop();draw();p.status('Slide undone.','已退回上一步。');}}),p.button('Hear word','聽單字',()=>g.speak(g.word.word)),p.button('Reset','重來',()=>{state=[...initial];history.length=0;draw();p.status('Read the three gold squares from left to right.','由左往右讀三格金色郵戳。');}));
+    draw();p.status('The gold squares print the postcard. Other tiles can sit anywhere.','金色三格會印成郵戳，其他字塊可停在任何位置。');
   }
 
   function portMark(n,d,type){
@@ -457,116 +472,112 @@
     return result.length?result:[0];
   }
   function startPicross(g){
-    const p=puzzle(g,'pixel-picross','Choose the ink named by the clue. Each number counts a run of painted squares. Finish the picture in the right ink; tap a square with another ink to repaint it.','先找出線索指定的墨水。數字代表連續塗色格數，用正確墨水完成圖畫。選新墨水後點舊格即可改色。');
+    const p=puzzle(g,'pixel-picross','Make a two-tone print. Use the first letter of the clue word in ☀ squares. Use its last letter in ☾ squares. Numbers count runs of stamped squares.','印製雙色圖案。☀ 格蓋線索單字的第一個字母，☾ 格蓋最後一個字母。數字表示連續蓋章的格數。');
     const patterns=[
       ['00100','01110','11111','01110','00100'],['01010','11111','11111','01110','00100'],['00100','10101','11111','00100','01110'],
       ['11111','10001','10101','10001','11111'],['00100','01110','11111','00100','00100'],['01110','10000','11110','10000','01110'],
       ['11110','10001','11110','10001','11110'],['00100','01110','00100','01110','11111']
     ];
     const art=transformRows(p.rng.pick(patterns),p.rng.int(8)),rows=art.map(s=>runs(s.map(c=>c==='1'))),cols=Array.from({length:5},(_,c)=>runs(art.map(s=>s[c]==='1')));
-    const terms=p.words(3),target=terms.findIndex(w=>w.word===g.word.word)+1,colors=['#775d94','#38857a','#b56b4e'],values=Array(25).fill(0);
-    let mode=0;
-    const inks=terms.map((w,i)=>{
-      const b=el('button','ap-action ap-ink');b.type='button';b.lang='en';b.textContent=w.word;b.style.setProperty('--ink',colors[i]);b.dataset.ink=i+1;b.dataset.code=String.fromCharCode(65+i);
-      b.addEventListener('click',()=>{mode=i+1;sync();p.status('Brush loaded with '+w.word+'.','畫筆已換上 '+w.word+' 墨水。');});p.tools.append(b);return b;
+    const ends=w=>[w.word[0],w.word.at(-1)],wanted=ends(g.word),terms=p.words(3,w=>ends(w).join('')!==wanted.join(''));
+    p.legend(terms,['•','•','•']);
+    const letters=p.rng.shuffle([...new Set(terms.flatMap(ends))]),paints=['#7963a1','#437f71','#a15e47','#486b99','#9a567d','#7c713f'];
+    const split=p.rng.int(4),zone=(r,c)=>Number([r>=2,c>=3,r<3,c<2][split]),values=Array(25).fill('');
+    const keys=['☀','☾'];let mode='';
+    const inks=letters.map((letter,i)=>{
+      const b=el('button','ap-action ap-ink ap-letterstamp');b.type='button';b.lang='en';b.textContent=letter.toUpperCase();b.style.setProperty('--ink',paints[i]);b.dataset.ink=letter;
+      b.addEventListener('click',()=>{mode=letter;sync();p.status('Stamp '+letter.toUpperCase()+' ready.','已裝上 '+letter.toUpperCase()+' 字母章。');});p.tools.append(b);return b;
     });
-    const cross=p.button('Mark X','標記 X',()=>{mode=-1;sync();});
-    function sync(){inks.forEach((b,i)=>b.setAttribute('aria-pressed',String(mode===i+1)));cross.setAttribute('aria-pressed',String(mode===-1));}
+    const cross=p.button('Mark X','標記 X',()=>{mode='×';sync();});
+    function sync(){inks.forEach(b=>b.setAttribute('aria-pressed',String(mode===b.dataset.ink)));cross.setAttribute('aria-pressed',String(mode==='×'));}
     function draw(focus=-1){
       p.board.className='ap-board ap-picross';p.board.replaceChildren();
-      const rowDone=rows.map((x,r)=>String(x)===String(runs(values.slice(r*5,r*5+5).map(v=>v>0))));
-      const colDone=cols.map((x,c)=>String(x)===String(runs(art.map((_,r)=>values[r*5+c]>0))));
+      const painted=v=>!!v&&v!=='×';
+      const rowDone=rows.map((x,r)=>String(x)===String(runs(values.slice(r*5,r*5+5).map(painted))));
+      const colDone=cols.map((x,c)=>String(x)===String(runs(art.map((_,r)=>painted(values[r*5+c])))));
       const corner=el('span','ap-clue ap-corner');corner.textContent='▦';p.board.append(corner);
       cols.forEach((nums,i)=>{const n=el('span','ap-clue'+(colDone[i]?' ap-clue-done':''));n.textContent=nums.join(' ');n.dataset.colClue=nums.join(',');n.setAttribute('aria-label','Column '+(i+1)+': '+nums.join(', '));p.board.append(n);});
       rows.forEach((nums,r)=>{
         const clue=el('span','ap-clue'+(rowDone[r]?' ap-clue-done':''));clue.textContent=nums.join(' ');clue.dataset.rowClue=nums.join(',');clue.setAttribute('aria-label','Row '+(r+1)+': '+nums.join(', '));p.board.append(clue);
         for(let c=0;c<5;c++){
-          const i=r*5+c,v=values[i],name=v>0?terms[v-1].word:v<0?'X':'empty';
-          const b=cell(p.board,v<0?'×':v>0?String.fromCharCode(64+v):'','Row '+(r+1)+' column '+(c+1)+', '+name,()=>{
-            if(!mode){p.status('Choose a word ink first.','請先選一種單字墨水。');return;}
-            values[i]=values[i]===mode?0:mode;draw(i);
-          },'ap-pixel ap-val-'+(v>0?1:v<0?2:0));
-          b.dataset.pixel=i;b.dataset.ink=v;if(v>0){b.style.background=colors[v-1];b.style.color='#fff';}b.setAttribute('aria-pressed',String(v>0));
+          const i=r*5+c,v=values[i],side=zone(r,c),b=cell(p.board,v.toUpperCase(),'Row '+(r+1)+', column '+(c+1)+', '+(side?'moon, last letter':'sun, first letter')+', '+(v||'empty'),()=>{
+            if(!mode){p.status('Choose a letter stamp first.','請先選字母章。');return;}values[i]=values[i]===mode?'':mode;draw(i);
+          },'ap-pixel ap-duotone ap-zone-'+side);
+          b.dataset.pixel=i;b.dataset.ink=v;b.dataset.zone=side?'last':'first';if(painted(v)){b.style.background=paints[letters.indexOf(v)];b.style.color='white';}
+          const sigil=el('small','ap-lightmark');sigil.textContent=keys[side];sigil.setAttribute('aria-hidden','true');b.append(sigil);b.setAttribute('aria-pressed',String(painted(v)));
         }
       });
-      const mismatch=values.filter(v=>v>0&&v!==target).length;
       if(rowDone.every(Boolean)&&colDone.every(Boolean)){
-        if(!mismatch){p.solved();return;}
-        p.status('Picture complete! Repaint the '+mismatch+' squares whose ink does not match the clue.','圖形正確了！還有 '+mismatch+' 格需要改成線索指定的墨水。');
+        const wrong=[0,0];values.forEach((v,i)=>{const z=zone(Math.floor(i/5),i%5);if(painted(v)&&v!==wanted[z])wrong[z]++;});
+        if(!wrong[0]&&!wrong[1]){p.solved();return;}
+        const signs=keys.filter((_,i)=>wrong[i]).join(' + ');
+        p.status('The picture is ready. Check the letter stamps in '+signs+' squares.','圖案完成了！請檢查 '+signs+' 格裡的字母章。');
       }else p.status(rowDone.filter(Boolean).length+' / 5 rows · '+colDone.filter(Boolean).length+' / 5 columns',rowDone.filter(Boolean).length+' / 5 橫列 · '+colDone.filter(Boolean).length+' / 5 直行');
       if(focus>=0)p.board.querySelector('[data-pixel="'+focus+'"]')?.focus({preventScroll:true});
     }
-    p.tools.append(cross,p.button('Reset','重來',()=>{values.fill(0);mode=0;sync();draw();}));sync();draw();
+    p.tools.append(cross,p.button('Reset','重來',()=>{values.fill('');mode='';sync();draw();}));sync();draw();
   }
 
   function startPacking(g){
-    const p=puzzle(g,'quilt-pack','Pick the word fabric for patch A. Turn and fit four pieces onto the blanket. The gold dot marks the square you tap. Lift a piece by tapping it in the tray.','A 片要用符合線索的單字布。旋轉拼片，把金點對齊想放的格子，鋪滿整張墊。點托盤裡的拼片可拿起。');
-    const choices=[['AABB','ACCB','ADCB','DDCC'],['AAAB','CDAB','CDDB','CCDB'],['ABBB','AABC','DACC','DDDC'],
+    const p=puzzle(g,'quilt-pack','Sew the word from the clue. Cover pins 1, 2, 3 with its three parts in order. Each patch turns and flips to another printed part. Cover ★ with the star patch.','把符合線索的單字縫進野餐墊。依字母順序把三段字塊放在針位 1、2、3，星星片放在 ★。每片可以旋轉，也可翻面換字。');
+    const cuts=[['AABB','ACCB','ADCB','DDCC'],['AAAB','CDAB','CDDB','CCDB'],['ABBB','AABC','DACC','DDDC'],
       ['AABB','ACBB','ACCC','DDDD'],['AAAB','DCCB','DCCB','DDDB']];
-    // A solvable cut of the blanket is reflected or turned before its pieces are mixed.
-    const patterns=transformRows(p.rng.pick(choices),p.rng.int(8)).map(row=>row.join(''));
-    const all=['A','B','C','D'],colors=['#d78a63','#72a88b','#9091bd','#d2b35f'];
-    const terms=p.words(3),fabrics=['#ca7856','#528d94','#9d74a5'];
-    let dye=-1;
-    function normalize(cells){
-      const sorted=cells.map(x=>[...x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
-      const [r,c]=sorted[0];return sorted.map(([y,x])=>[y-r,x-c]);
+    const pattern=transformRows(p.rng.pick(cuts),p.rng.int(8)).flat(),goal=parts(g.word.word);
+    const terms=p.words(2,w=>parts(w.word).every((s,i)=>s!==goal[i])),other=parts(terms.find(w=>w.word!==g.word.word).word);
+    p.legend(terms,['•','•']);
+    const ids=['A','B','C','D'],colors=['#bf7356','#5b9278','#8a7fac','#aa853e'],order=p.rng.shuffle([0,1,2,3]);
+    function normalize(coords){
+      const sorted=coords.map(x=>[...x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),[r,c]=sorted[0];return sorted.map(([y,x])=>[y-r,x-c]);
     }
-    const pieces=all.map((ch,i)=>{
-      const points=[];patterns.forEach((row,r)=>[...row].forEach((v,c)=>{if(v===ch)points.push([r,c]);}));
-      const spin=p.rng.int(4);return {name:ch,color:colors[i],base:normalize(points),turn:spin,spin,placed:null};
+    const pieces=ids.map((id,i)=>{
+      const cells=pattern.flatMap((v,j)=>v===id?[j]:[]),pin=order[i],turn=p.rng.int(4),face=p.rng.int(2);
+      const faces=pin===3?['★','★']:p.rng.shuffle([goal[pin],other[pin]]);
+      return {id,color:colors[i],pin,anchor:p.rng.pick(cells),base:normalize(cells.map(v=>[Math.floor(v/4),v%4])),faces,turn,face,spin:turn,flip:face,placed:null};
     });
-    function shape(piece){
-      let cells=piece.base;for(let i=0;i<piece.turn;i++)cells=normalize(cells.map(([r,c])=>[c,-r]));return cells;
-    }
-    let selected=0;
-    const tray=el('div','ap-swatches');p.tools.append(tray);
-    function miniature(piece){
-      const coords=shape(piece),minC=Math.min(...coords.map(x=>x[1])),maxC=Math.max(...coords.map(x=>x[1])),maxR=Math.max(...coords.map(x=>x[0]));
-      const sample=el('span','ap-mini-shape');sample.style.gridTemplateColumns='repeat('+(maxC-minC+1)+',9px)';sample.style.gridTemplateRows='repeat('+(maxR+1)+',9px)';
-      coords.forEach(([r,c],i)=>{const q=el('i',i?'':'ap-dot');q.style.gridRow=r+1;q.style.gridColumn=c-minC+1;q.style.backgroundColor=piece.color;sample.append(q);});return sample;
-    }
-    function repaint(){
+    const misprinted=pieces.find(q=>q.pin<3);
+    if(pieces.every(q=>q.pin===3||q.faces[q.face]===goal[q.pin])){misprinted.face=1-misprinted.face;misprinted.flip=misprinted.face;}
+    function shape(piece){let cells=piece.base;for(let i=0;i<piece.turn;i++)cells=normalize(cells.map(([r,c])=>[c,-r]));return cells;}
+    function mark(pin){return pin===3?'★':String(pin+1);}
+    let selected=0;const tray=el('div','ap-swatches ap-quilt-tray');p.tools.append(tray);
+    function draw(focus=''){
       tray.replaceChildren();
-      pieces.forEach((piece,i)=>{
-        const b=el('button','ap-swatch'+(selected===i?' ap-chosen':'')+(piece.placed?' ap-laid':''));b.type='button';b.dataset.piece=piece.name;
-        b.setAttribute('aria-label','Piece '+piece.name+(piece.placed?' · lift':' · select'));b.setAttribute('aria-pressed',String(selected===i));
-        const label=el('b');label.textContent=piece.name+(piece.placed?' ✓':'');b.dataset.rotation=piece.turn;b.append(miniature(piece),label);b.addEventListener('click',()=>{piece.placed=null;selected=i;repaint();p.status('Tap a square for the gold dot.','點一下金點要放的位置。');});tray.append(b);
+      pieces.forEach((q,i)=>{
+        const b=el('button','ap-swatch'+(selected===i?' ap-chosen':'')+(q.placed?' ap-laid':'')),coords=shape(q);
+        b.type='button';b.dataset.piece=q.id;b.dataset.chunk=q.faces[q.face];b.setAttribute('aria-label',q.faces[q.face]+(q.placed?' · lift patch':' · select patch'));b.setAttribute('aria-pressed',String(selected===i));
+        const sample=el('span','ap-mini-shape'),min=Math.min(...coords.map(([r,c])=>c)),max=Math.max(...coords.map(([r,c])=>c)),height=Math.max(...coords.map(([r,c])=>r))+1;
+        sample.style.gridTemplateColumns='repeat('+(max-min+1)+',8px)';sample.style.gridTemplateRows='repeat('+height+',8px)';
+        coords.forEach(([r,c],j)=>{const ql=el('i',j?'':'ap-dot');ql.style.gridRow=r+1;ql.style.gridColumn=c-min+1;ql.style.background=q.color;sample.append(ql);});
+        const text=el('b');text.textContent=q.faces[q.face];text.lang='en';b.append(sample,text);b.addEventListener('click',()=>{q.placed=null;selected=i;draw('piece');p.status('Turn or flip the patch. Tap the blanket where the gold dot goes.','可以旋轉、翻面，再點墊子上金點要放的位置。');});tray.append(b);
       });
       grid(p.board,4,'ap-patchwork');
       for(let i=0;i<16;i++){
-        const occupant=pieces.find(piece=>piece.placed?.includes(i));
-        const b=cell(p.board,occupant?.name||'','Square '+(Math.floor(i/4)+1)+','+(i%4+1)+(occupant?' · piece '+occupant.name:''),()=>place(i),occupant?'ap-sewn':'');b.dataset.square=i;
-        if(occupant){b.style.backgroundColor=occupant.color;if(occupant.name==='A'&&dye>=0)b.title=terms[dye].word;}
+        const q=pieces.find(piece=>piece.placed?.includes(i)),pin=pieces.find(piece=>piece.anchor===i)?.pin;
+        const b=cell(p.board,q&&pin!=null?q.faces[q.face]:'','Square '+(Math.floor(i/4)+1)+','+(i%4+1)+(pin!=null?' · pin '+mark(pin):'')+(q?' · '+q.faces[q.face]:''),
+          ()=>place(i),q?'ap-sewn':'');b.dataset.square=i;if(pin!=null){b.dataset.pin=mark(pin);tag(b,mark(pin));}if(q){b.style.backgroundColor=q.color;b.dataset.patch=q.id;}
       }
+      flip.disabled=selected<0||pieces[selected].pin===3;turn.disabled=selected<0;
+      if(focus==='piece'&&selected>=0)tray.children[selected].focus({preventScroll:true});
     }
     function place(i){
-      if(selected<0){
-        const q=pieces.findIndex(t=>t.placed?.includes(i));if(q<0)return;pieces[q].placed=null;selected=q;repaint();return;
+      if(selected<0)return;
+      const piece=pieces[selected],coords=shape(piece).map(([r,c])=>[Math.floor(i/4)+r,i%4+c]);
+      if(coords.some(([r,c])=>!inBounds(r,c,4,4)||pieces.some(q=>q.placed?.includes(4*r+c)))){p.status('The patch overlaps fabric or hangs off an edge. Turn it or move the gold dot.','布片重疊或超出邊界。試著旋轉或更換金點位置。');return;}
+      const cells=coords.map(([r,c])=>4*r+c),pins=pieces.filter(q=>cells.includes(q.anchor)).map(q=>q.pin),chunk=piece.faces[piece.face];
+      if(pins.length!==1){p.status('Each patch must cover exactly one numbered pin or star.','每片布需要剛好蓋住一個數字針位或星星。');return;}
+      const pin=pins[0];
+      if(chunk!==(pin===3?'★':goal[pin])){
+        p.status('Pin '+mark(pin)+' cannot read “'+chunk+'” there. Flip the fabric or try a different patch.','針位 '+mark(pin)+' 需要的不是「'+chunk+'」。試試翻面、換片或換位置。');return;
       }
-      if(selected===0&&dye<0){p.status('Choose the word fabric for A before sewing it.','請先選 A 片的單字布，再縫到墊子上。');return;}
-      const piece=pieces[selected],r=Math.floor(i/4),c=i%4,points=shape(piece).map(([yy,xx])=>[r+yy,c+xx]);
-      if(points.some(([yy,xx])=>!inBounds(yy,xx,4,4)||pieces.some(other=>other.placed?.includes(yy*4+xx)))){p.status('This piece hangs over the edge or overlaps another. Rotate it or choose another anchor.','這片布超出邊界或與其他布重疊。試著旋轉或換個金點位置。');return;}
-      piece.placed=points.map(([yy,xx])=>yy*4+xx);selected=pieces.findIndex(q=>!q.placed);
-      if(selected===-1){
-        repaint();if(terms[dye]?.word===g.word.word){p.solved();return;}
-        p.status('The pieces fit, but A says '+terms[dye].word+' ('+terms[dye].definition+'). Choose a different fabric for A and replace it.','拼圖形狀正確，A 片是「'+terms[dye].zh+'」。換成線索指定的布，再把 A 片放回去。');return;
-      }
-      repaint();p.status('Piece '+pieces[selected].name+' is ready.', '接著放入 '+pieces[selected].name+' 號拼片。');
+      piece.placed=cells;selected=pieces.findIndex(q=>!q.placed);draw();
+      if(selected<0){p.solved();return;}
+      p.status('Stitched '+chunk+' at '+mark(pin)+'. You can lift a stitched patch from the tray.','已把 '+chunk+' 縫在 '+mark(pin)+'。點托盤裡縫好的布片可再拿起。');
     }
-    const fabricsRow=el('div','ap-fabrics');p.tools.prepend(fabricsRow);
-    const labels=terms.map((w,i)=>{
-      const b=el('button','ap-action ap-ink');b.type='button';b.textContent=w.word;b.lang='en';b.dataset.fabric=i;b.style.setProperty('--ink',fabrics[i]);b.setAttribute('aria-pressed','false');
-      b.addEventListener('click',()=>{
-        dye=i;pieces[0].placed=null;pieces[0].color=fabrics[i];selected=0;
-        labels.forEach((n,j)=>n.setAttribute('aria-pressed',String(i===j)));
-        repaint();p.status('Patch A is now printed with '+w.word+'. Position it on the blanket.','A 片已換成 '+w.word+' 單字布，請放上墊子。');
-      });fabricsRow.append(b);return b;
-    });
-    p.tools.append(p.button('↻ Turn piece','↻ 轉動拼片',()=>{if(selected>=0){const piece=pieces[selected];piece.turn=(piece.turn+1)%4;repaint();}}),
-      p.button('Start over','重新鋪設',()=>{pieces.forEach((piece,i)=>{piece.turn=piece.spin;piece.placed=null;});dye=-1;pieces[0].color=colors[0];labels.forEach(n=>n.setAttribute('aria-pressed','false'));selected=0;repaint();p.status('Choose where to place A.','選擇 A 片的位置。');}));
-    repaint();p.status('The gold dot marks the square you tap.','金點是你要在墊子上點選的位置。');
+    const turn=p.button('↻ Turn','↻ 旋轉',()=>{if(selected>=0){const q=pieces[selected];q.turn=(q.turn+1)%4;draw();}});turn.dataset.turn='';
+    const flip=p.button('⇄ Flip print','⇄ 翻面換字',()=>{if(selected>=0&&pieces[selected].pin<3){const q=pieces[selected];q.face=1-q.face;draw();p.status('This side reads '+q.faces[q.face]+'.','這一面印著 '+q.faces[q.face]+'。');}});flip.dataset.flip='';
+    p.tools.append(turn,flip,p.button('Start over','重新鋪設',()=>{pieces.forEach(q=>{q.turn=q.spin;q.face=q.flip;q.placed=null;});selected=0;draw();p.status('Look for the first part of the word.','找出單字的第一段。');}));
+    draw();p.status('The gold dot on a patch is the square to tap on the blanket.','托盤裡的金點是你要在墊子上點選的位置。');
   }
+
   register('crate-trail',startWarehouse);register('sky-mosaic',startMosaic);register('spring-pipes',startPipes);
   register('mirror-beam',startMirror);register('word-trail',startWordTrail);register('quilt-pack',startPacking);
   register('island-bridges',startBridges);register('pixel-picross',startPicross);register('key-maze',startMaze);

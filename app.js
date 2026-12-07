@@ -240,6 +240,7 @@
   }
 
   function navigate(){
+    if(location.hash==='#game/field-weather')history.replaceState(null,'','#game/word-claw');
     const [view,id,encoded]=location.hash.slice(1).split('/');
     let practiceWord='';
     if(view==='practice'){

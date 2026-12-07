@@ -36,6 +36,8 @@ for(const file of ['airmail.js','simulator.js','missions.js']){
   assert(offline.includes(read(file)),file+' missing from offline game');
 }
 const games=ctx.Arcade.list();
+assert(ctx.Arcade.has('word-claw')&&!ctx.Arcade.has('field-weather'),'Retired weather simulator must lead to the new vocabulary game');
+assert(offline.includes(Buffer.from(readFileSync(join(root,'claw-prizes.webp'))).toString('base64')),'Claw machine prizes must be available offline');
 assert.equal(games.length+2,50,'Visible games including the two originals');
 for(const game of games){
   for(const key of ['title','help'])assert.equal(game[key].filter(Boolean).length,2,game.id+' bilingual '+key);

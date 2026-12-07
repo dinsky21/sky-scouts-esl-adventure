@@ -13,6 +13,10 @@
   };
   function add(game){
     if(!/^[a-z0-9-]+$/.test(game.id)||games.has(game.id)||!areas[game.area]||typeof game.start!=='function')throw Error('Invalid arcade entry: '+game.id);
+    if(game.wordPool){
+      const pool=new Set(game.wordPool),approved=new Set(window.WORDS.map(w=>w.word));
+      if(pool.size<3||[...pool].some(word=>!approved.has(word)))throw Error('Invalid exam word pool: '+game.id);
+    }
     games.set(game.id,game);
   }
   let selectedArea='all';
@@ -40,6 +44,7 @@
     render(selectedArea);
   }
   const wordAreas=new Set(['action','puzzle','sound','table']);
+  const tracksWords=game=>wordAreas.has(game.area)||Boolean(game.wordPractice||game.wordPool);
   function practiceCounts(state){
     const counts={};
     if(!state)return counts;
@@ -53,17 +58,22 @@
   }
   function hangarCounts(){
     const counts={};
-    for(const game of games.values())if(wordAreas.has(game.area)){
-      for(const [word,n] of Object.entries(practiceCounts(Sky.arcadeRead(game.id))))counts[word]=(counts[word]||0)+n;
+    for(const game of games.values())if(tracksWords(game)){
+      const saved=Sky.arcadeRead(game.id);
+      if(!wordAreas.has(game.area)&&!saved?.practice)continue;
+      for(const [word,n] of Object.entries(practiceCounts(saved)))counts[word]=(counts[word]||0)+n;
     }
     return counts;
   }
   function play(root,id){
     const game=games.get(id);
     let state=Sky.arcadeRead(id)||{},live=true,stopRound=()=>{};
-    const usesWords=wordAreas.has(game.area);
+    const usesWords=tracksWords(game);
+    const eligible=game.wordPool||window.WORDS.map(w=>w.word);
+    const oldSubjectSave=usesWords&&!wordAreas.has(game.area)&&!state.practice;
+    if(oldSubjectSave)state={};
     const fresh=()=>{
-      const pool=shuffle(window.WORDS).map(w=>w.word);
+      const pool=shuffle(eligible);
       const next={index:0,clears:state.clears||0};
       if(usesWords){
         const counts=hangarCounts();
@@ -72,7 +82,7 @@
       }
       return {...next,deck:pool.slice(0,3)};
     };
-    if(!Array.isArray(state.deck)||state.deck.length!==3||!state.deck.every(v=>window.WORDS.some(w=>w.word===v))||!Number.isInteger(state.index)||state.index<0||state.index>3)state=fresh();
+    if(!Array.isArray(state.deck)||state.deck.length!==3||!state.deck.every(v=>eligible.includes(v))||!Number.isInteger(state.index)||state.index<0||state.index>3)state=fresh();
     const save=()=>Sky.arcadeSave(id,{...state});
     function show(){
       stopRound();stopRound=()=>{};Radio.stopSpeech();
