@@ -10,3 +10,4 @@
 .aka-input{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:56px;padding:7px 13px;border:1.5px solid #a7b9ad;border-radius:9px;color:#263f39;background:#fffdf2;box-shadow:0 2px 0 #b4c2b5;font:750 .88rem/1.2 inherit;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .aka-input.is-held,.aka-input:active{transform:translateY(2px);background:#d9ede2;box-shadow:none}.aka-input:focus-visible,.aka-canvas:focus-visible{outline:3px solid #d18c36;outline-offset:2px}
 @media(max-width:450px){.aka-controls{gap:4px}.aka-input{padding:6px 8px;min-width:49px;font-size:.79rem}.aka-next{font-size:.74rem}}
+.aka-letterline{margin-right:auto}.aka-hear{border:1px solid #abc0b1;background:#fffdf2;color:#305f50;border-radius:8px;min-width:38px;min-height:35px;font:bold 20px/1 sans-serif;cursor:pointer}

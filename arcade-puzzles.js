@@ -173,5 +173,113 @@
     const toggle=p.button('Show picture','看完整圖片',()=>{reference.hidden=!reference.hidden;toggle.setAttribute('aria-expanded',String(!reference.hidden));});
     toggle.setAttribute('aria-expanded','false');p.tools.append(toggle,p.button('Reset','重來',reset),reference);reset();
   }
+  function portMark(n,d,type){
+    const bit=el('i','ap-branch ap-br-'+d+' '+type);bit.setAttribute('aria-hidden','true');n.append(bit);
+  }
+  function direction(a,b,cols){return b===a-cols?0:b===a+1?1:b===a+cols?2:3;}
+  function stepCell(i,d,rows,cols){const r=Math.floor(i/cols)+dirs[d][0],c=i%cols+dirs[d][1];return inBounds(r,c,rows,cols)?r*cols+c:-1;}
+  const rotMask=(m,n=1)=>((m<<n)|(m>>(4-n)))&15;
+  function startPipes(g){
+    const p=puzzle(g,'spring-pipes','Turn a pipe one quarter-turn with each tap. Carry water from the spring at the upper left to the flag at the lower right. Spare pipes can stay dry.','每點一次，水管順時鐘轉四分之一圈。從左上方泉源接到右下方旗子，不必用到所有水管。');
+    const routes=[[0,1,5,6,10,11,15],[0,4,5,1,2,6,10,9,13,14,15],[0,1,5,4,8,9,10,6,2,3,7,11,15]];
+    const k=variant(g),route=routes[k],goal=[],initial=[];let masks;
+    for(let i=0;i<16;i++){
+      const j=route.indexOf(i);
+      if(j>=0){const prev=j?direction(i,route[j-1],4):3,next=j<route.length-1?direction(i,route[j+1],4):1;goal[i]=(1<<prev)|(1<<next);}
+      else goal[i]=[3,5,6,9][(i+k)%4];
+      initial[i]=rotMask(goal[i],(i*7+k+1)%4);
+    }
+    function flow(){
+      const wet=new Set(),q=[];if(masks[0]&8){q.push(0);wet.add(0);}
+      while(q.length){const i=q.shift();for(let d=0;d<4;d++){const n=stepCell(i,d,4,4);
+        if((masks[i]&(1<<d))&&n>=0&&(masks[n]&(1<<((d+2)%4)))&&!wet.has(n)){wet.add(n);q.push(n);}
+      }}return wet;
+    }
+    function draw(focus=-1){
+      const wet=flow();grid(p.board,4,'ap-pipes');
+      masks.forEach((m,i)=>{
+        const ends=['N','E','S','W'].filter((_,j)=>m&(1<<j)).join(' + ');
+        const n=cell(p.board,'','Pipe '+(Math.floor(i/4)+1)+','+(i%4+1)+' · '+ends,()=>{masks[i]=rotMask(masks[i]);draw(i);},wet.has(i)?'ap-wet':'');
+        n.dataset.cell=i;n.dataset.mask=m;
+        for(let d=0;d<4;d++)if(m&(1<<d))portMark(n,d,'ap-pipe');
+        n.append(el('i','ap-joint'));if(i===0||i===15){const flag=el('b','ap-pin');flag.textContent=i===0?'💧':'⚑';n.append(flag);}
+      });
+      if(wet.has(15)&&(masks[15]&2)){p.solved();return;}
+      if(focus>=0)p.board.children[focus]?.focus({preventScroll:true});
+      p.status(wet.size+' pipes have water.',wet.size+' 格水管已通水。');
+    }
+    p.tools.append(p.button('Pipe hint','水管提示',()=>{
+      const i=route.find(i=>masks[i]!==goal[i]);if(i===undefined)return;
+      const dir=['N','E','S','W'].filter((_,d)=>goal[i]&(1<<d)).join(' + '),cell=p.board.children[i];
+      cell?.classList.add('ap-hint-cell');cell?.focus({preventScroll:true});
+      p.status('Try joining '+dir+' in the marked pipe.','標出的水管可連接 '+dir+'。N 北、E 東、S 南、W 西。');
+    }),p.button('Reset','重來',()=>{masks=[...initial];draw();}));masks=[...initial];draw();
+  }
+  function startMirror(g){
+    const p=puzzle(g,'mirror-beam','Tap a mirror to flip its slope. A beam turns at each mirror and stops at a rock. Guide it to the glowing crystal.','點鏡子改變斜面。光遇到鏡子會轉彎，碰到岩石會停止。請讓光照到水晶。');
+    const cfg=[
+      {source:15,target:9,d:1,mirrors:[[17,1],[7,1]],rock:[18,10,2,11]},
+      {source:20,target:1,d:1,mirrors:[[23,1],[13,0],[11,0]],rock:[24,18+1,15,3]},
+      {source:0,target:7,d:1,mirrors:[[3,0],[18,1],[16,0],[6,1]],rock:[4,14,21,10]}
+    ][variant(g)];
+    const solution=new Map(cfg.mirrors);let mirrors;
+    function reset(){mirrors=new Map(cfg.mirrors.map(([i,v])=>[i,1-v]));draw();}
+    function beam(){
+      const edges=Array(25).fill(0),touched=new Set(),guards=new Set();let i=cfg.source,d=cfg.d;
+      for(let n=0;n<110;n++){
+        const signature=i*4+d;if(guards.has(signature))break;guards.add(signature);
+        edges[i]|=1<<d;i=stepCell(i,d,5,5);if(i<0)break;edges[i]|=1<<((d+2)%4);
+        if(i===cfg.target)return {edges,touched,hit:true};
+        if(cfg.rock.includes(i))break;
+        if(mirrors.has(i)){touched.add(i);d=mirrors.get(i)?(d^1):3-d;}
+      }
+      return {edges,touched,hit:false};
+    }
+    function draw(restore=-1){
+      const light=beam();grid(p.board,5,'ap-optics');
+      for(let i=0;i<25;i++){
+        const mirror=mirrors.has(i),rock=cfg.rock.includes(i);
+        const label=mirror?'Mirror '+(Math.floor(i/5)+1)+','+(i%5+1)+(mirrors.get(i)?' slash':' backslash'):i===cfg.target?'Crystal':i===cfg.source?'Light source':rock?'Rock':'';
+        const n=cell(p.board,'',label,mirror?()=>{mirrors.set(i,1-mirrors.get(i));draw(i);}:null,mirror?'ap-mirr-cell':rock?'ap-boulder':'');n.dataset.cell=i;
+        if(mirror)n.dataset.slash=mirrors.get(i);
+        for(let d=0;d<4;d++)if(light.edges[i]&(1<<d))portMark(n,d,'ap-ray');
+        if(mirror){const bar=el('i','ap-glass');bar.style.transform='translate(-50%,-50%) rotate('+(mirrors.get(i)?-45:45)+'deg)';n.append(bar);}
+        else if(i===cfg.target||i===cfg.source||rock){const marker=el('span','ap-optic-marker');marker.textContent=i===cfg.target?'💎':i===cfg.source?'🔦':'🪨';n.append(marker);}
+      }
+      if(light.hit){p.solved();return;}
+      if(restore>=0)p.board.children[restore]?.focus({preventScroll:true});
+      p.status(light.touched.size+' mirrors reflect the beam.',light.touched.size+' 面鏡子正在反射光線。');
+    }
+    p.tools.append(p.button('Mirror hint','鏡面提示',()=>{
+      const entry=cfg.mirrors.find(([i,r])=>mirrors.get(i)!==r);if(entry){p.board.children[entry[0]].classList.add('ap-hint-cell');p.board.children[entry[0]].focus({preventScroll:true});p.status('Flip the marked mirror.','請翻轉標出的鏡子。');}
+    }),p.button('Reset','重來',reset));reset();
+  }
+  function startWordTrail(g){
+    const p=puzzle(g,'word-trail','Listen to the word. Tap its first and last letter in a straight line across, down, or diagonally.','聽單字，沿橫向、直向或斜向尋找連續字母，再點選第一個與最後一個字母。',true);
+    const text=g.word.word.toUpperCase().replace(/[^A-Z]/g,''),k=variant(g),n=text.length;
+    const horizontal=n>8||k===0,rows=horizontal?Math.min(7,5+k):Math.max(7,n),cols=horizontal?Math.max(7,n+1):Math.max(7,k===2?n:6);
+    const d=horizontal?[0,1]:k===1?[1,0]:[1,1],row=horizontal?1+(n+k)%(rows-2):0,col=horizontal?Math.min(cols-n,1):k===1?(n+1)%(cols-1):0;
+    const letters=Array.from({length:rows*cols},()=>g.pick('AEIOULRNSTCEHMPTFIGDBYKW'.split('')));
+    const positions=[];for(let j=0;j<n;j++){const i=(row+j*d[0])*cols+col+j*d[1];letters[i]=text[j];positions.push(i);}
+    let start=-1;
+    function draw(focus=-1){grid(p.board,cols,'ap-thicket');p.board.style.setProperty('--letters',cols);
+      letters.forEach((c,i)=>{const b=cell(p.board,c,'Letter '+c+', row '+(Math.floor(i/cols)+1)+', column '+(i%cols+1),()=>select(i),start===i?'ap-letter-on':'');b.dataset.cell=i;b.setAttribute('aria-pressed',String(i===start));});
+      if(focus>=0)p.board.children[focus]?.focus({preventScroll:true});
+    }
+    function select(i){
+      if(start<0){start=i;draw(i);p.status('Now tap the final letter of the word.','接著點選這個單字的最後一個字母。');return;}
+      const r0=Math.floor(start/cols),c0=start%cols,r1=Math.floor(i/cols),c1=i%cols,dr=r1-r0,dc=c1-c0;
+      if((!dr||!dc||Math.abs(dr)===Math.abs(dc))&&Math.max(Math.abs(dr),Math.abs(dc))+1===n){
+        let attempt='';for(let j=0;j<n;j++)attempt+=letters[(r0+j*Math.sign(dr))*cols+c0+j*Math.sign(dc)];
+        if(attempt===text){p.solved();return;}
+      }
+      start=-1;draw(i);p.status('That line does not spell the word. Choose a new first letter.','這條線沒有拼出目標單字，請重新選第一個字母。');
+    }
+    const wordButton=p.button('Hear the word','聽目標字',()=>g.speak(g.word.word));
+    const show=p.button('Show spelling','看拼字',()=>p.status(text.split('').join(' · '),'單字拼法：'+text));
+    p.tools.append(wordButton,show,p.button('First letter','首字提示',()=>{const f=positions[0];start=f;draw(f);p.status('Start here. Find the last letter.','從這個字母開始，找最後一個字母。');}));
+    draw();p.status(n+' letters · '+g.word.definition,n+' 個字母 · '+g.word.zh);g.speak(g.word.word);
+  }
   register('crate-trail',startWarehouse);register('key-maze',startMaze);register('sky-mosaic',startMosaic);
+  register('spring-pipes',startPipes);register('mirror-beam',startMirror);register('word-trail',startWordTrail);
 })();

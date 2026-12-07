@@ -3,7 +3,7 @@
   const games=new Map();
   const areas={
     classic:['Hangar favorites','經典飛行'],action:['Action','動作'],puzzle:['Puzzles','解謎'],
-    sound:['Sound lab','聲音'],field:['Field trips','課文探險'],table:['Game table','桌遊']
+    sound:['Sound lab','聲音'],field:['Field trips','課文探險'],table:['Game table','桌遊'],language:['Language arts','英文寫作']
   };
   const pair=(en,zh)=>Guide.html(en,zh);
   const shuffle=list=>{

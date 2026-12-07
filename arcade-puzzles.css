@@ -22,3 +22,16 @@
 .ap-reference{width:85px;height:85px;border:2px solid #ded8c1;border-radius:8px}.ap-reference[hidden]{display:none}
 .ap-quiz{margin:.65rem auto;padding:1.1rem clamp(.75rem,2vw,1.5rem);text-align:center;border-radius:14px;border:1.5px solid #afbc9e;background:radial-gradient(ellipse at 50% 5%,#fff5d7,#edf3dc 80%);max-width:590px}
 .ap-quiz h3{margin:.35rem 0;color:#305346}.ap-stamp{font-size:2rem;line-height:1.2}.ap-quiz-clue{font-size:1.15rem;font-weight:700;line-height:1.4;margin:.55rem 0}.ap-hear{font-size:.85rem!important}.ap-choices{margin:.9rem 0}.ap-answer{flex:1 1 110px;overflow-wrap:anywhere}
+.ap-pipes,.ap-optics{max-width:340px}
+.ap-pipes{--ap-deep:#4e756c;--ap-wash:#d9e5cc}.ap-pipes .ap-cell{overflow:hidden;background-image:radial-gradient(#abbfa3 1px,transparent 1px);background-size:7px 7px}
+.ap-branch{display:block;position:absolute;left:50%;top:50%;width:25%;height:54%;transform-origin:center top;pointer-events:none}
+.ap-br-0{transform:translateX(-50%) rotate(180deg)}.ap-br-1{transform:translateX(-50%) rotate(270deg)}.ap-br-2{transform:translateX(-50%)}.ap-br-3{transform:translateX(-50%) rotate(90deg)}
+.ap-pipe{background:linear-gradient(90deg,#749590,#b9c8ad 42%,#96aea1 80%,#688a85);border-inline:2px solid #64887a}
+.ap-joint{position:absolute;width:33%;height:33%;border:2px solid #66877d;border-radius:50%;background:#a8bbaa}
+.ap-wet .ap-pipe{background:linear-gradient(90deg,#41838a,#7ccbd0 40%,#53abab 65%,#408a95);border-color:#4c8f90}.ap-wet .ap-joint{background:#71bfc1;border-color:#48878a}
+.ap-pin{position:absolute;bottom:1px;right:2px;background:#fff3c8;color:#4d685d;font-size:.7em;border-radius:3px;z-index:2;line-height:1.2;min-width:1.2em}
+.ap-optics{--ap-deep:#414661;--ap-wash:#565f7c}.ap-optics .ap-cell{background-image:radial-gradient(#939bb1 1px,transparent 1px);background-size:10px 10px;overflow:hidden}
+.ap-optics .ap-mirr-cell{background-color:#7b8194;border:1px solid #a9aec1}.ap-ray{width:8%;background:#ffde77;box-shadow:0 0 7px #ffd364}
+.ap-glass{display:block;width:91%;height:12%;position:absolute;left:50%;top:50%;border:1px solid #e2efe8;border-radius:4px;background:linear-gradient(#a6d5df,#e2f7eb 55%,#70a7b3 60%)}
+.ap-optic-marker{position:relative;font-size:clamp(1.15rem,5vw,2rem)}.ap-hint-cell{outline:3px dashed #efc254!important;outline-offset:-4px}
+.ap-thicket{--ap-deep:#496c55;--ap-wash:#e4ead2;gap:2px;width:min(100%,450px);padding:5px}.ap-thicket .ap-cell{font-size:clamp(.72rem,3.3vw,1.12rem)!important;border-radius:3px}.ap-thicket .ap-letter-on{background:#f4cf7c;box-shadow:inset 0 0 0 2px #ab8040}
