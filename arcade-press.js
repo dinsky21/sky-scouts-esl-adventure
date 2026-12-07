@@ -53,9 +53,9 @@
     '在說話內容前後蓋上引號，再把出現的對話泡泡分給正確的角色。重蓋同一個符號可以擦掉。'
   ],({g,p,aria,btn,bar,render,round,setActions,setSound})=>{
     const d=[
-      {words:['Mina','said,','We','found','a','pond.'],marks:{2:'open',6:'close'},en:'Mina speaks after the comma.',zh:'逗號後面是 Mina 說的話。'},
-      {words:['Can','we','rest?','Leo','asked.'],marks:{0:'open',3:'close'},en:'Leo asks a question before the words that tell who spoke.',zh:'Leo 先問了一個問題，後面才寫是誰說的。'},
-      {words:['Wait','here,','said','Mina.','I','hear','a','bird,','said','Leo.'],marks:{0:'open',2:'close',4:'open',8:'close'},en:'Two people speak. Give each voice its own pair of marks.',zh:'兩個人分別說話，每個人的話都要有自己的一對引號。'}
+      {words:'A scout said, I spy a fox.'.split(' '),marks:{3:'open',7:'close'},en:'Mina spotted a fox hiding in the leaves. Leo saw only leaves. Cast the comic from their field notes.',zh:'Mina 在葉間發現一隻狐狸，Leo 只看見樹葉。讀觀察筆記，決定誰說了這句話。'},
+      {words:'Did you see me glance at my watch? a scout asked.'.split(' '),marks:{0:'open',8:'close'},en:'Leo looked at his watch for one second. Mina kept looking for a full minute. Who asked the question?',zh:'Leo 只看了手錶一秒。Mina 整整看了一分鐘。讀問題找出發問的人。'},
+      {words:'I will groom the pony, said one scout. I will cover the saddle, said the other.'.split(' '),marks:{0:'open',5:'close',8:'open',13:'close'},en:'Mina brushes the pony’s coat. Leo puts a cloth over the saddle. Give the two voices the right jobs.',zh:'Mina 用刷子整理小馬的毛。Leo 用布蓋住馬鞍。讀對話，為兩個角色分配工作。'}
     ][round];
     const marks=new Map(),voices=new Map();let tool='open';
     const cast=[['Mina','Leo'],['Leo','Mina'],['Mina','Leo']][round];
@@ -95,7 +95,7 @@
         const exact=marks.size===Object.keys(d.marks).length&&Object.entries(d.marks).every(([i,m])=>marks.get(+i)===m);
         if(!exact){g.note('Read the speech bubbles you made. Keep the spoken words inside, with their punctuation. Leave the storyteller outside.','讀讀你做出的對話泡泡。引號裡要包含說話內容和標點；旁白要留在外面。');return;}
         const castRight=lines().every(({start,end},i)=>voices.get(start+'-'+end)===correctCast[i]);
-        if(!castRight){g.note('Use said or asked to find the speaker. Give each bubble to the person who spoke.','用 said 或 asked 判斷是誰開口，再幫每個對話泡泡選對人物。');return;}
+        if(!castRight){g.note('Match the action in each bubble to the scout’s field notes. Who did that action?','把泡泡裡的動作和隊員筆記比一比，誰做了那件事？');return;}
         g.win();
       }
     });paint();
@@ -106,22 +106,22 @@
     '把車廂移到只有兩格的側線。選擇停好的車廂，再點列車上的 + 把它接回。'
   ],({g,p,aria,btn,bar,render,round,setActions,setSound})=>{
     const d=[
-      {base:'A bird sings.',goal:['Start with when. Expand the train to say which bird and where. You may change its destination.','以時間開頭，擴句交代哪隻鳥和唱歌的地點。你可以改變列車目的地。'],cars:['At dawn,','the young bird','sings','in its nest','by the pond'],train:[1,0,2],siding:[3],stock:[4]},
-      {base:'Pip can hop. Pip can swim.',goal:['Use one subject and one can for both actions. Choose which adventure Pip does first.','用一個主詞和一個 can 合併兩個動作。你可以決定 Pip 先做什麼。'],cars:['Pip','can','hop','and','swim'],train:[1,0,2,4],siding:[3],stock:[]},
-      {base:'Sam packed a map. Sam packed a cup. Sam packed a rope.',goal:['Load all three things into one sentence, in any order. Separate the list with two commas and and.','把三件物品裝進同一句，順序由你決定。用兩個逗號和 and 連接。'],cars:['Sam packed','a map',',','a cup',',','and','a rope'],train:[0,1,3,6,5],siding:[2,4],stock:[]}
+      {base:'A fox paces.',goal:['It cannot keep still. Start with when and choose words that describe this fox. End at its den or the pond.','狐狸一直安靜不下來。用時間開頭，選出形容這隻狐狸的字詞，最後可以走到洞穴或池塘。'],cars:['At dawn,','the restless fox','paces','at its den','by the pond','the sleepy fox'],train:[5,0,2],siding:[3],stock:[1,4]},
+      {base:'Pip can look from hiding. Pip can get free.',goal:['Use one subject and one can. Choose the two actions in the field report. You may put either one first.','使用一個主詞和一個 can。選出符合報告的兩個動作，可以自行決定哪個在前。'],cars:['Pip','can','peek','and','escape','stare'],train:[1,0,2,5],siding:[3],stock:[4]},
+      {base:'Sam will brush the pony. Sam will put a cloth over its food. Sam will swap his hat for a map.',goal:['Pack Sam’s three plans in one sentence. Choose the verbs he needs, in any order, with two commas and and.','把 Sam 的三個計畫裝進同一句。選出符合描述的動詞，順序自由，用兩個逗號和 and 相連。'],cars:['Sam will','groom the pony',',','cover its food',',','and','trade his hat','snatch his hat'],train:[0,1,3,7,5],siding:[2,4],stock:[6]}
     ][round];
     const train=d.train.slice(),siding=d.siding.slice(),stock=d.stock.slice();let selected=null,dispatched=false;
     setSound(d.base);
     const sentence=()=>train.map(id=>d.cars[id]).join(' ').replace(/ ,/g,',')+'.';
     function valid(){
-      if(round===0)return /^At dawn, the young bird sings (in its nest|by the pond)\.$/.test(sentence());
-      if(round===1)return ['Pip can hop and swim.','Pip can swim and hop.'].includes(sentence());
-      return train.length===7&&/^Sam packed (a map|a cup|a rope), (a map|a cup|a rope), and (a map|a cup|a rope)\.$/.test(sentence());
+      if(round===0)return /^At dawn, the restless fox paces (at its den|by the pond)\.$/.test(sentence());
+      if(round===1)return ['Pip can peek and escape.','Pip can escape and peek.'].includes(sentence());
+      return train.length===7&&/^Sam will (groom the pony|cover its food|trade his hat), (groom the pony|cover its food|trade his hat), and (groom the pony|cover its food|trade his hat)\.$/.test(sentence());
     }
     function itinerary(){
-      if(round===0)return train.includes(4)?['🪺 → 🟢','Next stop: the pond.','下一站是池塘。']:['🟢 → 🪺','Next stop: the nest.','下一站是鳥巢。'];
-      if(round===1)return train.indexOf(2)<train.indexOf(4)?['🦘 → 🌊','First hop, then swim.','先跳，再游泳。']:['🌊 → 🦘','First swim, then hop.','先游泳，再跳。'];
-      return [train.filter(id=>[1,3,6].includes(id)).map(id=>({1:'🗺️',3:'🥤',6:'🪢'})[id]).join(' → '),'Unload in the order you packed.','依照裝車順序卸下物品。'];
+      if(round===0)return train.includes(4)?['🦊 → 🌊','Next stop: the pond.','下一站是池塘。']:['🦊 → 🕳️','Next stop: the den.','下一站是洞穴。'];
+      if(round===1)return train.indexOf(2)<train.indexOf(4)?['👀 → 🔓','First peek, then escape.','先探頭看，再逃脫。']:['🔓 → 👀','First escape, then peek.','先逃脫，再探頭看。'];
+      return [train.filter(id=>[1,3,6].includes(id)).map(id=>({1:'🪮',3:'🧺',6:'🤝'})[id]).join(' → '),'Sam follows the plan in the order you wrote.','Sam 依照你的順序完成計畫。'];
     }
     function paint(focus){
       const car=(id,act)=>btn(act,esc(d.cars[id]),id,'class="pr-wagon'+(d.cars[id]===','?' pr-comma':'')+'" lang="en"'+(act==='select'?' aria-pressed="'+(selected===id)+'"':''));
@@ -144,7 +144,7 @@
       if(act==='insert'&&selected!==null){const moved=selected;train.splice(n,0,moved);siding.splice(siding.indexOf(moved),1);selected=null;paint(['park',moved]);}
       if(act==='check'){
         if(valid()){dispatched=true;paint();g.win();}
-        else g.note(...[['Use the time car first. Add the bird, its action and one place.','先接時間，再接上鳥、動作和一個地點。'],['Name Pip once. Put can before both actions and and between them.','Pip 只出現一次。can 放在兩個動作之前，and 放在動作之間。'],['Put a comma after each of the first two items. The last item follows and.','前兩項物品後面需要逗號，最後一項前面放 and。']][round]);
+        else g.note(...[['Start with when. Check the kind of fox, its action and one place.','先接時間，再看看是哪種狐狸、牠的動作和一個地點。'],['Name Pip once. Check both actions against the report. Put and between them.','Pip 只出現一次。兩個動作都要符合報告，中間加上 and。'],['Match Sam’s three actions to the report. The first two need commas. The last follows and.','三個動作都要符合報告。前兩個後面要逗號，最後一個前面要加 and。']][round]);
       }
     });paint();
   });
@@ -155,9 +155,9 @@
     '探勘非目標格，數字代表相鄰的目標詞數量。選擇旗幟種類，再依詞義標記目標。'
   ],({g,p,aria,btn,bar,render,round,setActions,setSound})=>{
     const d=[
-      {s:'The fox carries a stick to the den.',targets:{1:0,4:1,7:2},types:[['Animal','動物','🐾'],['Thing','物品','📦'],['Place','地點','📍']],brief:['Map the animal, the thing it carries and its destination.','找出動物、牠攜帶的物品和目的地。']},
-      {s:'Mina and Leo visit Taipei by train.',targets:{0:0,2:0,4:1},types:[['Person’s name','人名','🧑'],['City name','城市名','🏙️']],brief:['Map the proper nouns. Mark the travelers and the city they visit.','找出專有名詞，區分旅客姓名和他們前往的城市。']},
-      {s:'The flock circles an oak. A herd crosses the meadow.',targets:{1:0,6:1},types:[['Bird group','鳥群','🐦'],['Grazing group','草食獸群','🦌']],brief:['Our lookout sees birds in the air and deer in the meadow. Tag each collective noun with its group.','觀察員看見空中的鳥和草地上的鹿。找出集合名詞並標記是哪種動物群。']}
+      {s:'The mammal carries a leaf to its habitat.',targets:{1:0,4:1,7:2},types:[['Animal','動物','🐾'],['Thing','物品','📦'],['Place','地點','📍']],brief:['Map the animal, the thing it carries and its destination.','找出動物、牠攜帶的物品和目的地。']},
+      {s:'Mina and Leo visit Taipei to study nature.',targets:{0:0,2:0,4:1,7:2},types:[['Person’s name','人名','🧑'],['City name','城市名','🏙️'],['Natural world','自然世界','🌱']],brief:['Map the travelers and their city as proper nouns. Give the common noun for the living and nonliving world its own flag.','用專有名詞旗標出旅客和城市，再用另一面旗找出表示天然萬物的普通名詞。']},
+      {s:'The flock circles its habitat. A herd guards its offspring.',targets:{1:0,6:1,4:2,9:3},types:[['Bird group','鳥群','🐦'],['Grazing group','草食獸群','🦌'],['Home','棲息地','🌳'],['Young','幼獸','🐾']],brief:['Tag the two collective nouns for the animal groups. Then mark where the birds live and who the deer protect.','用旗幟標出代表兩群動物的集合名詞，再找出鳥兒生活的地方和鹿群保護的對象。']}
     ][round],words=d.s.split(' '),flagged=new Map(),revealed=new Set();
     const ids=Object.keys(d.targets).map(Number),budget=round===0?3:2;
     let tool='survey',probesUsed=0;
@@ -201,22 +201,23 @@
   });
 
   game('plurals',['Plural Packing Line','複數包裝廠'],'📦',[
-    'Read both orders. Move goods between your two boxes and print a label for the number inside each one. Seal the shipment together.',
-    '閱讀兩張訂單，在兩箱間調整貨物數量，依箱內數量印出單複數標籤，再整批封箱。'
+    'Pack picture cards for two camps. Read each exhibit clue, load the ordered cards and print singular or plural labels for both boxes.',
+    '替兩個營地分裝圖卡。閱讀展品線索、依訂單分貨，並替兩箱印出正確的單複數標籤。'
   ],({g,p,btn,bar,render,board,round,setActions,setSound})=>{
     // Dock A and dock B share one finite supply.
     const orders=[
-      [['map','maps',2,1,'🗺️'],['cup','cups',1,2,'🥤']],
-      [['box','boxes',2,2,'📦'],['brush','brushes',1,2,'🖌️'],['kite','kites',3,1,'🪁']],
-      [['mouse','mice',1,2,'🐭'],['tooth','teeth',3,1,'🦷'],['child','children',2,3,'🧒']]
+      [['adult','adults',2,1,'🧑',['adult','offspring','habitat'],'Use the label for a fully grown person.','選出代表已長大成人的英文標籤。'],['cup','cups',1,2,'🥤']],
+      [['box','boxes',2,2,'📦'],['brush','brushes',1,2,'🖌️'],['mammal','mammals',3,1,'🐋',['habitat','story','mammal'],'Name this animal group. The mother feeds her young milk.','替這個動物類別命名。媽媽用乳汁餵寶寶。']],
+      [['mouse','mice',1,2,'🐭'],['offspring','offspring',3,1,'🐣',['offspring','adult','journey'],'Label the chicks by their relationship to their parents. This word stays the same for one or many.','從親鳥的角度命名這些雛鳥。這個字的單複數寫法相同。'],['child','children',2,3,'🧒']]
     ][round],packed=[];
-    let i=0,amount=[0,0],labels=['',''];
+    let i=0,amount=[0,0],labels=['',''],plates=[];
     function begin(){
-      const [one,,a,b]=orders[i];amount=[0,a+b];labels=[one,one];setSound(one);paint();
+      const [one,,a,b,,choices,clue]=orders[i];amount=[0,a+b];plates=choices?g.shuffle(choices):[];labels=plates.length?['','']:[one,one];setSound(clue||one);paint();
     }
     function paint(focus){
-      const [one,,a,b,icon]=orders[i],jobs=[['Hill camp','山丘營地',a],['Lake camp','湖畔營地',b]];
-      render(bar(...[['Make a label for one or many.','依數量決定使用單數或複數。'],['Decide which shipments need -s or -es.','判斷各箱的標籤該加 -s 還是 -es。'],['Write the special plural for a box with more than one.','一箱有多個時，請自行改寫成不規則複數。']][round],one,true)+
+      const [one,,a,b,icon,,clue,clueZh]=orders[i],jobs=[['Hill camp','山丘營地',a],['Lake camp','湖畔營地',b]];
+      render(bar(...[['Make a label for one or many.','依數量決定使用單數或複數。'],['Decide which shipments need -s or -es.','判斷各箱的標籤該加 -s 還是 -es。'],['Write the special plural for a box with more than one.','一箱有多個時，請自行改寫成不規則複數。']][round],plates.length?'':one,true)+
+        (plates.length?'<div class="pr-print-tray"><b>'+p(clue,clueZh)+'</b><div class="pr-toolbar">'+plates.map((v,j)=>btn('plate',esc(v),j,'lang="en"')).join('')+'</div></div>':'')+
         '<form class="pr-label-form pr-factory-form"><div class="pr-docks">'+jobs.map(([en,zh,requested],n)=>{
           const stock=Array.from({length:amount[n]},()=>icon).join('');
           return '<section class="pr-dock"><h3>'+p(en,zh)+'</h3><p>'+p('Order: '+requested,'訂單需求：'+requested)+'</p><div class="pr-cargo"><span aria-hidden="true">'+stock+'</span><b>'+amount[n]+'</b></div>'+
@@ -228,9 +229,10 @@
     }
     g.on(board,'input',e=>{if(e.target.matches('input[data-press="entry"]'))labels[+e.target.dataset.i]=e.target.value;});
     setActions((act,id)=>{
+      if(act==='plate'){labels=[plates[+id],plates[+id]];paint();}
       if(act==='transfer'){const from=+id;if(!amount[from])return;amount[from]--;amount[1-from]++;paint(amount[from]?['transfer',from]:['transfer',1-from]);}
       if(act==='suffix'){const [n,s]=id.split('-');labels[n]=labels[n].trim()+s;paint();}
-      if(act==='reset'){labels[+id]=orders[i][0];paint(['entry',id]);board.querySelector('input[data-i="'+id+'"]').select();}
+      if(act==='reset'){labels[+id]=plates.length?'':orders[i][0];paint(['entry',id]);board.querySelector('input[data-i="'+id+'"]').select();}
     });
     g.on(board,'submit',e=>{
       e.preventDefault();if(!g.alive())return;
@@ -239,6 +241,7 @@
       for(let n=0;n<2;n++){
         const input=board.querySelector('input[data-i="'+n+'"]'),answer=amount[n]===1?one:many;
         if(input.value.trim().toLowerCase()!==answer){
+          if(plates.some(w=>w!==one&&(input.value.toLowerCase().startsWith(w)||!input.value.trim()))){g.note('Read the exhibit clue. Choose a printing plate for what the picture means, then adjust each label for its box.','再讀展品線索。找出符合圖片意思的印版，再依每箱數量修改標籤。');input.focus();input.select();return;}
           const hint=amount[n]===1?['There is just one in this box. Use the sample word.','這箱只有一個，請使用樣品的單數名稱。']:round===2?['This box needs a special plural. Change the spelling of the sample word.','這箱需要不規則複數，請改寫樣品單字。']:many===one+'es'?['This box needs a plural ending in -es. Check the whole label.','這箱需要加 -es 的複數，請檢查整個標籤。']:['This box needs a plural ending in -s. Check the whole label.','這箱需要加 -s 的複數，請檢查整個標籤。'];
           g.note(...hint);input.focus();input.select();return;
         }
@@ -250,50 +253,94 @@
   });
 
   game('signs',['City Sign Crew','路牌修復隊'],'🪧',[
-    'Fix the capital letters and hang the sign. Then use your repaired sign to steer the cart at each fork.',
-    '點選單字修復字首大小寫並掛起路牌，再照路牌內容，在每個岔口為小車帶路。'
-  ],({g,p,aria,btn,bar,render,round,setActions,setSound})=>{
-    const d=[
-      {words:'meet lina at the gate.'.split(' '),before:[0,4],after:[0,1],brief:['Lina is a person. The gate is an ordinary place.','Lina 是人名，gate 是一般地點。']},
-      {words:'take elm street to the old library.'.split(' '),before:[0,5,6],after:[0,1,2],brief:['The street is named for an elm tree. The old library has no name on this sign.','這條街以榆樹命名，老圖書館在路牌上沒有專屬名稱。']},
-      {words:'on friday, maya will visit blue lake with mr. sol.'.split(' '),before:[2,4,5,7],after:[0,1,2,5,6,8,9],brief:['This sign names a weekday, two people and a lake called Blue Lake. Remember the title before a name.','這面告示有星期、兩個人名和湖名 Blue Lake；人名前面的稱謂也要檢查。']}
-    ][round],upper=new Set(d.before);
-    const routes=[
-      [{prompt:['Where do you meet?','在哪裡見面？'],exits:[['🌉','bridge'],['🚪','gate']],right:1},{prompt:['Who is waiting?','誰在等你？'],exits:[['🧑','Lina'],['🧒','Leo']],right:0}],
-      [{prompt:['Which street does the sign name?','路牌上是哪條街？'],exits:[['🌳','Oak Street'],['🌿','Elm Street']],right:1},{prompt:['Which building do you visit?','前往哪棟建築？'],exits:[['📚','old library'],['🏫','old school']],right:0}],
-      [{prompt:['Choose a day for the trip.','選擇出發日。'],exits:[['📅','Friday'],['📅','Sunday']],right:0},{prompt:['Which lake is named on the sign?','路牌上寫的是哪座湖？'],exits:[['🏞️','Lake Blue'],['🌊','Blue Lake']],right:1},{prompt:['Who will meet Maya?','誰將和 Maya 見面？'],exits:[['🧑','Mr. Sol'],['🧔','Mr. Song']],right:0}]
-    ][round],trail=[];
-    let driving=false,wrongExit=null;
-    const caseWord=(w,up)=>(up?w[0].toUpperCase():w[0])+w.slice(1);
-    const sign=()=>d.words.map((w,i)=>caseWord(w,upper.has(i))).join(' ');
-    setSound(d.words.map((w,i)=>caseWord(w,d.after.includes(i))).join(' '));
-    function paint(focus){
-      const fork=routes[trail.length];
-      const board=driving?'<div class="pr-posted" lang="en">'+esc(sign())+'</div>':d.words.map((w,i)=>{
-        const letter=caseWord(w,upper.has(i))[0];
-        return btn('word','<b>'+esc(letter)+'</b>'+esc(w.slice(1)),i,'lang="en" aria-pressed="'+upper.has(i)+'" aria-label="'+aria(caseWord(w,upper.has(i))+', first letter '+(upper.has(i)?'uppercase':'lowercase'),caseWord(w,upper.has(i))+'，開頭'+(upper.has(i)?'大寫':'小寫'))+'"');
+    'Repair the sign. Drive one square at a time and number the work stops in order. Send the cart when its route follows the sign.',
+    '先修好路牌，再逐格開車，依序替工作站編號。路線符合路牌指示時就能發車。'
+  ],({g,p,aria,btn,bar,render,board,round,setActions,setSound})=>{
+    const dispatch=[
+      {sign:'At Fern Pond, Mina will peek at a chick.',flips:[0,2,3,5,8],districts:['Fern Pond','Twin Pond'],
+       brief:['The two ponds have the same equipment. Check the place and what Mina plans to do.','兩個池塘的設備相同。注意 Mina 要去的地點，以及她打算做什麼。'],
+       stations:[['🔭','Bench for a long watch'],['🪟','Screen with a tiny hole'],['🎨','Painting table']],
+       jobs:[[0,1,'Mina took a quick look from behind the screen.','Mina 從觀察板後面迅速看了一眼。']]},
+      {sign:'At Ash Farm, groom the pony. At Elm Farm, cover the basket.',flips:[0,1,3,5,7,8,9],districts:['Ash Farm','Elm Farm'],
+       brief:['Both farms have a pony and a basket. Your cart must do the right job at each farm.','兩座農場都有小馬和籃子。小車要到指定的農場完成各自的工作。'],
+       stations:[['🪮','Pony and brush'],['🥕','Pony and feed'],['🧺','Basket and blanket']],
+       jobs:[[0,0,'The brush cleaned the pony’s coat.','刷子把小馬的毛梳乾淨了。'],[1,2,'The blanket kept the basket dry.','毯子蓋住籃子，裡面沒有淋濕。']]},
+      {sign:'On Friday, Ms. Lin will trade her map at Pine Port. At Reed Port, she will cover the bell and help a fox escape.',flips:[0,1,2,4,5,9,12,14,19,21],districts:['Pine Port','Reed Port'],
+       brief:['Your cart starts with one map. Plan how to get a bell, keep it dry and help a trapped fox.','小車出發時有一張地圖。規劃如何取得鈴鐺、讓它保持乾燥，並幫助受困的狐狸。'],
+       stations:[['🔑','Latch on a cage'],['🧺','Basket and cloth'],['🔔','Map-for-bell stall']],
+       jobs:[[0,2,'You gave a map and got a bell.','你用地圖換到鈴鐺。'],[1,1,'The cloth kept the bell dry.','布蓋住鈴鐺，讓鈴鐺保持乾燥。'],[1,0,'You lifted the latch. The fox ran free.','你打開門閂，狐狸跑出去了。']]}
+    ][round];
+    const words=dispatch.sign.split(' '),names=words.map(w=>w[0]===w[0].toUpperCase()),upper=names.map((v,i)=>dispatch.flips.includes(i)?!v:v);
+    const layout=Array(9).fill(null);
+    g.shuffle([0,1]).forEach((district,row)=>{
+      g.shuffle([0,1,2]).forEach((station,column)=>{layout[row*6+column]={district,station};});
+    });
+    let planning=false,position=4,rejected=null,delivered=false;
+    const stops=[];
+    const caseWord=(w,up)=>(up?w[0].toUpperCase():w[0].toLowerCase())+w.slice(1);
+    const adjacent=(a,b)=>Math.abs(a%3-b%3)+Math.abs(Math.floor(a/3)-Math.floor(b/3))===1;
+    const stationName=i=>layout[i]?dispatch.districts[layout[i].district]+' · '+dispatch.stations[layout[i].station][1]:'Road';
+    const currentSign=()=>words.map((w,i)=>caseWord(w,upper[i])).join(' ');
+    setSound(dispatch.sign);
+    function map(){
+      const rows=[0,1,2].map(row=>{
+        const title=row===1?p('Town road','鎮上街道'):'<span lang="en">'+esc(dispatch.districts[layout[row*3].district])+'</span>';
+        return '<div class="pr-town-row '+(row===1?'town-road':'town-block')+'"><b>'+title+'</b><div class="pr-town-cells">'+[0,1,2].map(column=>{
+          const i=row*3+column,site=layout[i],here=i===position,order=stops.indexOf(i),tile=site?dispatch.stations[site.station]:null;
+          const label=here?['Cart here. ','小車位置。']:['',''];
+          const cell=tile?'<span aria-hidden="true">'+tile[0]+'</span><span lang="en">'+esc(tile[1])+'</span>':here?'<span class="pr-cart-main" aria-hidden="true">🛒</span>':'<span aria-hidden="true">┄ ┄</span>';
+          return btn('drive',cell+(here&&tile?'<i aria-hidden="true">🛒</i>':'')+(order>=0?'<em>'+String(order+1)+'</em>':''),i,'class="pr-town-cell"'+(here?' aria-current="location"':'')+' aria-label="'+aria(label[0]+stationName(i),label[1]+stationName(i))+'"'+(!here&&!adjacent(position,i)?' disabled':''));
+        }).join('')+'</div></div>';
       }).join('');
-      const track='<div class="pr-map-path"><span>🛒</span>'+trail.map(v=>'<span>→ '+esc(v[0])+' '+esc(v[1])+'</span>').join('')+(wrongExit?'<span class="pr-dead" lang="en">↘ '+esc(wrongExit[1])+'</span>':'')+'</div>';
-      render(bar(...d.brief,'',true)+'<div class="pr-sign-scene"><div class="pr-street-sign">'+board+'</div><div class="pr-posts" aria-hidden="true"></div></div>'+
-        (driving?(track+(wrongExit?'<div class="pr-fork"><b>'+p('That route leads away from the place on your sign.','這條路會離開路牌指示的目的地。')+'</b>'+btn('back',p('Turn back to the fork','掉頭回岔口'))+'</div>':
-          fork?'<div class="pr-fork"><b>'+p(...fork.prompt)+'</b><div class="pr-toolbar">'+fork.exits.map(([icon,name],i)=>btn('exit',icon+' <span lang="en">'+esc(name)+'</span>',i)).join('')+'</div></div>':'<div class="pr-receipts"><span>'+p('Cart arrived!','小車抵達！')+'</span></div>')):'<div class="pr-foot">'+btn('check',p('Hang sign','掛上路牌'),'','class="pr-primary"')+'</div>'),focus);
+      return '<div class="pr-town">'+rows+'</div>';
     }
+    function paint(focus){
+      const type=planning?'<div class="pr-posted" lang="en">'+esc(currentSign())+'</div>':words.map((w,i)=>{
+        const shown=caseWord(w,upper[i]);
+        return btn('word','<b>'+esc(shown[0])+'</b>'+esc(shown.slice(1)),i,'lang="en" aria-pressed="'+upper[i]+'" aria-label="'+aria(shown+', first letter '+(upper[i]?'uppercase':'lowercase'),shown+'，開頭'+(upper[i]?'大寫':'小寫'))+'"');
+      }).join('');
+      const header=bar(...dispatch.brief,'',true)+'<div class="pr-sign-scene"><div class="pr-street-sign">'+type+'</div><div class="pr-posts" aria-hidden="true"></div></div>';
+      if(!planning){render(header+'<div class="pr-foot">'+btn('check',p('Post repaired sign','掛上修好的路牌'),'','class="pr-primary"')+'</div>',focus);return;}
+      const route='<div class="pr-run-list"><strong>'+p('Work stops','工作站順序')+' · '+stops.length+'/'+dispatch.jobs.length+'</strong>'+
+        stops.map((at,n)=>btn('revise',(n+1)+' · <span lang="en">'+esc(stationName(at))+'</span> ↶',n,'class="'+(rejected===n?'pr-route-wrong':'')+'" aria-label="'+aria('Revise route from stop '+(n+1)+': '+stationName(at),'從第 '+(n+1)+' 站開始修改：'+stationName(at))+'"')).join('')+'</div>';
+      const mayMark=layout[position]&&!stops.includes(position)&&stops.length<dispatch.jobs.length;
+      const receipt=delivered?'<div class="pr-journey-done">'+dispatch.jobs.map((j,i)=>'<div>✓ '+(i+1)+'. '+p(j[2],j[3])+'</div>').join('')+'</div>':'';
+      render(header+map()+route+receipt+'<div class="pr-foot">'+btn('mark',p('Mark this stop','標記本站'),'',
+        mayMark?'':'disabled')+btn('send',p('Send cart','派車出發'),'','class="pr-primary"'+(stops.length===dispatch.jobs.length?'':' disabled'))+'</div>',focus);
+    }
+    function move(next){
+      if(!planning||!Number.isInteger(next)||next<0||next>8||!adjacent(position,next))return;
+      position=next;paint(['drive',position]);
+    }
+    g.on(board,'keydown',event=>{
+      if(!planning||!g.alive()||!event.target.closest('.pr-town'))return;
+      const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-3,ArrowDown:3}[event.key];
+      if(delta){event.preventDefault();move(position+delta);}
+    });
     setActions((act,id)=>{
-      if(act==='word'&&!driving){const n=+id;if(upper.has(n))upper.delete(n);else upper.add(n);paint();}
-      if(act==='check'&&!driving){
-        if(upper.size===d.after.length&&d.after.every(i=>upper.has(i))){driving=true;paint(['exit',0]);}
-        else{
-          const word=d.words.find((_,i)=>upper.has(i)!==d.after.includes(i)),i=d.words.indexOf(word);
-          if(d.after.includes(i))g.note('Check “'+word+'”. A sentence beginning, a title or part of a name needs a capital here.','請檢查「'+word+'」。這裡是句首、稱謂或名稱的一部分，需要大寫。');
-          else g.note('Check “'+caseWord(word,true)+'”. A capital would make this ordinary word look like a name.','請檢查「'+caseWord(word,true)+'」。這是一般用詞，大寫會讓人誤以為是名稱。');
-        }
+      const n=Number(id);
+      if(act==='word'&&!planning){upper[n]=!upper[n];paint();return;}
+      if(act==='check'&&!planning){
+        if(upper.every((v,i)=>v===names[i])){planning=true;paint(['drive',position]);return;}
+        g.note('Check the start of each sentence and every part of a name. Everyday actions and things use lowercase.','檢查句首，以及姓名、地名的每一部分。一般動作和事物要用小寫。');return;
       }
-      if(act==='exit'&&driving&&!wrongExit){
-        const r=routes[trail.length],choice=r.exits[+id];
-        if(+id!==r.right){wrongExit=choice;paint(['back','']);return;}
-        trail.push(choice);paint(['exit',0]);if(trail.length===routes.length)g.win();
+      if(!planning)return;
+      if(act==='drive'){move(n);return;}
+      if(act==='mark'&&layout[position]&&!stops.includes(position)&&stops.length<dispatch.jobs.length){
+        stops.push(position);rejected=null;paint(stops.length===dispatch.jobs.length?['send','']:['drive',position]);return;
       }
-      if(act==='back'&&wrongExit){wrongExit=null;paint(['exit',0]);}
+      if(act==='revise'&&n>=0&&n<stops.length){
+        position=stops[n];stops.splice(n);rejected=null;paint(['drive',position]);return;
+      }
+      if(act==='send'&&stops.length===dispatch.jobs.length){
+        const bad=stops.findIndex((at,i)=>layout[at].district!==dispatch.jobs[i][0]||layout[at].station!==dispatch.jobs[i][1]);
+        if(bad<0){delivered=true;paint();g.win();return;}
+        rejected=bad;
+        const loc=layout[stops[bad]],town=dispatch.districts[loc.district],site=dispatch.stations[loc.station][1];
+        if(loc.district!==dispatch.jobs[bad][0])g.note('Stop '+(bad+1)+' is in '+town+'. Check the place name for this job, then revise the stop.','第 '+(bad+1)+' 站在 '+town+'。讀路牌上這項工作指定的地名，再修改停靠站。');
+        else g.note('Stop '+(bad+1)+' has '+site.toLowerCase()+'. Can that equipment do the action on the sign? Revise the stop.','第 '+(bad+1)+' 站的設備是 '+site+'。這個設備能完成路牌上的動作嗎？請修改本站。');
+        paint(['revise',bad]);
+      }
     });paint();
   });
 
@@ -302,9 +349,9 @@
     '讀線索，在認領板上替每件物品標上主人和所有格。可以更改推理結果，全數配對後再開櫃歸還。'
   ],({g,p,aria,btn,render,round,setActions,setSound})=>{
     const d=[
-      {owners:['Lina','Omar'],items:[['book','📘',0,'’s'],['cap','🧢',1,'’s']],clues:[['Lina lost something she reads.','Lina 遺失的是可以閱讀的物品。'],['Omar lost something he wears.','Omar 遺失的是可以穿戴的物品。']]},
-      {owners:['the scouts','the pilot','Lina'],items:[['map','🗺️',1,'’s'],['bell','🔔',0,'’'],['cap','🧢',2,'’s']],clues:[['Only the scouts share an item.','只有童軍們共用一件物品。'],['The shared item rings.','共用的物品會發出鈴聲。'],['The pilot did not lose the cap.','飛行員沒有遺失帽子。']]},
-      {owners:['the children','the twins','Mia','the ranger'],items:[['compass','🧭',1,'’'],['scarf','🧣',2,'’s'],['book','📕',0,'’s'],['key','🗝️',3,'’s']],clues:[['The children and the twins lost the two things you can read: a compass and a book.','孩子們和雙胞胎遺失的是兩樣可以閱讀的東西：指南針和書。'],['The children do not need to know which way is north.','孩子們不需要知道哪個方向是北。'],['Mia did not lose anything made of metal.','Mia 沒有遺失金屬製的物品。']]}
+      {owners:['Lina','Omar'],items:[['story','📘',0,'’s'],['cap','🧢',1,'’s']],clues:[['Lina wants to tell the tale she wrote.','Lina 想講述她寫的那篇故事。'],['Omar wants to cover his head.','Omar 想把頭遮起來。']]},
+      {owners:['the scouts','the pilot','Lina'],items:[['map','🗺️',1,'’s'],['bell','🔔',0,'’'],['map case','🗂️',2,'’s']],clues:[['Only the scouts share an item.','只有童軍們共用一件物品。'],['The shared item rings.','共用的物品會發出鈴聲。'],['The pilot lost what you read on a journey, not what keeps it dry.','飛行員遺失的是旅行時要讀的東西；讓它保持乾燥的是另一件物品。']]},
+      {owners:['the children','the twins','Mia','the ranger'],items:[['compass','🧭',1,'’'],['scarf','🧣',2,'’s'],['book','📕',0,'’s'],['key','🗝️',3,'’s']],clues:[['The children and the twins lost the two things you can read: a compass and a book.','孩子們和雙胞胎遺失的是兩樣可以閱讀的東西：指南針和書。'],['The children do not need to know which way is north.','孩子們不需要知道哪個方向是北。'],['Mia lost something to cover her neck.','Mia 遺失的是可以圍住脖子的東西。']]}
     ][round],rack=g.shuffle(d.items.map((_,i)=>i)),filed=new Map();
     let item=null,owner=null,ending=null,closed=false;
     setSound(d.clues.map(r=>r[0]).join(' '));

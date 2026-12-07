@@ -71,3 +71,22 @@
 .pr-posted{color:#fff7d9;padding:.25em}.pr-fork{display:grid;justify-items:start;gap:8px;padding:8px 10px;border-left:3px solid #91a994}
 .pr-item small{border-radius:4px;background:#f0e8ca;font-size:.86rem;width:100%}
 @media(max-width:400px){.press-board .pr-dock button{font-size:.9rem;padding-inline:6px}.pr-dock .pr-toolbar{gap:3px}.pr-railtrack{gap:3px}}
+.press-board .pr-print-tray{display:grid;gap:8px;padding:10px 12px;background:#fff5d5;border:1px dashed #ac9362;border-radius:8px}
+.pr-town{display:grid;gap:4px;padding:9px;border:2px solid #769b85;border-radius:12px;background:#e5ebd9}
+.pr-town-row{display:grid;grid-template-columns:minmax(68px,18%) 1fr;align-items:stretch;gap:7px;padding:4px;border-radius:6px}
+.pr-town-row>b{display:grid;align-content:center;line-height:1.2;font-size:clamp(.82rem,2.3vw,1rem);padding-left:3px}
+.town-road{background:#bfc8bc}.town-block{background:#eff4df}
+.pr-town-cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.press-board .pr-town-cell{position:relative;min-width:0;min-height:64px;display:grid;align-content:center;justify-items:center;gap:3px;padding:5px;font-size:clamp(.79rem,2.1vw,.98rem);line-height:1.15}
+.pr-town-cell>span:first-child{font-size:1.25rem;line-height:1}
+.press-board .pr-town-cell:disabled{opacity:.85;background:#f1f1e5;color:#43554b;border-style:dashed;box-shadow:none}
+.press-board .pr-town-cell[aria-current=location]{outline:2px solid #256d57;outline-offset:-2px;background:#e0f4d8}
+.pr-town-cell i,.pr-town-cell em{position:absolute;top:-4px;right:-3px;background:#fff8cf;color:#244e40;border:1px solid #baa978;border-radius:50%;min-width:19px;padding:1px;font:normal .83rem/1.25 sans-serif}
+.pr-town-cell em{right:auto;left:-3px;background:#385f55;color:white;border-color:#385f55}
+.pr-run-list{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.press-board .pr-run-list button{font-size:.84rem;min-height:40px;text-align:left}
+.press-board .pr-run-list .pr-route-wrong{border-color:#b8733b;background:#fff0d7}
+.pr-journey-done{display:grid;gap:5px;border:1px solid #98b59a;border-radius:7px;padding:8px;background:#edf5dc}
+@media(max-width:440px){.pr-town{padding:4px}.pr-town-row{grid-template-columns:1fr;gap:4px}.pr-town-cells{gap:4px}.pr-town-row>b{font-size:.78rem}.press-board .pr-town-cell{min-height:59px}}
+.press-board .pr-town-cell>.pr-cart-main{font-size:1.85rem}
+.pr-town-cell i{min-width:24px;min-height:24px;font-size:1rem;background:#ffe69f;color:#293f39}

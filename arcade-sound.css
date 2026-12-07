@@ -118,3 +118,12 @@
 .sa-mix-step.lit{background:#ffe4a9;border-color:#a27a29}.sa-mix-step small{font-family:var(--mono,monospace);font-weight:bold}
 .sa-board .sa-mix-step button{min-width:0;padding:5px 1px;font-size:.85rem}
 .sa-board .sa-mix-step [aria-pressed=true]{background:#d7af75}
+.sa-runway .sa-focus>strong{color:#fff4c9}
+.sa-runway .sa-focus{border-color:#766f8f}
+.sa-runlane .sa-run-note{line-height:1.35}
+.sa-customer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;padding:10px 13px;border:1px solid #c0a67b;border-radius:9px;background:#fff4d5}
+.sa-customer strong{grid-column:1}.sa-customer>span{grid-column:1}.sa-customer button{grid-column:2;grid-row:1/3}
+.sa-cueorder{display:block;font-size:1.1em;margin-top:.35em}
+.sa-loop .sa-transcript small{display:block;font-size:.85em;margin-top:.55em}
+.sa-board .sa-telegraph{background:#795d2e;color:white;touch-action:none;user-select:none}
+.sa-telegraph:active{box-shadow:inset 0 3px 5px #342f2b}

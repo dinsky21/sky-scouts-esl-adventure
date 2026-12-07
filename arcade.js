@@ -32,7 +32,8 @@
     const grid=parent.querySelector('.arc-grid');
     function render(area){
       grid.innerHTML=list.filter(item=>area==='all'||item.area===area).map(item=>{
-        const saved=Sky.arcadeRead(item.id);
+        const record=Sky.arcadeRead(item.id);
+        const saved=(item.wordPractice||item.wordPool)&&!record?.practice?null:record;
         return '<a data-cover="'+item.id+'" class="arc-card cat-'+item.area+'" href="'+(item.href||'#game/'+item.id)+'"><span class="arc-cover" aria-hidden="true"><i>'+item.icon+'</i></span><span class="arc-card-title">'+pair(...item.title)+'</span>'+ (saved?.index>0&&saved.index<3?'<span class="arc-check">'+saved.index+' / 3</span>':saved?.clears?'<span class="arc-check" aria-label="'+Guide.label('Cleared','已完成')+'">✓</span>':'')+'</a>';
       }).join('');
     }
