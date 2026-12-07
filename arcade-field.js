@@ -20,7 +20,7 @@
       let input=()=>{}, speech='',done=false;
       g.on(board,'click',e=>{
         const b=e.target.closest('button[data-act]'); if(!b || !board.contains(b)||done||!g.alive())return;
-        if(b.dataset.act==='hear'){g.speak(speech);return;}
+        if(b.dataset.act==='hear'){Promise.resolve(g.speak(speech)).then(played=>{if(played===false && g.alive())g.note('Read the clue on the card. English audio is unavailable on this device.','請閱讀卡片上的線索。這台裝置目前無法播放英文語音。');});return;}
         input(b.dataset.act,b.dataset.i);
       });
       function finish(){if(!done&&g.alive()){done=true;g.win();}}
@@ -33,7 +33,7 @@
   add('field-grid',['Map Courier','方格地圖郵差'],'🗺️',
     ['Plan a route on the grid, then send the courier.','排好方格路線，再派出郵差。'],
     ({g,board,round,text,em,head,button,render,finish,note,listen,onInput})=>{
-      const levels=[{start:[0,3],end:[2,1],water:[4,5,9,15]}, {start:[3,3],end:[0,1],water:[6,10,12,2]}, {start:[0,0],end:[3,2],water:[1,5,9,14]}];
+      const levels=[{start:[0,3],end:[2,1],water:[4,5,9,15]}, {start:[3,3],end:[0,1],water:[6,10,12,2]}, {start:[0,0],end:[3,2],water:[1,5,9,10]}];
       const s=levels[round],coord=(x,y)=>'ABCD'[x]+String(y+1),target=coord(...s.end);
       let pos=[...s.start],queue=[],active=false,index=0,elapsed=0;
       const task='Deliver the letter to '+target+'. Stay on land.';
@@ -94,10 +94,11 @@
         [1903,'🛩️','The Wright brothers made a powered, controlled airplane flight in 1903. Set the year to see it.','萊特兄弟在 1903 年完成有動力、可控制的飛行。調到那一年去看看。','Orville and Wilbur Wright','奧維爾與威爾伯．萊特'],
         [1921,'👩🏾‍✈️','In 1921 Bessie Coleman earned a pilot license in France. Find her year in the archive.','貝西．科爾曼於 1921 年在法國取得飛行執照。找到這一年的檔案。','Bessie Coleman','貝西．科爾曼'],
         [1898,'🔬','Marie and Pierre Curie announced the discovery of radium in 1898. Find that year.','瑪麗與皮耶．居禮在 1898 年宣布發現鐳。找到那一年的資料。','Marie and Pierre Curie','瑪麗與皮耶．居禮']];
-      const [target,icon,en,zh,name,nzh]=events[round];let year=[1911,1909,1906][round];listen(en);
-      function draw(){render(head('🎞️',en,zh)+'<div class="fld-archive"><div class="fld-portrait">'+em(icon)+'</div><div><small>'+text('Archive reel','歷史膠卷')+'</small><h3>'+text(name,nzh)+'</h3><output>'+year+'</output></div></div>'+
+      const [target,icon,en,zh,name,nzh]=events[round];let year=[1911,1909,1906][round],projected=false;listen(en);
+      const endings=[['🛩️','The Flyer lifts off at Kitty Hawk.','飛行者一號在基蒂霍克一帶升空。'],['🪪','Coleman earns her pilot license.','科爾曼取得飛行執照。'],['⚗️','The Curies announce a new element.','居禮夫婦宣布發現新元素。']];
+      function draw(){render(head('🎞️',en,zh)+'<div class="fld-archive"><div class="fld-portrait">'+em(projected?endings[round][0]:icon)+'</div><div><small>'+text('Archive reel','歷史膠卷')+'</small><h3>'+text(name,nzh)+'</h3><output>'+year+'</output></div></div>'+(projected?'<div class="fld-projected">'+em(endings[round][0])+text(...endings[round].slice(1))+'</div>':'')+
         '<label class="fld-slider">'+text('Set the year','設定年份')+'<input type="range" data-act="year" min="1895" max="1925" value="'+year+'"></label><div class="fld-controls">'+[-5,-1,1,5].map(n=>button('step',(n>0?'+':'')+n,n)).join('')+button('project',text('Project scene','放映畫面'))+'</div>');}
-      onInput((a,i)=>{if(a==='step'){year=Math.min(1925,Math.max(1895,year+(+i)));draw();}if(a==='project'){if(year===target)finish();else if(year<target)note('Too early. Turn forward in time.','太早了，把年份往後調。');else note('Too late. Turn back in time.','太晚了，把年份往前調。');}});
+      onInput((a,i)=>{if(a==='step'){year=Math.min(1925,Math.max(1895,year+(+i)));draw();}if(a==='project'){if(year===target){projected=true;draw();finish();}else if(year<target)note('Too early. Turn forward in time.','太早了，把年份往後調。');else note('Too late. Turn back in time.','太晚了，把年份往前調。');}});
       g.on(board,'input',e=>{if(e.target.dataset.act==='year'){year=Number(e.target.value);board.querySelector('output').textContent=year;}});draw();
     });
 

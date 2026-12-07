@@ -54,6 +54,10 @@
       quiz.append(stamp,q,clue,sound,choices,feedback);root.append(quiz);
       choices.querySelector('button')?.focus({preventScroll:true});
     }
+    if(!reverse)tools.append(button('Hear word clue','聽單字線索',()=>{
+      g.speak(g.word.definition);
+      status(g.word.definition,'單字線索：'+g.word.zh);
+    },'ap-radio'));
     return {root,board,tools,info,button,status,solved};
   }
   function grid(board,cols,style=''){
@@ -115,7 +119,7 @@
       ['########','#@  # B#','# # #  #','# # D ##','#  ##  #','## k#  #','########'],
       ['########','#@ #  B#','#  # # #','## D   #','#  ### #','# k#   #','########']
     ];
-    const map=maps[variant(g)],cols=map[0].length,flat=map.join('');let player,hasKey,opened,steps;
+    const map=maps[variant(g)],cols=map[0].length,flat=map.join('');let player,hasKey,opened;
     function draw(){
       grid(p.board,cols,'ap-maze');[...flat].forEach((ch,i)=>{
         const d=dirs.findIndex(([r,c])=>i===player+r*cols+c&&Math.abs(i%cols-player%cols)<=1);
@@ -126,13 +130,13 @@
     function move(d){const i=player+dirs[d][0]*cols+dirs[d][1],c=flat[i];if(!c||c==='#')return;
       if(c==='D'&&!hasKey){p.status('Locked! Find the brass key.','門鎖住了！先找到黃銅鑰匙。');return;}
       if(c==='B'&&(!hasKey||!opened)){p.status('Visit the blue gate with the brass key first.','請先帶鑰匙通過藍門。');return;}
-      player=i;steps++;if(c==='k')hasKey=true;if(c==='D')opened=true;
+      player=i;if(c==='k')hasKey=true;if(c==='D')opened=true;
       if(c==='B'){p.solved();return;}draw();
       if(opened)p.status('Gate open. Find the lighthouse.','門已經打開，去找燈塔！');
       else if(hasKey)p.status('Key collected! Head for the blue gate.','拿到鑰匙了！去找藍色大門。');
       else p.status('Look for the brass key.','找找黃銅鑰匙。');
     }
-    function reset(){player=flat.indexOf('@');hasKey=false;opened=false;steps=0;draw();p.status('Find the key.','先拿鑰匙。');}
+    function reset(){player=flat.indexOf('@');hasKey=false;opened=false;draw();p.status('Find the key.','先拿鑰匙。');}
     arrowPad(g,p,move);p.tools.append(p.button('Reset','重來',reset));reset();
   }
   const artCache=new Map();
@@ -219,10 +223,10 @@
     const p=puzzle(g,'mirror-beam','Tap a mirror to flip its slope. A beam turns at each mirror and stops at a rock. Guide it to the glowing crystal.','點鏡子改變斜面。光遇到鏡子會轉彎，碰到岩石會停止。請讓光照到水晶。');
     const cfg=[
       {source:15,target:9,d:1,mirrors:[[17,1],[7,1]],rock:[18,10,2,11]},
-      {source:20,target:1,d:1,mirrors:[[23,1],[13,0],[11,0]],rock:[24,18+1,15,3]},
+      {source:20,target:1,d:1,mirrors:[[23,1],[13,0],[11,0]],rock:[24,19,15,3]},
       {source:0,target:7,d:1,mirrors:[[3,0],[18,1],[16,0],[6,1]],rock:[4,14,21,10]}
     ][variant(g)];
-    const solution=new Map(cfg.mirrors);let mirrors;
+    let mirrors;
     function reset(){mirrors=new Map(cfg.mirrors.map(([i,v])=>[i,1-v]));draw();}
     function beam(){
       const edges=Array(25).fill(0),touched=new Set(),guards=new Set();let i=cfg.source,d=cfg.d;
@@ -283,9 +287,9 @@
   function startBridges(g){
     const p=puzzle(g,'island-bridges','Tap two islands in a straight line to cycle through one, two, or no bridges. Match each number and connect the whole map. Bridges cannot cross.','點同列或同行的兩座島，切換一座橋、兩座橋或拆除。每座島的橋數須剛好符合數字，所有小島要相通，橋不能交叉。');
     const maps=[
-      {points:[[0,0],[4,0],[0,4],[4,4]],links:[[0,1,1],[0,2,2],[1,3,1],[2,3,1]]},
-      {points:[[0,0],[2,0],[4,0],[0,4],[2,4],[4,4]],links:[[0,1,1],[1,2,2],[0,3,1],[1,4,1],[2,5,1],[3,4,1],[4,5,2]]},
-      {points:[[0,0],[2,0],[4,0],[0,2],[4,2],[0,4],[2,4],[4,4]],links:[[0,1,1],[1,2,1],[0,3,2],[3,5,1],[5,6,1],[6,7,2],[7,4,1],[4,2,1],[3,4,1]]}
+      {points:[[0,0],[4,0],[0,4],[4,4]],links:[[0,1,1],[0,2,2],[2,3,1]]},
+      {points:[[0,0],[2,0],[4,0],[0,4],[2,4],[4,4]],links:[[0,1,1],[1,2,2],[1,4,2],[2,5,1],[3,4,1],[4,5,2]]},
+      {points:[[0,0],[2,0],[4,0],[0,2],[4,2],[0,4],[2,4],[4,4]],links:[[0,1,1],[0,3,2],[1,2,1],[3,4,2],[3,5,1],[4,7,1],[5,6,1],[6,7,2]]}
     ];
     const {points,links}=maps[variant(g)],target=points.map(()=>0);links.forEach(([a,b,n])=>{target[a]+=n;target[b]+=n;});
     const edges=new Map();
@@ -329,8 +333,8 @@
       if(!e){chosen=i;draw(i);p.status('A bridge must go straight to the next island.','橋要沿直線連到相鄰小島，中間不能跳過其他島嶼。');return;}
       const n=(e.n+1)%3;
       if(n&&Array.from(edges.values()).some(f=>f.n&&crossing(e,f))){chosen=-1;draw(i);p.status('Two bridges would cross here.','這裡的橋會交叉，請改選另一對島。');return;}
-      e.n=n;chosen=-1;draw(i);
-      if(p.root.contains(p.board))p.status('The small count shows bridges built / bridges needed.','小數字代表已建橋數／需要的橋數。');
+      e.n=n;chosen=-1;
+      p.status('The small count shows bridges built / bridges needed.','小數字代表已建橋數／需要的橋數。');draw(i);
     }
     p.tools.append(p.button('Clear bridges','拆除全部',()=>{for(const e of edges.values())e.n=0;chosen=-1;draw();p.status('Choose two islands to start a bridge.','點兩座島開始搭橋。');}));
     draw();p.status('Start with an island that has only two possible neighbors.','先從只有兩個可能鄰居的小島開始。');
@@ -341,7 +345,7 @@
   }
   function startPicross(g){
     const p=puzzle(g,'pixel-picross','The clues count consecutive painted squares. Leave at least one gap between two groups. Match every row and column.','數字表示連續塗色的格數。兩組之間至少留一格，橫列與直行要同時符合。');
-    const art=[['00100','01110','11111','01110','00100'],['01010','11111','11111','01110','00100'],['00011','00011','00110','11100','11000']][variant(g)];
+    const art=[['00100','01110','11111','01110','00100'],['01010','11111','11111','01110','00100'],['00100','10101','11111','00100','01110']][variant(g)];
     const rows=art.map(s=>runs([...s].map(c=>c==='1'))),cols=Array.from({length:5},(_,c)=>runs(art.map(s=>s[c]==='1')));
     const values=Array(25).fill(0);let mode=1;
     function match(n,i){return n.join(',')===i.join(',');}
@@ -368,7 +372,7 @@
   }
   function startPacking(g){
     const p=puzzle(g,'quilt-pack','Choose a fabric piece. Turn it if needed, then tap where its gold dot should land. Cover all squares without overlap. Choose a placed piece to lift it.','先選一片布，必要時旋轉，再點墊子上要對齊金點的位置。不可重疊；點已鋪好的布片可拿起。');
-    const patterns=[['AABB','ACCB','ADCB','DDCC'],['AABB','ACCB','ADDB','CCDD'],['ABBB','AABC','DAC C'.replace(' ',''),'DDDC']][variant(g)];
+    const patterns=[['AABB','ACCB','ADCB','DDCC'],['AAAB','CDAB','CDDB','CCDB'],['ABBB','AABC','DACC','DDDC']][variant(g)];
     const all=[...new Set(patterns.join(''))],colors=['#d78a63','#72a88b','#9091bd','#d2b35f'];
     function normalize(cells){
       const sorted=cells.map(x=>[...x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);

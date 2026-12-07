@@ -13,7 +13,14 @@ lookup=r'(<script src="|<link rel="stylesheet" href=")([^"?]+)(?:\?v=[^"&]*)?(")
 markup=re.sub(lookup,lambda m:m[1]+m[2]+'?v='+rev(m[2])+m[3],markup)
 index.write_text(markup)
 html=markup.replace('<html lang="en">','<html lang="en" data-offline>')
-def css(m):return '<style>\n'+(root/m[1].split('?',1)[0]).read_text()+'\n</style>'
+def css(m):
+ source=(root/m[1].split('?',1)[0]).read_text()
+ def embed(match):
+  asset=root/match[1]
+  data=base64.b64encode(asset.read_bytes()).decode('ascii')
+  return 'url("data:image/webp;base64,'+data+'")'
+ source=re.sub(r'url\("([a-z0-9-]+\.webp)"\)',embed,source)
+ return '<style>\n'+source+'\n</style>'
 def js(m):
  path=m[1].split('?',1)[0]
  source=(root/path).read_text()

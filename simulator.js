@@ -81,7 +81,7 @@
     const finish=32+(letters.length-1)*38+38;
     let index=0,row=letterRow(letters,index,seed),y=0,climb=0;
     const d=document.createElement('dialog');d.className='sky-run sky-sim';d.setAttribute('aria-label','Flight simulator / 飛行模擬器');
-    d.innerHTML='<header><strong>'+pair('Fly to','飛往')+' '+pair(...destination)+'</strong><button data-exit>'+pair('Exit','離開')+'</button></header><canvas></canvas><progress max="'+finish+'" value="0" aria-label="Flight distance"></progress><div class="spell-flight-hud"><button data-hear>🔊 '+pair('Hear word','聽單字')+'</button><strong data-spelled></strong></div><p role="status"></p><div class="sky-controls"><div class="flight-stick" role="group" aria-label="Flight joystick / 飛行搖桿"><span></span></div><button data-start></button></div>';
+    d.innerHTML='<header><strong>'+pair('Fly to','飛往')+' '+pair(...destination)+'</strong>'+Guide.controls()+'<button data-exit>'+pair('Exit','離開')+'</button></header><canvas></canvas><progress max="'+finish+'" value="0" aria-label="Flight distance"></progress><div class="spell-flight-hud"><button data-hear>🔊 '+pair('Hear word','聽單字')+'</button><strong data-spelled></strong></div><p role="status"></p><div class="sky-controls"><div class="flight-stick" role="group" aria-label="Flight joystick / 飛行搖桿"><span></span></div><button data-start></button></div>';
     document.body.append(d);d.showModal();
     const obstacles=Array.from({length:Math.ceil(letters.length/2)},(_,i)=>({type:['peak','birds','balloon'][(i+seed)%3],x:i===0?0:((seed+i*7)%3-1)*4,z:51+i*76,worldX:0}));
     const runway=(seed%3-1)*3.5,status=d.querySelector('p'),meter=d.querySelector('progress'),button=d.querySelector('[data-start]');

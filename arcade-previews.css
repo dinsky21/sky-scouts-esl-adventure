@@ -1,0 +1,34 @@
+:is([data-cover="stars"],[data-cover="action-breaker"],[data-cover="action-docking"],[data-cover="action-curling"],[data-cover="action-lander"],[data-cover="action-spring"],[data-cover="action-pinball"],[data-cover="action-fishing"],[data-cover="action-slalom"],[data-cover="action-rail"],[data-cover="crate-trail"],[data-cover="sky-mosaic"],[data-cover="spring-pipes"],[data-cover="mirror-beam"],[data-cover="word-trail"],[data-cover="key-maze"],[data-cover="three-suns"],[data-cover="sa-drums"],[data-cover="field-grid"],[data-cover="field-energy"],[data-cover="field-coast"]) .arc-cover{background-image:url("arcade-previews.webp");background-repeat:no-repeat;background-size:600% 500%;background-position:var(--cx) var(--cy)}
+:is([data-cover="stars"],[data-cover="action-breaker"],[data-cover="action-docking"],[data-cover="action-curling"],[data-cover="action-lander"],[data-cover="action-spring"],[data-cover="action-pinball"],[data-cover="action-fishing"],[data-cover="action-slalom"],[data-cover="action-rail"],[data-cover="crate-trail"],[data-cover="sky-mosaic"],[data-cover="spring-pipes"],[data-cover="mirror-beam"],[data-cover="word-trail"],[data-cover="key-maze"],[data-cover="three-suns"],[data-cover="sa-drums"],[data-cover="field-grid"],[data-cover="field-energy"],[data-cover="field-coast"]) .arc-cover :is(i),:is([data-cover="stars"],[data-cover="action-breaker"],[data-cover="action-docking"],[data-cover="action-curling"],[data-cover="action-lander"],[data-cover="action-spring"],[data-cover="action-pinball"],[data-cover="action-fishing"],[data-cover="action-slalom"],[data-cover="action-rail"],[data-cover="crate-trail"],[data-cover="sky-mosaic"],[data-cover="spring-pipes"],[data-cover="mirror-beam"],[data-cover="word-trail"],[data-cover="key-maze"],[data-cover="three-suns"],[data-cover="sa-drums"],[data-cover="field-grid"],[data-cover="field-energy"],[data-cover="field-coast"]) .arc-cover:before{display:none}
+.arc-card[data-cover="stars"] .arc-cover{--cx:0.000%;--cy:0.000%}
+.arc-card[data-cover="action-breaker"] .arc-cover{--cx:20.000%;--cy:0.000%}
+.arc-card[data-cover="action-docking"] .arc-cover{--cx:40.000%;--cy:0.000%}
+.arc-card[data-cover="action-curling"] .arc-cover{--cx:60.000%;--cy:0.000%}
+.arc-card[data-cover="action-lander"] .arc-cover{--cx:80.000%;--cy:0.000%}
+.arc-card[data-cover="action-spring"] .arc-cover{--cx:100.000%;--cy:0.000%}
+.arc-card[data-cover="action-pinball"] .arc-cover{--cx:0.000%;--cy:25.000%}
+.arc-card[data-cover="action-fishing"] .arc-cover{--cx:20.000%;--cy:25.000%}
+.arc-card[data-cover="action-slalom"] .arc-cover{--cx:40.000%;--cy:25.000%}
+.arc-card[data-cover="action-rail"] .arc-cover{--cx:60.000%;--cy:25.000%}
+.arc-card[data-cover="crate-trail"] .arc-cover{--cx:80.000%;--cy:25.000%}
+.arc-card[data-cover="sky-mosaic"] .arc-cover{--cx:100.000%;--cy:25.000%}
+.arc-card[data-cover="spring-pipes"] .arc-cover{--cx:0.000%;--cy:50.000%}
+.arc-card[data-cover="mirror-beam"] .arc-cover{--cx:20.000%;--cy:50.000%}
+.arc-card[data-cover="word-trail"] .arc-cover{--cx:40.000%;--cy:50.000%}
+.arc-card[data-cover="quilt-pack"] .arc-cover{--cx:60.000%;--cy:50.000%}
+.arc-card[data-cover="island-bridges"] .arc-cover{--cx:80.000%;--cy:50.000%}
+.arc-card[data-cover="pixel-picross"] .arc-cover{--cx:100.000%;--cy:50.000%}
+.arc-card[data-cover="key-maze"] .arc-cover{--cx:0.000%;--cy:75.000%}
+.arc-card[data-cover="three-suns"] .arc-cover{--cx:20.000%;--cy:75.000%}
+.arc-card[data-cover="sa-drums"] .arc-cover{--cx:40.000%;--cy:75.000%}
+.arc-card[data-cover="sa-pairs"] .arc-cover{--cx:60.000%;--cy:75.000%}
+.arc-card[data-cover="sa-runway"] .arc-cover{--cx:80.000%;--cy:75.000%}
+.arc-card[data-cover="sa-switchboard"] .arc-cover{--cx:100.000%;--cy:75.000%}
+.arc-card[data-cover="field-grid"] .arc-cover{--cx:0.000%;--cy:100.000%}
+.arc-card[data-cover="field-energy"] .arc-cover{--cx:20.000%;--cy:100.000%}
+.arc-card[data-cover="field-coast"] .arc-cover{--cx:40.000%;--cy:100.000%}
+.arc-card[data-cover="field-strata"] .arc-cover{--cx:60.000%;--cy:100.000%}
+.arc-card[data-cover="field-theatre"] .arc-cover{--cx:80.000%;--cy:100.000%}
+.arc-card[data-cover="field-library"] .arc-cover{--cx:100.000%;--cy:100.000%}
+
+.arc-card[data-cover=flight] .arc-cover{background:url("sky.webp") center 47% / cover}.arc-card[data-cover=flight] .arc-cover:before{display:none}

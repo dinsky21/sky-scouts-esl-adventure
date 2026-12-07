@@ -21,7 +21,9 @@
       const tile=document.createElement('span');tile.textContent=symbol;holder.append(tile);tiles.push(tile);
     }
     const canvas=document.createElement('canvas');canvas.className='aka-canvas';canvas.tabIndex=0;
-    canvas.width=600;canvas.height=340;canvas.setAttribute('aria-label',window.Guide?.label?.('Action game playfield. Use the controls below.','動作遊戲區，可使用下方按鈕。')||'Action game playfield');
+    canvas.width=600;canvas.height=340;
+    const nameCanvas=()=>canvas.setAttribute('aria-label',window.Guide?.label?.('Action game playfield. Use the controls below.','動作遊戲區，可使用下方按鈕。')||'Action game playfield');
+    nameCanvas();g.on(window,'guidechange',nameCanvas);
     const dpad=document.createElement('div');dpad.className='aka-controls';
     const buttons={},active=new Map(),edges=new Set(),pulses=new Map(),keys=new Map();
     const hold=(id,token)=>{

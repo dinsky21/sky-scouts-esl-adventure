@@ -86,10 +86,8 @@
     if(gained.includes(word))return;
     gained.push(word);state.events.unshift({id,word,at:Date.now()});write();
   }
-  function count(id){return words.filter(w=>id==='spelling'||w.subjects.includes(id)).length;}
   function earned(id){return (state.earned[id]||[]).length;}
   function unique(){return new Set([...Object.values(state.earned).flat(),...Object.values(state.flights||{}).flat()].filter(w=>examNames.has(w))).size;}
-  function routeLink(id){return '#mission/'+id;}
   function homeFlight(){
     const flights=state.flights||{};
     const id=(flights.reading?.length||0)>(flights.spelling?.length||0)?'reading':'spelling';
@@ -169,7 +167,7 @@
     const q=query.toLowerCase().trim();
     const list=words.filter(w=>(libFilter==='all'||w.subjects.includes(libFilter))&&(!q||w.word.toLowerCase().includes(q)||w.zh.includes(q)));
     const slot=root.querySelector('#words');
-    slot.innerHTML=list.length?list.map(w=>'<article class="word-card" data-word="'+escape(w.word)+'"><div class="tags">'+w.subjects.map(s=>'<span class="tiny-tag">'+routes[s].english+'</span>').join('')+'</div><h2 lang="en">'+escape(w.word)+'</h2><p>'+pair(w.definition,w.zh)+'</p><div class="word-controls"><button class="mini" data-listen aria-label="'+escape(label('Hear '+w.word,'聽 '+w.word))+'">'+icon('volume',15)+pair('Hear','發音')+'</button><button class="word-detail-link" data-detail>'+pair('Practice','例句與跟讀')+'</button></div></article>').join(''):'<p class="empty">'+pair('No words found. Try another word or choose All.','找不到這個詞。可以換個字，或切到「全部」再找一次。')+'</p>';
+    slot.innerHTML=list.length?list.map(w=>'<article class="word-card" data-word="'+escape(w.word)+'"><div class="tags">'+w.subjects.map(s=>'<span class="tiny-tag">'+({reading:'Reading',science:'Science',social:'Social Studies',spelling:'Spelling'}[s]||escape(s))+'</span>').join('')+'</div><h2 lang="en">'+escape(w.word)+'</h2><p>'+pair(w.definition,w.zh)+'</p><div class="word-controls"><button class="mini" data-listen aria-label="'+escape(label('Hear '+w.word,'聽 '+w.word))+'">'+icon('volume',15)+pair('Hear','發音')+'</button><button class="word-detail-link" data-detail>'+pair('Practice','例句與跟讀')+'</button></div></article>').join(''):'<p class="empty">'+pair('No words found. Try another word or choose All.','找不到這個詞。可以換個字，或切到「全部」再找一次。')+'</p>';
     slot.onclick=e=>{const card=e.target.closest('[data-word]');if(!card)return;const w=card.dataset.word;if(e.target.closest('[data-listen]'))say(w);if(e.target.closest('[data-detail]'))detail(w);};
   }
   function log(){

@@ -220,7 +220,7 @@
         .slice(0,2).sort((a,b)=>a-b);
     let at=0,input='';
     const root=board(g,'morse','<div class="sa-row">'+listen(g)+'<small>'+p(g,g.word.definition,g.word.zh)+'</small></div>'+
-      '<div class="sa-paperword" aria-live="polite"></div><div class="sa-signal" aria-live="polite"></div>'+
+      '<div class="sa-paperword" aria-live="polite"></div><small class="sa-letter-pos"></small><div class="sa-signal" aria-live="polite"></div>'+
       '<div class="sa-row">'+button('dot','• '+p(g,'Dot','短點'),'sa-key')+button('dash','━ '+p(g,'Dash','長劃'),'sa-key')+
       button('erase','↶ '+p(g,'Erase','刪除'))+button('send',p(g,'Send letter','發送字母'),'sa-primary')+'</div>'+
       '<details class="sa-codebook"><summary>'+p(g,'Morse code book','摩斯電碼本')+'</summary><div>'+
@@ -229,6 +229,7 @@
     function draw(){
       const shown=[...spelling].map((ch,i)=>positions.slice(at).includes(i)?(i===positions[at]?'▣':'_'):ch);
       q(root,'.sa-paperword').textContent=shown.join(' ');
+      q(root,'.sa-letter-pos').innerHTML=p(g,'Send letter '+(positions[at]+1)+' of '+spelling.length,'發送第 '+(positions[at]+1)+' 個字母，全字共 '+spelling.length+' 個字母');
       q(root,'.sa-signal').textContent=signal(input)||'· · ·';
       q(root,'[data-sa=send]').disabled=!input;
     }
@@ -304,7 +305,7 @@
       else {
         q(lot,'small').innerHTML=p(g,'Lot '+(index+1)+' / '+market.length,'拍品 '+(index+1)+' / '+market.length);
         q(lot,'p').textContent=market[index].s;
-        bars.innerHTML=button('buy','🪙 '+price+' · '+p(g,'Buy','買下'),'sa-primary','aria-label="'+esc('Buy / 買下 '+price)+'"')+
+        bars.innerHTML=button('buy','🪙 '+price+' · '+p(g,'Buy','買下'),'sa-primary')+
           button('wait',p(g,'Wait for a discount','等降價'),'',price<=2?'disabled':'')+button('pass',p(g,'Pass','跳過'));
       }
       q(root,'.sa-purchases').innerHTML=owned.map(s=>'<span>✓ '+esc(s)+'</span>').join('');
@@ -349,7 +350,7 @@
       const mid=one&&start<2?1-start:start;
       return [start,start,mid,mid,two&&mid>0?3-mid:mid,two&&mid>0?3-mid:mid];
     }
-    function draw(){
+    function draw(updateControls=true){
       const xs=[35,145,235,338,428,567],ys=[35,89,143],paths=[];
       if(ctx){
         ctx.clearRect(0,0,620,178);
@@ -365,6 +366,7 @@
           ctx.fillStyle='#ffcf62';ctx.beginPath();ctx.arc(a[0]+(b[0]-a[0])*fraction,a[1]+(b[1]-a[1])*fraction,9,0,Math.PI*2);ctx.fill();
         }
       }
+      if(!updateControls)return;
       c.setAttribute('aria-label','Signal route '+letters[dest()]+' / 訊號通往 '+letters[dest()]);
       ['one','two'].forEach((id,i)=>{
         const on=i===0?one:two,b=q(root,'[data-sa='+id+']');
@@ -381,7 +383,7 @@
     draw();
     g.frame(dt=>{
       if(flight<0||!g.alive()||root.dataset.won)return;
-      flight=Math.min(1,flight+dt/0.9);draw();if(flight>=1)arrived();
+      flight=Math.min(1,flight+dt/0.9);draw(false);if(flight>=1)arrived();
     });
     actions(g,root,(act,b)=>{
       if(act==='station'){g.speak(receivers[Number(b.dataset.i)].definition);return;}
