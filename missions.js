@@ -220,6 +220,7 @@
     const nextName = g.practice ? ['Finish practice','結束自由練習'] : isLast || (s.mode !== 'review' && (s.cursor + 1) % chapterSize === 0) ? ['Open flight log','查看航段紀錄'] : ['Fly to the next stop','前往下一站'];
     zone.innerHTML = '<div class="sm-log"><div class="sm-log-body"><span class="sm-success">'+icon('check',19)+copy('Message received','回報成功')+'</span><h2>' + G('Word added to your log!','已收錄到飛行紀錄！') + '</h2>' +
       '<p class="sm-log-word" lang="en">' + esc(w.word) + '</p><p class="sm-log-meaning">' + G(w.definition,w.zh) + '</p>' +
+      (Number.isInteger(s.sampleLog?.[w.word])?'<p>'+G((g.practice?'◆ Samples this flight: ':'◆ Best sample haul: ')+s.sampleLog[w.word]+' / 2',(g.practice?'◆ 本次採樣：':'◆ 最佳採樣紀錄：')+s.sampleLog[w.word]+' / 2')+'</p>':'')+
       (w.word==='Arctic' ? '<p class="sm-capital-note">' + G('Arctic is a place name. Start it with a capital A.','地名 Arctic 的第一個字母要大寫。') + '</p>' : '') + '<p lang="en">' + esc(w.example) + '</p>' +
       '<div class="sm-log-controls">' + audioButton(w.word,'Hear word','聽發音') + audioButton(w.example,'Hear example','聽例句') + micButton() + '</div>' +
       (g.id !== 'spelling' ? '<a class="sm-extraspell" href="#practice/' + encodeURIComponent(w.word) + '">' + copy('Spell this word','用這個詞練拼字') + '</a>' : '') +
@@ -264,33 +265,68 @@
     zone.querySelector('[data-replay]')?.addEventListener('click',() => go('replay'));
   }
 
+  function starChart(word,relay) {
+    const letters=[...word.replace(/ /g,'')];
+    const extras=rand([...'abcdefghijklmnopqrstuvwxyz'].filter(c=>!letters.includes(c))).slice(0,letters.length>=9?1:2);
+    const chart={word,picked:[],hint:false,relay};
+    if(!relay)return {...chart,pool:rand([...letters,...extras])};
+    // Place one guaranteed route, including both samples, before shuffling the sky.
+    const sampleAt=new Set([1,letters.length-1]);
+    let orbit=Math.random()<.5?0:1;
+    const stars=letters.map((letter,i)=>{
+      const sample=sampleAt.has(i);
+      if(!sample || i===letters.length-1&&letters.length===3)orbit=1-orbit;
+      return {letter,orbit,sample};
+    });
+    const copies=stars.filter(s=>s.sample).map(s=>({...s,orbit:1-s.orbit,sample:false}));
+    const shuffled=rand([...stars,...copies,...extras.map((letter,i)=>({letter,orbit:i%2,sample:false}))]);
+    return {...chart,pool:shuffled.map(s=>s.letter),orbits:shuffled.map(s=>s.orbit),samples:shuffled.map(s=>s.sample)};
+  }
+  function chargeAfter(chart,trail) {
+    let charge=1;
+    for(let i=1;i<trail.length;i++)charge=chart.orbits[trail[i]]===chart.orbits[trail[i-1]]?charge-1:Math.min(2,charge+1);
+    return charge;
+  }
   function spelling(g,w,host) {
     const text = w.word.toLowerCase();
     const target = [...w.word.replace(/ /g,'')];
-    const letters = 'abcdefghijklmnopqrstuvwxyz';
     let action = g.state.action;
     if (!action || action.word !== w.word) {
-      const extras = rand([...letters].filter(ch => !text.includes(ch))).slice(0, target.length >= 9 ? 1 : 2);
-      action = {word:w.word, pool:rand([...target, ...extras]), picked:[], hint:false};
-      g.state.action = action;
-      saving(g);
+      action=starChart(w.word,g.state.relayPreference!==false);
+      g.state.action=action;saving(g);
     }
     // Preserve progress from earlier sessions that displayed all star letters in lowercase.
     if (w.word === 'Arctic' && !action.pool.includes('A') && action.pool.includes('a')) {
       action.pool[action.pool.indexOf('a')] = 'A';
     }
     host.innerHTML = '<div class="sm-spell-layout"><div class="sm-spell-panel">' + panelTitle('Connect the stars','連起單字星座',audioButton(descriptors.spelling.instruction,'Hear directions','聽指令')) +
-      '<div class="sm-stars"><div class="sm-spell-hint"><span class="sm-label">' + G('Word clue','無線電線索') + '</span><p>' + G(w.definition,w.zh) + '</p></div><div class="sm-slots" role="group" ' + aria('Letters collected','已排列的字母') + ' data-slots></div>' +
+      '<div class="sm-chart-mode"><button type="button" class="sm-secondary" data-chart-mode></button><span data-chart-energy></span></div><div class="sm-stars"><div class="sm-spell-hint"><span class="sm-label">' + G('Word clue','無線電線索') + '</span><p>' + G(w.definition,w.zh) + '</p></div><div class="sm-slots" role="group" ' + aria('Letters collected','已排列的字母') + ' data-slots></div>' +
       '<div class="sm-star-frame"><div class="sm-flight-stage" data-flight-view="spelling"></div><div class="sm-starpool" role="group" ' + aria('Letter stars','選取字母星星') + '><svg class="sm-constellation" aria-hidden="true"><polyline fill="none" stroke="#f8d77a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"></polyline></svg>' +
       action.pool.map((c,i) => '<button type="button" class="sm-star" data-letter="' + esc(c) + '" data-index="' + i + '" ' + aria('Letter '+c,'字母 '+c) + '><span>' + esc(c) + '</span></button>').join('') + '</div></div></div>' +
-      '<p class="sm-map-help">' + G('Trace a path through the letter stars, or tap them in order.','用手指依序劃過字母星星，也可以逐顆點選。') + '</p>' +
+      '<p class="sm-map-help">' + (action.relay?G('Cross from ☀ to ☾ or back to charge. Two stars in the same orbit use one charge. Bring home both ◆ samples if you can.','太陽、月亮之間跳躍可充電。同一軌道連跳會用掉一格電。試試把兩顆 ◆ 樣本都帶回家。'):G('Trace a path through the letter stars, or tap them in order.','用手指依序劃過字母星星，也可以逐顆點選。')) + '</p>' +
       '<div class="sm-spell-tools"><button type="button" class="sm-secondary" data-undo>↶ ' + copy('Undo','退回一顆') + '</button><button type="button" class="sm-secondary" data-hint>' + copy('Letter hint','看字母提示') + '</button>' + audioButton(w.definition,'Hear clue','聽英文線索') + '</div><p class="sm-inline-feedback" aria-live="polite" data-spell-note></p><button type="button" class="sm-primary" data-flight-end hidden>' + copy('Call base →','向基地回報 →') + '</button>' +
       '<form class="sm-type"><label for="sm-spelling-entry">' + G('Or type the word','也可以直接輸入英文') + '</label><div><input type="text" id="sm-spelling-entry" lang="en" data-answer-input autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="sm-secondary" data-submit-spelling>' + copy('Check','確認') + '</button></div></form></div>' +
       '<aside class="sm-word-card sm-spell-radio"><span class="sm-label">' + G('Radio','聽力接收器') + '</span><h2>' + G('Listen and spell','聽音找星') + '</h2><p>' + G('Listen to the word. Then join the letter stars.','先聽一遍，再把散落的字母星星連起來。') + '</p><div class="sm-listen-panel">' +
       audioButton(w.word,'Hear word','播放單字',false,'sm-big-audio') + audioButton(w.word,'Slow','慢速播放',true) + '</div><p class="sm-small-note">' + G('Practice the 32 words on your exam list.','這條航線只練習指定的 32 個考試單字。') + '</p></aside></div>';
+    const modeSwitch=host.querySelector('[data-chart-mode]'),energy=host.querySelector('[data-chart-energy]');
+    modeSwitch.innerHTML=action.relay?G('☄ Sample hunt · switch to classic','☄ 彗星採樣・切換自由拼字'):G('☆ Classic · switch to sample hunt','☆ 自由拼字・切換彗星採樣');
+    modeSwitch.setAttribute('aria-pressed',String(Boolean(action.relay)));
+    modeSwitch.onclick=()=>{
+      if(action.picked.length)return;
+      g.state.relayPreference=!action.relay;
+      g.state.action=starChart(w.word,g.state.relayPreference);
+      saving(g);draw(g);
+    };
+    host.querySelector('.sm-type').hidden=Boolean(action.relay);
     const note = host.querySelector('[data-spell-note]');
     const slotHost = host.querySelector('[data-slots]');
     const starBtns = [...host.querySelectorAll('[data-index]')];
+    if(action.relay)starBtns.forEach((btn,i)=>{
+      const badge=document.createElement('small');badge.className='sm-orbit';
+      badge.textContent=(action.orbits[i]?'☾':'☀')+(action.samples[i]?'◆':'');
+      btn.dataset.orbit=String(action.orbits[i]);btn.append(badge);
+      labelNode(btn,btn.dataset.letter+' · '+(action.orbits[i]?'Moon':'Sun')+(action.samples[i]?' · sample':''),btn.dataset.letter+'・'+(action.orbits[i]?'月亮':'太陽')+(action.samples[i]?'・樣本':''));
+    });
     const undo = host.querySelector('[data-undo]');
     const hint = host.querySelector('[data-hint]');
     const pool = host.querySelector('.sm-starpool');
@@ -309,6 +345,12 @@
     const viewState=()=>({picked:action.picked,hintIndices:action.hint?starBtns.filter(b=>!b.disabled&&b.dataset.letter===target[action.picked.length]).map(b=>+b.dataset.index):[]});
     function renderSpelling() {
       const n = action.picked.length;
+      modeSwitch.disabled=n>0;
+      if(action.relay){
+        const samples=action.picked.filter(i=>action.samples[i]).length,charge=chargeAfter(action,action.picked);
+        const meter='●'.repeat(charge)+'○'.repeat(2-charge);
+        energy.innerHTML=G('Power '+meter+' · ◆ '+samples+'/2','電量 '+meter+' ・ ◆ '+samples+'/2');
+      }
       let at = 0;
       slotHost.innerHTML = w.word.split(' ').map(segment => {
         const blanks = [...segment].map(letter => {
@@ -325,16 +367,26 @@
         btn.classList.toggle('sm-last-star', action.picked.length > 0 && Number(btn.dataset.index) === action.picked.at(-1));
         btn.classList.toggle('sm-star-hint', action.hint && btn.dataset.letter === target[n] && !btn.disabled);
       });
-      undo.disabled = n === 0;
+      undo.disabled = n === 0;hint.disabled=n===target.length;endFlight.hidden=n!==target.length;
       if (starView) starView.update(viewState());else updateStarPath();
       saving(g);
     }
     function finishSpelling() {
       if (active !== g || g.state.stage !== 'act') return;
+      if(action.relay){
+        g.state.sampleLog||={};
+        const count=action.picked.filter(i=>action.samples[i]).length;
+        g.state.sampleLog[w.word]=Math.max(g.state.sampleLog[w.word]||0,count);
+      }
       api().effect('correct');
       actionWon(g);
     }
     function landSpelling() {
+      if(action.relay){
+        const count=action.picked.filter(i=>action.samples[i]).length;
+        setText(note,count===2?'Both comet samples aboard! Call base.':'Word complete! Call base now, or undo to collect both samples.',count===2?'兩顆彗星樣本都到手了！可以向基地回報。':'拼字完成！直接向基地回報，或退回去找兩顆樣本。');
+        endFlight.hidden=false;endFlight.onclick=finishSpelling;return;
+      }
       if (!starView || window.matchMedia('(prefers-reduced-motion:reduce)').matches) return finishSpelling();
       if (completionTimer) return;
       hint.disabled=true;undo.disabled=true;
@@ -349,7 +401,12 @@
         setText(note,'Try another star. Listen again or tap Letter hint.','這顆星無法接上。再聽一次單字，或打開字母提示。');
         return;
       }
-      action.picked.push(+btn.dataset.index);
+      const id=Number(btn.dataset.index);
+      if(action.relay&&chargeAfter(action,[...action.picked,id])<0){
+        api().effect('wrong');
+        setText(note,'Battery empty. Cross to the other orbit, or undo a jump.','電量用完了。跳去另一個軌道，或退回一顆星改路線。');return;
+      }
+      action.picked.push(id);
       action.hint = false;
       note.textContent = '';
       renderSpelling();
@@ -402,7 +459,7 @@
       if (!input.value.trim()) {
         setText(note,'Listen to the word, then type it here.','聽完單字後，輸入完整拼字。');
         input.focus();
-      } else if (normalize(input.value) === text) {
+      } else if (!action.relay && normalize(input.value) === text) {
         finishSpelling();
       } else {
         api().effect('wrong');

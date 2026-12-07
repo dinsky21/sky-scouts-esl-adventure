@@ -1,6 +1,7 @@
 /* Original action games. Mechanics references appear beside each registration. */
 (() => {
   'use strict';
+  const letterFamilies=['AEIOU','BP','CGK','DT','FV','GJ','MN','LR','SZ','VW','IY','CQ','CS'];
   function build(g,{theme='#317462',controls=[]}={}) {
     const letters=Array.from(g.word.word.toUpperCase()).filter(ch=>/[A-Z]/.test(ch));
     const strip=document.createElement('div'),panel=document.createElement('div');
@@ -47,6 +48,7 @@
       const id=keys.get(e.code), el=e.target;
       if(!id||finished||!g.alive()||e.altKey||e.metaKey||e.ctrlKey||el?.closest?.('input,textarea,select,[contenteditable=true]'))return;
       if(el?.closest?.('button,a')&&!panel.contains(el))return;
+      if(el?.closest?.('.aka-hear')&&['Space','Enter'].includes(e.code))return;
       e.preventDefault();if(!e.repeat)hold(id,'k'+e.code);
     });
     g.on(window,'keyup',e=>{const id=keys.get(e.code);if(id)release(id,'k'+e.code);});
@@ -70,8 +72,13 @@
       held:id=>!!active.get(id)?.size||(pulses.get(id)||0)>performance.now(),
       take(id){return edges.delete(id);},
       options(n=3){
-        const others=g.shuffle([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(c=>c!==letters[pos])).slice(0,n-1);
-        return g.shuffle([letters[pos],...others]);
+        const target=letters[pos],alphabet=g.shuffle([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']);
+        // Later rounds test order within the word and letters that look or sound alike.
+        const close=letterFamilies.filter(family=>family.includes(target)).flatMap(family=>Array.from(family));
+        const within=g.shuffle([...new Set(letters.filter(ch=>ch!==target))]);
+        const first=g.round===1?[]:g.round===2?within.slice(0,1):[...g.shuffle(close.filter(ch=>ch!==target)).slice(0,1),...within];
+        const others=[...new Set([...first,...alphabet])].filter(ch=>ch!==target).slice(0,n-1);
+        return g.shuffle([target,...others]);
       },
       hit(ch) {
         if(finished||!g.alive())return false;
@@ -116,12 +123,15 @@
   // https://developer.mozilla.org/en-US/docs/Games/Tutorials/2D_breakout_game_pure_JavaScript
   Arcade.add({
     id:'action-breaker',title:['Coral Breaker','珊瑚打磚塊'],area:'action',icon:'🧱',
-    help:['Move the paddle and serve the pearl. Bounce it into the next letter brick.','移動球拍後發射珍珠，讓球反彈擊破下一個字母磚。'],
+    help:['Follow the angled serve guide. Move the paddle to catch the pearl on its edge and steer around the reef.','沿虛線斜向發球，用球拍的邊緣接球來改變球路、避開礁岩。'],
     start(g){
       const k=ActionKit.build(g,{theme:'#438886',controls:[left,controls('serve','Serve','發球',['Space','Enter']),right]}),c=k.ctx;
       let paddle=300,bx=300,by=274,vx=0,vy=0,waiting=true,refresh=false,drag=false;
       const colors=['#efad70','#6ebca9','#bc91c4'];
-      let bricks=[];
+      let bricks=[],clock=0,serves=0;
+      const serveDrift=()=>((k.index()+serves)%2?1:-1)*(52+g.round*11);
+      const reefX=()=>300+Math.sin(clock*(.72+.12*g.round))*142;
+      const reefWidth=()=>g.round===2?50:76;
       function field(){
         const qs=k.options(3);bricks=[];
         for(let row=0;row<2;row++)for(let col=0;col<3;col++){
@@ -129,7 +139,7 @@
         }
       }
       field();
-      function serve(){if(waiting){waiting=false;bx=paddle;by=269;vx=0;vy=-225;}}
+      function serve(){if(waiting){waiting=false;bx=paddle;by=269;vx=serveDrift();vy=-219;serves++;}}
       g.on(k.canvas,'pointerdown',e=>{drag=true;k.canvas.setPointerCapture?.(e.pointerId);paddle=clamp(k.point(e).x,45,555);serve();});
       g.on(k.canvas,'pointermove',e=>{if(drag||e.pointerType==='mouse')paddle=clamp(k.point(e).x,45,555);});
       g.on(k.canvas,'pointerup',()=>drag=false);g.on(k.canvas,'pointercancel',()=>drag=false);
@@ -144,17 +154,26 @@
           box(c,b.x,b.y+4,b.w,b.h,7,'#183749');box(c,b.x,b.y,b.w,b.h,7,b.color);
           box(c,b.x+6,b.y+4,b.w-12,3,1,'#f4f2cb99');text(c,b.letter,b.x+b.w/2,b.y+21,27,'#203c44');
         }
-        if(waiting){c.setLineDash([4,7]);line(c,paddle,267,paddle,161,'#d1e7cd88',2);c.setLineDash([]);}
+        if(g.round>1){
+          const cx=reefX(),w=reefWidth();
+          box(c,cx-w/2,185,w,10,5,'#314857');
+          for(let n=0;n<5;n++)ellipse(c,cx-w*.37+n*w*.18,186,4,3,'#7fbeb1');
+        }
+        if(waiting){c.setLineDash([4,7]);line(c,paddle,267,paddle+serveDrift()*.47,163,'#d1e7cd88',2);c.setLineDash([]);}
         ellipse(c,bx,by+3,7.5,7,'#26474e');ellipse(c,bx,by,7,7,'#fff5ca');ellipse(c,bx-1.8,by-2.1,2,2,'#fff');
         box(c,paddle-43,284,86,12,6,'#ad633e');box(c,paddle-43,280,86,11,5,'#ffa964');box(c,paddle-29,281,58,3,1,'#ffdda1');
       }
       function step(dt){
-        const dx=Number(k.held('right'))-Number(k.held('left'));paddle=clamp(paddle+dx*320*dt,45,555);
+        clock+=dt;const dx=Number(k.held('right'))-Number(k.held('left'));paddle=clamp(paddle+dx*320*dt,45,555);
         if(k.take('serve'))serve();
         if(waiting){bx=paddle;by=271;return;}
         const prevX=bx,prevY=by;bx+=vx*dt;by+=vy*dt;
         if(bx<8){bx=8;vx=Math.abs(vx);}if(bx>592){bx=592;vx=-Math.abs(vx);}
         if(by<11){by=11;vy=Math.abs(vy);}
+        if(g.round>1&&Math.abs(bx-reefX())<reefWidth()/2+5){
+          if(vy<0&&prevY>=200&&by<200){by=200;vy=Math.abs(vy);vx+=Math.cos(clock)*24;}
+          else if(vy>0&&prevY<=179&&by>179){by=179;vy=-Math.abs(vy);}
+        }
         for(const b of bricks){
           if(!b.live||bx<b.x-6||bx>b.x+b.w+6||by<b.y-6||by>b.y+b.h+6)continue;
           b.live=false;
@@ -176,28 +195,43 @@
   // Port alignment, translation and low approach speed are distinct goals in https://iss-sim.spacex.com/
   Arcade.add({
     id:'action-docking',title:['Orbital Dock','太空靠泊'],area:'action',icon:'🛰️',
-    help:['Line up with the next letter port. Use thrust to approach and brake to dock gently.','先對準下一個字母艙口，再加速接近；進站前煞車才能接合。'],
+    help:['Fly through an opening in the satellite fence. Then steer to your letter and brake before docking.','先穿過衛星網的缺口，再對準字母艙口。接近時點煞車減速，按住可停住。'],
     start(g){
       const k=ActionKit.build(g,{theme:'#6163a1',controls:[controls('up','▲ Up','▲ 上',['ArrowUp','KeyW']),controls('down','▼ Down','▼ 下',['ArrowDown','KeyS']),controls('thrust','Thrust ▶','推進 ▶',['Space','ArrowRight','KeyD']),controls('brake','Brake','煞車',['KeyB','ArrowLeft','KeyA'])]}),c=k.ctx;
       const portY=[78,163,248];let ports=k.options(3),x=84,y=163,vx=0,vy=0,delay=0,goalY=null,thrusting=false,braking=false;
-      function restart(){x=84;vx=0;vy=0;delay=.3;goalY=null;}
+      let clock=0,crossed=false,contact=0;
+      const fenceX=285;
+      function openings(){
+        if(g.round===1)return [110+68*((k.index()+1)%2)];
+        const sway=Math.sin(clock*(g.round===3?.89:.6)+k.index())*(g.round===3?37:23);
+        return [87+sway,215+sway];
+      }
+      const gap=g.round===1?44:g.round===2?36:31;
+      function restart(){x=84;vx=0;vy=0;delay=.3;goalY=null;crossed=false;}
       g.on(k.canvas,'pointerdown',e=>{
         const p=k.point(e);
         if(p.x>443)goalY=portY.reduce((a,b)=>Math.abs(b-p.y)<Math.abs(a-p.y)?b:a);
         else goalY=clamp(p.y,37,281);
       });
       function step(dt){
-        if(delay>0){delay-=dt;return;}
+        clock+=dt;contact=Math.max(0,contact-dt);if(delay>0){delay-=dt;return;}
         const up=k.held('up'),down=k.held('down');
         if(up||down)goalY=null;
         if(goalY===null){vy+=(Number(down)-Number(up))*360*dt;vy*=Math.exp(-3.1*dt);}
         else vy=clamp((goalY-y)*3.5,-118,118);
         y=clamp(y+vy*dt,32,282);thrusting=k.held('thrust');braking=k.held('brake');
-        if(thrusting)vx+=116*dt;
+        if(thrusting&&!braking)vx+=116*dt;
         vx=clamp(vx,0,141);
-        if(braking)vx+=(Math.min(vx,29)-vx)*(1-Math.exp(-6.6*dt));
+        if(braking)vx=Math.max(0,vx-188*dt);
         else if(!thrusting)vx*=Math.exp(-.30*dt);
         x+=vx*dt;
+        if(!crossed&&x>=fenceX){
+          if(!openings().some(py=>Math.abs(py-y)<=gap-8)){
+            x=fenceX-61;vx=0;vy=0;delay=.45;contact=.6;
+            k.status('The fence bumped you back. Aim for a glowing opening.','衛星網把你彈回來了，對準發光的缺口再前進。');return;
+          }
+          crossed=true;k.status('Fence cleared. Coast toward your letter port, then tap Brake.','穿過衛星網了。滑向字母艙口，接近時點煞車。');
+        }
         if(x<475)return;
         const channel=portY.findIndex(h=>Math.abs(h-y)<26);
         const gentle=vx<=79&&Math.abs(vy)<82;
@@ -212,6 +246,17 @@
         background(c,'#11233d','#384362');
         for(let i=0;i<56;i++){const px=(i*73+71)%600,py=(i*i*4+13)%325;ellipse(c,px,py,1+i%3*.4,1+i%3*.4,'#b2c6d7');}
         ellipse(c,64,324,106,73,'#496d87');ellipse(c,60,332,106,67,'#557f94');ellipse(c,26,315,47,7,'#80a6a4');
+        const gaps=openings();
+        for(let py=19;py<288;py+=8){
+          if(gaps.some(center=>Math.abs(py-center)<=gap))continue;
+          box(c,fenceX-3,py,6,6,2,contact?'#ffd09d':'#b87988');
+        }
+        for(const center of gaps){
+          for(const sign of [-1,1]){
+            ellipse(c,fenceX,center+sign*gap,6,4,'#a4f0d5');
+            line(c,fenceX-18,center+sign*(gap-4),fenceX,center+sign*gap,'#80c7c3',2);
+          }
+        }
         box(c,534,25,55,255,7,'#91a4b6');box(c,547,31,19,238,4,'#b6c1c4');
         for(const [i,py] of portY.entries()){
           for(let j=0;j<6;j++)box(c,545+j%2*14,py-27+Math.floor(j/2)*11,11,8,1,'#62748f');
@@ -220,7 +265,7 @@
         }
         c.setLineDash([5,7]);for(const py of portY)line(c,389,py,475,py,'#add0c16c',1.6);c.setLineDash([]);
         c.save();c.translate(x,y);c.rotate(clamp(vy/670,-.19,.19));
-        if(thrusting||vx>65){const n=9+4*Math.sin(t*18);poly(c,[[-20,-7],[-28-n,0],[-20,7]],'#ffb16b');}
+        if((thrusting&&!braking)||vx>65){const n=9+4*Math.sin(t*18);poly(c,[[-20,-7],[-28-n,0],[-20,7]],'#ffb16b');}
         poly(c,[[-23,-12],[-8,-16],[13,-12],[24,-3],[24,3],[12,12],[-8,16],[-23,11]],'#d1dcdb','#68808c');
         box(c,-6,-10,19,13,4,'#528396');box(c,-20,-15,9,30,2,'#dd9869');box(c,19,-4,9,8,1,'#f9d990');
         if(braking){poly(c,[[15,-10],[25,-15],[17,-5]],'#bce6ed');poly(c,[[15,10],[25,15],[17,5]],'#bce6ed');}
@@ -236,39 +281,60 @@
   // https://worldcurling.org/about/curling/
   Arcade.add({
     id:'action-curling',title:['Glacier Curling','冰川滑石'],area:'action',icon:'🥌',
-    help:['Aim at the next letter house. Hold and release to throw; sweep to make the stone travel farther.','瞄準下一個字母圓壘，按住蓄力、放開擲石；途中刷冰能滑得更遠。'],
+    help:['Aim and hold Throw. Release when the dotted path ends near your letter. Sweep to slide farther, or knock guards aside.','瞄準後按住蓄力。當虛線接近字母圓壘就放開。途中刷冰可以滑更遠，也可以先撞開擋路的石頭。'],
     start(g){
       const k=ActionKit.build(g,{theme:'#4f8ba7',controls:[controls('up','Aim ▲','瞄高 ▲',['ArrowUp','KeyW']),controls('down','Aim ▼','瞄低 ▼',['ArrowDown','KeyS']),controls('throw','Hold / throw','蓄力／擲石',['Space','Enter']),controls('sweep','Sweep','刷冰',['KeyB','ShiftLeft'])]}),c=k.ctx;
-      const starts={x:74,y:163},ys=[76,163,250],tx=480;
+      const starts={x:74,y:163},ys=[76,163,250],houses=[0,0,0],guards=[];
       let labels=k.options(3),state='aim',angle=0,charge=0,charging=false,velocity=0,heading=0;
       let x=starts.x,y=starts.y,spin=0,tail=[],wait=0;
-      const direction=g.round%2?1:-1;
+      let direction=1,friction=78,bend=.024;
+      function setSheet(){
+        const turn=k.index()+g.round-1;
+        const distances=[370,443,515];
+        houses.forEach((_,i)=>{houses[i]=distances[(i+turn)%3];});
+        friction=[74,86,68][turn%3];direction=turn%2?-1:1;bend=g.round===3?.039:.027;
+        guards.length=0;
+        const count=g.round===3?2:1;
+        for(let i=0;i<count;i++){
+          const row=(turn+i+1)%3,u=i?.70:.49;
+          guards.push({x:starts.x+(houses[row]-starts.x)*u,y:starts.y+(ys[row]-starts.y)*u,live:true});
+        }
+      }
+      function power(){return 171+Math.min(1,charge/1.4)*139;}
+      setSheet();
       function reset(){x=starts.x;y=starts.y;angle=0;velocity=0;charging=false;charge=0;tail=[];state='aim';}
       g.on(k.canvas,'pointerdown',e=>{
-        const p=k.point(e);if(state==='aim')angle=clamp(Math.atan2(p.y-starts.y,Math.max(1,p.x-starts.x)),-.35,.35);
+        const p=k.point(e);if(state==='aim')angle=clamp(Math.atan2(p.y-starts.y,Math.max(1,p.x-starts.x)),-.46,.46);
       });
       function release(){
-        velocity=charge<.13?252:218+Math.min(1,charge/1.45)*87;
+        velocity=power();
         heading=angle;state='glide';charging=false;spin=0;
       }
       function stop(){
-        const i=ys.findIndex(py=>Math.hypot(x-tx,y-py)<37);
-        if(i>=0){if(k.hit(labels[i])&&!k.done())labels=k.options(3);}
+        const i=ys.findIndex((py,n)=>Math.hypot(x-houses[n],y-py)<37);
+        const near=ys.reduce((best,py,n)=>Math.abs(y-py)<Math.abs(y-ys[best])?n:best,0),tx=houses[near];
+        if(i>=0){if(k.hit(labels[i])&&!k.done()){labels=k.options(3);setSheet();}}
         else k.status(x<tx-33?'It stopped short. Add a little power or sweep.':'Try a softer throw or change your aim.',x<tx-33?'滑得不夠遠，再多蓄一點力或刷冰。':'試試少一點力道，或調整瞄準角度。');
         state='settled';wait=.74;
       }
       function step(dt){
         if(state==='settled'){if((wait-=dt)<=0)reset();return;}
         if(state==='aim'){
-          angle=clamp(angle+(Number(k.held('down'))-Number(k.held('up')))*.45*dt,-.35,.35);
+          angle=clamp(angle+(Number(k.held('down'))-Number(k.held('up')))*.45*dt,-.46,.46);
           if(k.take('throw')){charging=true;charge=0;}
           if(charging){if(k.held('throw'))charge+=dt;else release();}
           return;
         }
         const sweep=k.held('sweep'),old=velocity;
-        velocity=Math.max(0,velocity-(sweep?49:78)*dt);
-        heading+=direction*(sweep?.007:.015)*dt;spin+=velocity*.011*dt;
+        velocity=Math.max(0,velocity-friction*(sweep?.64:1)*dt);
+        heading+=direction*bend*(sweep?.27:1)*dt;spin+=velocity*.011*dt;
         x+=Math.cos(heading)*(old+velocity)*.5*dt;y+=Math.sin(heading)*(old+velocity)*.5*dt;
+        const guard=guards.find(obstacle=>obstacle.live&&Math.hypot(x-obstacle.x,y-obstacle.y)<23);
+        if(guard){
+          guard.live=false;state='settled';wait=.8;
+          guard.x+=34*Math.cos(heading);guard.y+=34*Math.sin(heading);
+          k.status('Guard knocked aside! Your next stone has a clear path.','擋路的石頭被撞開了！下一次投擲可以從這裡通過。');return;
+        }
         if(tail.length===0||Math.hypot(x-tail.at(-1).x,y-tail.at(-1).y)>9){tail.push({x,y});if(tail.length>25)tail.shift();}
         if(y<20||y>308||x>574||!velocity)stop();
       }
@@ -279,13 +345,26 @@
         line(c,124,16,124,310,'#64a2b5',5);line(c,359,16,359,310,'#bd7f79',4);
         line(c,12,163,584,163,'#9fbac0',1.5);
         for(let i=0;i<3;i++){
-          const py=ys[i];ellipse(c,tx,py,37,37,'#5386a3');ellipse(c,tx,py,26,26,'#f5eee0');ellipse(c,tx,py,15,15,'#bb7069');
+          const py=ys[i],tx=houses[i];ellipse(c,tx,py,37,37,'#5386a3');ellipse(c,tx,py,26,26,'#f5eee0');ellipse(c,tx,py,15,15,'#bb7069');
           text(c,labels[i],tx,py-1,26,'#1c3547');
         }
+        for(const guard of guards){
+          c.save();c.globalAlpha=guard.live?1:.22;
+          ellipse(c,guard.x+2,guard.y+4,14,11,'#648c94');ellipse(c,guard.x,guard.y,13,10,'#708093');
+          box(c,guard.x-7,guard.y-6,14,5,2,'#f0c16d');c.restore();
+        }
         if(state==='aim'){
-          const ex=starts.x+386*Math.cos(angle),ey=starts.y+386*Math.sin(angle);
-          c.setLineDash([5,8]);line(c,starts.x+18,starts.y,ex,ey,'#355b7590',2);c.setLineDash([]);
-          poly(c,[[ex,ey],[ex-12,ey-5],[ex-11,ey+6]],'#536e7d');
+          let gx=x,gy=y,ga=angle,v=charging?power():215;
+          c.save();c.globalAlpha=charging?.9:.4;
+          while(v>0){
+            const tick=Math.min(.11,v/friction),next=v-friction*tick;
+            ga+=direction*bend*tick;gx+=Math.cos(ga)*(v+next)*.5*tick;gy+=Math.sin(ga)*(v+next)*.5*tick;v=next;
+            if(gx>580||gy>303||gy<22)break;
+            ellipse(c,gx,gy,2,2,'#386987');
+          }
+          if(charging){
+            c.beginPath();c.arc(gx,gy,10,0,Math.PI*2);c.lineWidth=2;c.strokeStyle='#325e77';c.stroke();
+          }c.restore();
         }
         if(tail.length){c.beginPath();tail.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.strokeStyle='#fff9eb';c.lineWidth=5;c.stroke();}
         if(state==='glide'&&k.held('sweep')){
@@ -293,8 +372,8 @@
         }
         ellipse(c,x+2,y+5,16,12,'#627f8b55');ellipse(c,x,y+1,14,11,'#75848e');ellipse(c,x,y-2,13,9,'#b9c1be');
         c.save();c.translate(x,y-3);c.rotate(Math.sin(spin)*.3);box(c,-8,-6,16,5,2,'#c45e49');box(c,3,-4,4,5,1,'#aa4638');c.restore();c.restore();
-        box(c,15,317,568,12,6,'#8baab1');box(c,22,321,Math.min(1,charge/1.45)*549,4,2,'#bd754a');
-        box(c,192,318,42,10,3,'#638a7566');line(c,212,316,212,330,'#357562',2);
+        box(c,15,317,568,12,6,'#8baab1');box(c,22,321,Math.min(1,charge/1.4)*549,4,2,'#bd754a');
+        for(let i=1;i<5;i++)line(c,22+i*110,317,22+i*110,329,'#466579',1);
       }
       paint(0);g.frame((dt,t)=>{step(Math.min(.07,dt));paint(t);});
     }
@@ -325,17 +404,18 @@
   Arcade.add({
     // Mechanics reference: https://github.com/Farama-Foundation/Gymnasium/blob/main/gymnasium/envs/box2d/lunar_lander.py
     id:'action-lander', title:['Moon Mail','月球郵差'], area:'action', icon:'🚀',
-    help:['Steer to the pad with the next letter. Hold the main engine to slow down before touchdown.','飛向下一個字母的停機坪，著陸前按住主引擎減速。'],
+    help:['Coast toward your letter pad. Use short burns to slow down. Save fuel and watch the wind arrows.','滑向字母停機坪，用短促的點火減速。留意剩餘燃料和側風箭頭。'],
     start(g){
       const k=ActionKit.build(g,{theme:'#534c90',controls:[
         control('left','◀ Drift','◀ 左移',['ArrowLeft','KeyA']),
         control('burn','▲ Engine','▲ 引擎',['Space','ArrowUp','KeyW']),
         control('right','Drift ▶','右移 ▶',['ArrowRight','KeyD'])
       ]});
-      const c=k.ctx, xs=[109,300,491], floor=260;let x=300,y=80,vx=0,vy=12,pads=k.options(3),hold=.45,active=false;
+      const c=k.ctx, xs=[109,300,491], floor=260;let x=300,y=80,vx=0,vy=12,pads=k.options(3),hold=.45,active=false,fuel=1,flightTime=0;
+      function crosswind(){return g.round===1?0:Math.sin(flightTime*.6+k.index()+g.round)*(g.round===2?43:66);}
       function restart(newPads){
         if(newPads)pads=k.options(3);
-        x=300;y=85;vx=0;vy=8;hold=.45;
+        x=300;y=85;vx=0;vy=8;hold=.45;fuel=1;flightTime=0;
       }
       function paint(t){
         sky(c,'#14213c','#53547f');
@@ -352,11 +432,14 @@
           oval(c,px,282,21,20,'#4a4568');wordmark(c,pads[i],px,282,28,'#fff3dc');
         });
         c.save();c.translate(x,y);c.rotate(limit(vx/420,-.23,.23));
-        if(k.held('burn')&&active)poly(c,[[-7,12],[-3,25],[0,20],[4,29+Math.sin(t*23)*4],[8,12]],'#ffca65');
+        if(k.held('burn')&&active&&fuel>0)poly(c,[[-7,12],[-3,25],[0,20],[4,29+Math.sin(t*23)*4],[8,12]],'#ffca65');
         for(const side of [-1,1]){line(c,side*11,5,side*18,17,'#dce7e6',3);line(c,side*14,17,side*23,17,'#ffd38a',4);}
         poly(c,[[-13,7],[-11,-9],[-5,-17],[7,-17],[14,-7],[15,7],[9,12],[-9,12]],'#f4c77f','#37364f',3);
         oval(c,1,-6,7,6,'#458b9b');oval(c,-1,-8,2.5,1.8,'#e3ffef');
         c.restore();
+        c.fillStyle='#334259';c.fillRect(205,27,98,11);c.fillStyle=fuel<.24?'#ee9574':'#a9d9c2';c.fillRect(207,29,94*fuel,7);
+        poly(c,[[186,26],[192,24],[198,27],[198,39],[185,39]],'#e6c698');line(c,188,29,195,29,'#415269',2);
+        if(g.round>1)for(let n=0;n<3;n++){const w=crosswind(),sx=332+n*18;line(c,sx,32,sx+w*.19,32,'#bfceda',2);wordmark(c,w>0?'›':'‹',sx+w*.2,31,14,'#bfceda');}
         const safe=vy<=47&&Math.abs(vx)<82;
         wordmark(c,Math.round(Math.abs(vy))+' ↓',535,37,18,safe?'#b4eed7':'#ffcdc0');
       }
@@ -367,8 +450,10 @@
         if(hold>0)hold-=dt;
         else if(active){
           const side=Number(k.held('right'))-Number(k.held('left'));
-          vx=limit((vx+side*330*dt)*Math.exp(-2.25*dt),-136,136);
-          vy=limit(vy+(k.held('burn')?-115:58)*dt,-83,82);
+          flightTime+=dt;const burn=k.held('burn')&&fuel>0;
+          if(burn)fuel=Math.max(0,fuel-dt/(5.2-g.round*.45));
+          vx=limit((vx+(side*330+crosswind())*dt)*Math.exp(-2.25*dt),-136,136);
+          vy=limit(vy+(burn?-115:58)*dt,-83,82);
           x=limit(x+vx*dt,20,580);y+=vy*dt;if(y<35){y=35;vy=Math.max(vy,0);}
           if(y+17>=floor-8){
             const pad=xs.findIndex(px=>Math.abs(x-px)<52);
@@ -384,16 +469,17 @@
   Arcade.add({
     // Mechanics reference: https://github.com/XY-Yue/DoodleJump
     id:'action-spring',title:['Canopy Springs','樹冠彈簧'],area:'action',icon:'🍄',
-    help:['Jump onto the mushroom marked with the next letter. Steer in the air to land on its cap.','跳上標有下一個字母的蘑菇，在空中左右移動來對準菇傘。'],
+    help:['Jump to your letter mushroom. For higher caps, ride a floating leaf first and jump again.','跳上你的字母蘑菇。遇到較高的菇傘，先跳上移動的葉片，再往上跳。'],
     start(g){
       const k=ActionKit.build(g,{theme:'#347d66',controls:[
         control('left','◀ Left','◀ 向左',['ArrowLeft','KeyA']),
         control('jump','↑ Jump','↑ 跳躍',['Space','ArrowUp','KeyW']),
         control('right','Right ▶','向右 ▶',['ArrowRight','KeyD'])
       ]});
-      const c=k.ctx, floor=274,cap=178,bases=[105,300,495];
+      const c=k.ctx, floor=274,cap=g.round===1?178:103,bases=[105,300,495],leafY=204;
       let x=300,y=floor,vy=0,pad=-1,grounded=true,labels=k.options(3),rise=0,launchPad=-1,age=0;
-      const px=i=>bases[i]+Math.sin(age*.8+i*1.7)*11;
+      const px=i=>bases[i]+Math.sin(age*(.67+g.round*.12)+i*1.7)*(7+g.round*6);
+      const leafX=i=>[167,433][i]+Math.sin(age*(g.round===3?1.1:.67)+i*Math.PI)*(g.round===3?65:36);
       function mushroom(i,dy){
         const cx=px(i),top=cap+dy;
         c.fillStyle='#deb78a';c.fillRect(cx-9,top+4,18,37);
@@ -418,6 +504,11 @@
         for(let i=0;i<20;i++)oval(c,i*34-9,276+shift,24,7,'#59946a');
         for(let i=0;i<10;i++){const lx=(i*73)%600;line(c,lx,294+shift,lx+15,307+shift,'#39715e',3);}
         for(let i=0;i<3;i++)mushroom(i,shift);
+        if(g.round>1)for(let i=0;i<2;i++){
+          const lx=leafX(i),ly=leafY+shift;
+          oval(c,lx,ly+4,38,9,'#367a6a');oval(c,lx,ly,37,7,'#82bd70');
+          line(c,lx-32,ly+1,lx+31,ly-1,'#cee199',2);
+        }
         // Boots meet the cap at the collision line, so a child can judge the landing.
         const py=y+shift,bob=grounded?Math.sin(t*4)*1.4:0;
         c.save();c.translate(x,py+bob);
@@ -428,7 +519,9 @@
         oval(c,-7,-2,6,3,'#614d45');oval(c,7,-2,6,3,'#614d45');c.restore();
       }
       g.frame((dt,t)=>{
-        if(!g.alive()||k.done())return;dt=Math.min(.045,dt);age+=dt;
+        if(!g.alive()||k.done())return;dt=Math.min(.045,dt);
+        const lastLeaf=pad>=3?leafX(pad-3):0;age+=dt;
+        if(grounded&&pad>=3)x+=leafX(pad-3)-lastLeaf;
         if(rise>0){
           rise=Math.max(0,rise-dt);
           if(!rise){y=floor;pad=-1;launchPad=-1;grounded=true;labels=k.options(3);}
@@ -436,7 +529,7 @@
         }
         const direction=Number(k.held('right'))-Number(k.held('left'));
         x=limit(x+direction*310*dt,16,584);
-        if(grounded&&pad>=0&&Math.abs(x-px(pad))>48){grounded=false;vy=2;}
+        if(grounded&&pad>=0&&Math.abs(x-(pad>=3?leafX(pad-3):px(pad)))>(pad>=3?39:48)){grounded=false;vy=2;}
         if(k.take('jump')&&grounded){vy=-355;grounded=false;launchPad=pad;pad=-1;}
         if(!grounded){
           const old=y;vy+=440*dt;y+=vy*dt;
@@ -450,6 +543,10 @@
               }
             }
           }
+          if(g.round>1&&!grounded&&vy>0&&old<=leafY&&y>=leafY){
+            const leaf=[0,1].find(n=>Math.abs(x-leafX(n))<39);
+            if(leaf!==undefined){pad=3+leaf;grounded=true;vy=0;y=leafY;}
+          }
           if(y>=floor){y=floor;vy=0;grounded=true;pad=-1;launchPad=-1;}
         }
         paint(t);
@@ -460,22 +557,35 @@
   Arcade.add({
     // Mechanics reference: https://github.com/k4zmu2a/SpaceCadetPinball/blob/master/SpaceCadetPinball/TFlipper.cpp and https://github.com/k4zmu2a/SpaceCadetPinball/blob/master/SpaceCadetPinball/TBumper.cpp
     id:'action-pinball',title:['Comet Pinball','彗星彈珠台'],area:'action',icon:'🪐',
-    help:['When the ball reaches the paddles, flip it toward the bumper with the next letter. The ball comes back for another shot.','球回到下方翻板時，朝下一個字母的碰碰墊擊球。球會回來，可以再試。'],
+    help:['Watch the moving shot guide. Flip the paddle holding the ball to shoot, or tap the other paddle to pass for a new angle.','看準移動的拋物線。按有球的翻板擊球；按另一側則傳球，換一個角度。'],
     start(g){
       const k=ActionKit.build(g,{theme:'#a0526f',controls:[
-        control('left','↖ Left shot','↖ 左擊',['ArrowLeft','KeyA']),
-        control('right','Right shot ↗','右擊 ↗',['ArrowRight','KeyD'])
+        control('left','Left flipper','左翻板',['ArrowLeft','KeyA']),
+        control('right','Right flipper','右翻板',['ArrowRight','KeyD'])
       ]});
-      const c=k.ctx, bumpers=[{x:169,y:94},{x:431,y:94}],gravity=480;
-      let opts=k.options(2),ball={x:300,y:258,vx:0,vy:0},state='cradle',used=false,flash=[0,0],flip=[0,0],slide=0,fromX=300,fromY=258;
+      const c=k.ctx, bumpers=[{x:139,y:100},{x:300,y:79},{x:461,y:100}],gravity=475;
+      let opts=k.options(3),ball={x:249,y:242,vx:0,vy:0},state='cradle',used=false,flash=[0,0,0],flip=[0,0],slide=0,fromX=249,fromY=242;
+      let side=0,clock=0,cradleAge=0,plateGlow=0;
       const trail=[];
+      function seat(){return side?351:249;}
+      function velocity(){
+        const duration=side?.87:.68, phase=cradleAge*(1.13+.10*g.round);
+        const marker=300+192*Math.sin(phase+(side?1.75:-.85));
+        return {x:(marker-seat())/duration,y:(88-242-.5*gravity*duration*duration)/duration};
+      }
+      function plate(){
+        return {x:300+67*Math.sin(clock*.91),y:157};
+      }
+      function settleAt(newSide){
+        side=newSide;state='return';slide=0;fromX=ball.x;fromY=ball.y;
+      }
       function shot(index){
-        flip[1-index]=.22;
-        if(state!=='cradle'&&!(state==='flight'&&ball.y>222&&ball.vy>0))return;
-        const target=bumpers[index],duration=.68;
-        ball.vx=(target.x-ball.x)/duration;
-        ball.vy=(target.y-ball.y-.5*gravity*duration*duration)/duration;
-        used=false;state='flight';
+        if(state!=='cradle')return;
+        flip[index]=.22;
+        if(index!==side){
+          settleAt(index);k.status('Pass! Watch the guide from the other flipper.','傳球！從另一側翻板觀看拋物線。');return;
+        }
+        const v=velocity();ball.vx=v.x;ball.vy=v.y;state='flight';used=false;
       }
       function paint(t){
         sky(c,'#1c293e','#393145');
@@ -505,31 +615,55 @@
         for(let i=0;i<trail.length;i++){c.save();c.globalAlpha=(i+1)/trail.length*.32;oval(c,trail[i].x,trail[i].y,3+i*.45,3+i*.45,'#ffe9b4');c.restore();}
         oval(c,ball.x,ball.y+3,8,8,'#1d364e');oval(c,ball.x,ball.y,8,8,'#ecf1de');oval(c,ball.x-2.5,ball.y-3,2.5,2,'#ffffff');
         if(state==='cradle'){
-          wordmark(c,'↖',250,209,24,'#f1d29b');wordmark(c,'↗',350,209,24,'#f1d29b');
+          const v=velocity();
+          for(let n=1;n<=12;n++){
+            const sec=n*(side?.079:.062),px=ball.x+v.x*sec,py=ball.y+v.y*sec+gravity*sec*sec*.5;
+            if(py<28||px<65||px>533)break;
+            oval(c,px,py,2,2,'#f1d4a5');
+          }
+          for(let n=0;n<2;n++){
+            const cy=279+n*6;
+            line(c,seat()-5,cy,seat(),cy-4,'#ffe2a0',2);
+            line(c,seat(),cy-4,seat()+5,cy,'#ffe2a0',2);
+          }
+        }
+        if(g.round>1){
+          const p=plate();oval(c,p.x,p.y,18,8,plateGlow?'#ffdc95':'#a69ec1');
+          oval(c,p.x,p.y-2,10,8,'#8e789f');oval(c,p.x-3,p.y-5,3,2,'#ddc8df');
         }
       }
       g.frame((dt,t)=>{
         if(!g.alive()||k.done())return;dt=Math.min(.035,dt);
         for(let i=0;i<2;i++){flash[i]=Math.max(0,flash[i]-dt);flip[i]=Math.max(0,flip[i]-dt);}
-        if(k.take('left'))shot(0);else if(k.take('right'))shot(1);
+        clock+=dt;plateGlow=Math.max(0,plateGlow-dt);
+        if(state==='cradle')cradleAge+=dt;
+        const left=k.take('left'),right=k.take('right');
+        if(left)shot(0);else if(right)shot(1);
         if(state==='flight'){
           ball.vy+=gravity*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
           if(ball.x<59||ball.x>541){ball.x=limit(ball.x,59,541);ball.vx*=-.82;}
           if(ball.y<34){ball.y=34;ball.vy=Math.abs(ball.vy)*.8;}
-          for(let i=0;i<2;i++){
+          for(let i=0;i<bumpers.length;i++){
             const b=bumpers[i],dx=ball.x-b.x,dy=ball.y-b.y,dist=Math.hypot(dx,dy)||1;
             if(dist>44)continue;
             const nx=dx/dist,ny=dy/dist,dot=ball.vx*nx+ball.vy*ny;
             if(dot>=0)continue;
             ball.x=b.x+nx*44;ball.y=b.y+ny*44;ball.vx=(ball.vx-2*dot*nx)*.82+nx*48;ball.vy=(ball.vy-2*dot*ny)*.82+ny*48;
             flash[i]=.35;
-            if(!used){used=true;const good=k.hit(opts[i]);if(good&&!k.done())opts=k.options(2);}
+            if(!used){used=true;const good=k.hit(opts[i]);if(good&&!k.done())opts=k.options(3);}
           }
-          if(ball.y>=253&&ball.vy>0){fromX=ball.x;fromY=ball.y;slide=0;state='return';}
+          if(g.round>1){
+            const p=plate(),dx=ball.x-p.x,dy=ball.y-p.y;
+            if(Math.abs(dx)<22&&Math.abs(dy)<13&&ball.vy<0){
+              ball.y=p.y+14;ball.vy=Math.abs(ball.vy)*.62;ball.vx+=dx*2;plateGlow=.35;
+              k.status('Satellite rebound! Wait for a clear shot or pass to the other flipper.','碰到衛星了！等球路清空，或傳到另一側再擊球。');
+            }
+          }
+          if(ball.y>=253&&ball.vy>0)settleAt(ball.x>300?1:0);
         }else if(state==='return'){
           slide=Math.min(1,slide+dt*2.8);
-          const eased=slide*(2-slide);ball.x=fromX+(300-fromX)*eased;ball.y=fromY+(258-fromY)*eased+Math.sin(slide*Math.PI)*5;
-          if(slide===1){state='cradle';ball.vx=0;ball.vy=0;}
+          const eased=slide*(2-slide);ball.x=fromX+(seat()-fromX)*eased;ball.y=fromY+(242-fromY)*eased-Math.sin(slide*Math.PI)*9;
+          if(slide===1){state='cradle';cradleAge=0;ball.vx=0;ball.vy=0;}
         }
         trail.push({x:ball.x,y:ball.y});if(trail.length>7)trail.shift();paint(t);
       });
@@ -560,11 +694,11 @@
   // Mechanics reference: https://github.com/bridge-mind/tideline
   Arcade.add({
     id:'action-fishing',title:['Lantern Lake','燈影湖釣字'],area:'action',icon:'🎣',
-    help:['Steer the boat above the next letter fish. Cast once, then reel it back after it bites.','把船移到下一個字母魚的上方，按一下拋鉤，魚咬鉤後再按一下收線。'],
+    help:['Cast above your letter fish. Reel after the bite. When a fish pulls hard, release to keep the line from snapping.','從字母魚上方拋鉤。咬鉤後收線；魚拉緊時放開，避免釣線斷掉。'],
     start(g) {
       const k=ActionKit.build(g,{theme:'#187b81',controls:[...sideControls(),control('cast',['Cast / reel','拋鉤／收線'],['Space','Enter'])]});
       const c=k.ctx,motion=['#ffc96d','#91e2c6','#ffb1a3'];
-      let boat=285,aim=null,hookX=boat,hookY=82,mode='ready',caught=null,clock=0,flash=0,wave=0;
+      let boat=285,aim=null,hookX=boat,hookY=82,mode='ready',caught=null,clock=0,flash=0,wave=0,tension=0,fight=0;
       let fish=[];
       function stock() {
         fish=k.options(3).map((ch,i)=>({ch,y:144+68*i,x:300+218*Math.sin(clock*(.35+i*.046)+i*2.25+wave*.43),phase:(i*2.25+wave*.43),speed:.35+i*.046}));
@@ -591,7 +725,13 @@
         poly(c,[0,327,83,317,161,331,219,322,294,334,391,319,498,327,600,314,600,340,0,340],'#235d65');
         for(let i=0;i<24;i++){const x=(i*71)%600;let y=324+i%6;line(c,[x,y,x+Math.sin(i+t)*3,y-10-i%14,x+Math.sin(i+t)*5,y-22-i%21],i%2?'#3e8d79':'#2a756f',3);}
         if(mode!=='ready'){
-          line(c,[boat+15,60,hookX,hookY],caught?'#ffefd1':'#e5f2df',1.8);
+          const hard=g.round>1&&caught&&Math.sin(fight*3.0)>.15;
+          if(caught&&g.round>1){
+            rect(c,180,16,238,15,'#325867');rect(c,184,20,230*tension,7,tension>.67?'#ff946d':'#a1e2b7');
+            letter(c,hard?'Ⅱ':'▲',435,24,18,hard?'#993e38':'#365e56');
+            if(hard)for(let j=0;j<3;j++)line(c,[hookX-17+j*15,hookY-9,hookX-12+j*15,hookY-18],'#ffcc7c',3);
+          }
+          line(c,[boat+15,60,hookX,hookY],hard?'#ffc58a':caught?'#ffefd1':'#e5f2df',hard?3:1.8);
           c.beginPath();c.moveTo(hookX,hookY-4);c.lineTo(hookX,hookY+1);c.quadraticCurveTo(hookX,hookY+12,hookX-7,hookY+6);c.strokeStyle='#e5f2df';c.lineWidth=2.4;c.stroke();
         }
         fish.forEach(f=>{if(f!==caught)paintFish(f,t);});if(caught)paintFish(caught,t,true);
@@ -610,13 +750,22 @@
         fish.forEach(f=>{f.x=300+218*Math.sin(clock*f.speed+f.phase);});
         if(k.take('cast')){
           if(mode==='ready'){mode='down';hookX=boat+15;hookY=81;}
-          else if(mode==='down'||mode==='bite')mode='up';
+          else if(mode==='down'||mode==='bite'&&g.round===1)mode='up';
         }
         if(mode==='down'){
           hookY+=151*dt;
           caught=fish.find(f=>Math.abs(f.x-hookX)<28&&Math.abs(f.y-hookY)<14)||null;
-          if(caught){mode='bite';k.status(caught.ch+' on the hook! Reel it in.',caught.ch+' 咬鉤了，按收線！');}
+          if(caught){mode='bite';fight=-.6;tension=.12;
+            if(g.round===1)k.status(caught.ch+' on the hook! Reel it in.',caught.ch+' 咬鉤了，按收線！');
+            else k.status('Hold Reel on ▲. Release on Ⅱ while the fish pulls.','看到 ▲ 按住收線。魚用力拉扯時會出現 Ⅱ，這時要放開。');
+          }
           else if(hookY>=310){mode='up';}
+        }else if(mode==='bite'&&g.round>1){
+          fight+=dt;const reeling=k.held('cast'),hard=Math.sin(fight*3.0)>.15;
+          tension=limit(tension+dt*(reeling?(hard?(g.round===3?1.4:1.18):-.42):-.95),0,1);
+          if(reeling){hookY-=dt*(hard?18:98);hookX+=(boat+15-hookX)*Math.min(1,dt*3);}
+          if(tension>=1){caught=null;mode='up';k.status('The line snapped! Wait for the fish to rest before reeling.','釣線斷了。再試一次，等魚休息時才收線。');}
+          else if(hookY<=88)mode='up';
         }else if(mode==='up'){
           hookY-=201*dt;hookX+=(boat+15-hookX)*Math.min(1,dt*3);
           if(hookY<=79){mode='ready';if(caught){const ch=caught.ch;caught=null;flash=1;const ok=k.hit(ch);if(ok){wave++;if(!k.done())stock();}else k.status('Release that fish and try a different letter.','把牠放回水裡，再找另一隻字母魚。');}}
@@ -628,16 +777,24 @@
   // Mechanics reference: https://github.com/tuler/slalom
   Arcade.add({
     id:'action-slalom',title:['Alpine Slalom','雪峰迴轉賽'],area:'action',icon:'⛷️',
-    help:['Steer between the two poles under the next letter. Hold Brake for a slower turn.','滑進下一個字母下方的兩根旗桿之間；按住煞車可放慢轉彎。'],
+    help:['Enter the gate with your letter, then carve into the blue finish gate. Brake for grip on ice.','先穿過目標字母的旗門，再轉彎穿過藍色終點門。冰上按煞車比較好轉彎。'],
     start(g) {
       const k=ActionKit.build(g,{theme:'#386da9',controls:[...sideControls(),control('brake',['Brake','煞車'],['Space','ArrowDown'])]});
       const c=k.ctx;let x=300,vx=0,aim=null,gateY=54,travel=0,wave=0,choices=[],centers=[],spark=0;
       const skiy=263;
+      let exit=null,chosen='',icy=false;
+      function finishGate(entry) {
+        const direction=entry===0?1:entry===2?-1:(wave%2?1:-1);
+        const cx=centers[entry]+direction*(115+12*g.round);
+        exit=limit(cx,65,535);chosen=choices[entry];gateY=63;
+        icy=g.round>1&&(wave+g.round)%2===0;
+        k.status('Letter gate cleared! Carve to the blue diamond.','通過字母旗門！轉彎滑向藍色菱形。');
+      }
       function resetGates(){
         choices=k.options(3);
         const bend=Math.sin(wave*1.9)*16;
         centers=[125+bend,300-bend*.55,475+bend*.75];
-        gateY=59;
+        gateY=59;exit=null;icy=g.round===3&&wave%2===1;
       }
       resetGates();
       dragTo(g,k,p=>{aim=limit(p.x,47,553);});
@@ -648,7 +805,7 @@
       function screenX(cx,y) {return 300+(cx-300)*(.42+.58*(y-55)/(skiy-55));}
       function gate(cx,y,ch,i) {
         const depth=limit((y-48)/215,0,1.1),s=.40+.60*depth,gx=screenX(cx,y),width=91*s,hi=42*s;
-        const flag=i%2===0?'#ef775a':'#4a80cf';
+        const flag=ch==='◆'?'#23799f':i%2===0?'#ef775a':'#4a80cf';
         for(const sign of [-1,1]){
           const px=gx+sign*width/2;
           ball(c,px+5,y+2,7*s,2*s,'#aac5d0');line(c,[px,y,px,y-hi],flag,Math.max(2,4*s));
@@ -685,9 +842,14 @@
         for(let i=0;i<3;i++){const y=88+(i*67+travel*.4)%255;line(c,[18+i*13,y,38+i*13,y-1],'#bed4d8',2);line(c,[534-i*12,y+9,555-i*12,y+7],'#cbdadb',2);}
         // Grooves behind the skis show the direction of the last carve.
         for(const sign of [-1,1])line(c,[x+sign*10,skiy+15,x+sign*14-vx*.05,skiy+39,x+sign*20-vx*.13,338],'#ccdfdd',2);
-        if(gateY<=skiy)choices.forEach((ch,i)=>gate(centers[i],gateY,ch,i));
+        if(icy){
+          poly(c,[227,73,372,73,556,318,44,318],'#90d5e955');
+          for(let i=0;i<6;i++){const y=90+(i*37+travel)%225;line(c,[230+i*15,y,255+i*15,y-3],'#80bdd1',2);}
+        }
+        const showGates=()=>exit===null?choices.forEach((ch,i)=>gate(centers[i],gateY,ch,i)):gate(exit,gateY,'◆',1);
+        showGates();
         skier();
-        if(gateY>skiy)choices.forEach((ch,i)=>gate(centers[i],gateY,ch,i));
+        if(exit!==null){letter(c,chosen+'  →  ◆',300,23,20,'#254869');}
         if(spark>0){for(let i=0;i<9;i++){const a=i*.8;ball(c,x+Math.cos(a)*(32-18*spark),skiy-22+Math.sin(a)*(32-18*spark),2+spark,2+spark,'#e5b64b');}}
       }
       g.frame(dt=>{
@@ -695,16 +857,23 @@
         const pressed=Number(k.held('right'))-Number(k.held('left'));
         if(pressed)aim=null;
         const target=pressed*269+(aim===null?0:limit((aim-x)*6,-269,269));
-        vx+=(target-vx)*(1-Math.exp(-dt*8));x=limit(x+dt*vx,36,564);
-        const d=(k.held('brake')?26:67+Math.min(12,wave))*dt;
+        const braking=k.held('brake');
+        vx+=(target-vx)*(1-Math.exp(-dt*(icy&&!braking?2.2:8)));x=limit(x+dt*vx,36,564);
+        const d=(braking?33:72+g.round*5+Math.min(9,wave))*dt;
         travel+=d;gateY+=d;spark=Math.max(0,spark-dt*2);
         if(gateY>=skiy){
-          const i=centers.findIndex(cx=>Math.abs(cx-x)<51);
-          if(i>=0){
-            if(k.hit(choices[i]))spark=1;
-            else k.status('Aim for a different letter gate on the next pass.','下次試著滑進另一個字母旗門。');
-          }else k.status('Steer between both poles to pass through a gate.','從兩根旗桿之間滑過才算通過旗門。');
-          if(k.done())return;wave++;resetGates();
+          if(exit===null){
+            const i=centers.findIndex(cx=>Math.abs(cx-x)<46);
+            if(i>=0&&choices[i]===k.next())finishGate(i);
+            else{
+              if(i>=0)k.hit(choices[i]);else k.status('Pass between the poles. The same gates are coming back.','從兩根旗桿之間滑過，同一組旗門會再出現。');
+              gateY=63;
+            }
+          }else if(Math.abs(x-exit)<46){
+            k.hit(chosen);spark=1;if(k.done())return;wave++;resetGates();
+          }else{
+            gateY=63;k.status('Keep your letter. Brake and try the blue gate again.','已保留你的字母。按煞車，再試一次藍色旗門。');
+          }
         }
         draw();
       });draw();
@@ -713,7 +882,7 @@
   // Mechanics reference: https://github.com/PrimitiveOS/kindle-primitive-switchyard
   Arcade.add({
     id:'action-rail',title:['Cedar Junction','杉林轉轍站'],area:'action',icon:'🚂',
-    help:['Set switches A and B to send the cart to the next letter depot. Dispatch when the rails line up.','切換 A、B 兩個道岔，使軌道通往下一個字母車站，接著發車。'],
+    help:['Set A and B, then dispatch the letter train. If a mail cart follows, change the switches to send it to the envelope flag.','調整 A、B 道岔後發出字母列車。若後方還有郵車，再改道讓它開往掛有信封旗的車站。'],
     start(g) {
       const k=ActionKit.build(g,{theme:'#966546',controls:[control('switchA',['Switch A','切換 A'],['KeyA','Digit1']),control('switchB',['Switch B','切換 B'],['KeyB','Digit2']),control('dispatch',['Dispatch','發車'],['Space','Enter'])]});
       const c=k.ctx;
@@ -733,13 +902,23 @@
         for(let i=0;i<=40;i++){const p=railPoint(id,i/40);samples.push(p);if(prev){length+=Math.hypot(p.x-prev.x,p.y-prev.y);dists.push(length);}prev=p;}
         return {samples,dists,length};
       });
-      let aDown=false,bDown=false,letters=k.options(3),cart=0,dist=0,rolling=false,wait=0,t=0,edge=0;
+      let aDown=false,bDown=false,letters=k.options(3),rolling=false,wait=0,t=0,delivery=0;
+      let mailStop=0,letterDone=false,mailDone=false,cars=[];
+      function prepare(){
+        letterDone=false;mailDone=g.round===1;
+        const correct=letters.indexOf(k.next());
+        mailStop=(correct+1+delivery%2)%3;cars=[];
+      }
+      prepare();
       function change(id) {
         if(id===0)aDown=!aDown;else bDown=!bDown;
       }
       function dispatch() {
         if(rolling||wait>0||k.done())return;
-        rolling=true;cart=0;dist=0;
+        cars=[];
+        if(!letterDone)cars.push({mail:false,track:0,dist:0,delay:0,arrived:false});
+        if(!mailDone)cars.push({mail:true,track:0,dist:0,delay:letterDone?0:g.round===2?1.6:1.23,arrived:false});
+        rolling=true;
       }
       function tap(p) {
         if(Math.hypot(p.x-178,p.y-210)<38)change(0);
@@ -771,12 +950,13 @@
         c.save();c.translate(x,y-2);c.rotate(down?.6:-.6);line(c,[0,0,0,-25],'#5a5148',4);ball(c,0,-25,6,6,down?'#dd7857':'#4d9a83');c.restore();
         letter(c,id,x,y,20,'#263e3b');
       }
-      function train(x,y,angle) {
+      function train(x,y,angle,mail) {
         c.save();c.translate(x,y);c.rotate(angle*.6);
         for(let i=0;i<3;i++){const q=(t*1.3+i/3)%1;ball(c,10-q*19,-26-q*19,3+q*6,2+q*5,'rgba(255,249,222,'+(.65*(1-q))+')');}
-        ball(c,0,1,24,5,'#897d6266');rect(c,-19,-16,35,15,'#d96e50');rect(c,-17,-27,16,15,'#467779');rect(c,-15,-24,6,6,'#ffe2ad');rect(c,8,-23,5,8,'#5b5e55');rect(c,6,-26,9,4,'#5b5e55');
+        ball(c,0,1,24,5,'#897d6266');rect(c,-19,-16,35,15,mail?'#6b81a6':'#d96e50');rect(c,-17,-27,16,15,'#467779');rect(c,-15,-24,6,6,'#ffe2ad');rect(c,8,-23,5,8,'#5b5e55');rect(c,6,-26,9,4,'#5b5e55');
         line(c,[-20,-28,-1,-28],'#384a4e',4);line(c,[-22,-1,22,-1],'#465450',4);
         for(const wx of [-12,3,15]){ball(c,wx,1,4,4,'#3e4d50');ball(c,wx,1,1.5,1.5,'#efc17e');}
+        if(mail){rect(c,-8,-15,14,10,'#fff3c9');line(c,[-8,-15,-1,-10,6,-15],'#766a75',1.5);}
         c.restore();
       }
       function draw() {
@@ -793,27 +973,52 @@
         tracks.forEach((_,i)=>{if(selected[i])drawTrack(i,true);});
         [75,179,288].forEach((y,i)=>depot(532,y,letters[i],i));
         signal(178,210,'A',aDown);signal(336,249,'B',bDown);
-        const tr=tracks[cart];let index=1;while(index<40&&tr.dists[index]<dist)index++;
-        const u=(index-1+limit((dist-tr.dists[index-1])/(tr.dists[index]-tr.dists[index-1]),0,1))/40;
-        const p=railPoint(cart,u),h=railPoint(cart,Math.min(1,u+.02));
-        train(p.x,p.y,Math.atan2(h.y-p.y,h.x-p.x));
+        if(g.round>1){
+          const flagY=[75,179,288][mailStop];
+          rect(c,572,flagY-60,2,64,'#7b6961');rect(c,553,flagY-59,23,15,mailDone?'#cbd6ac':'#fff1bf');
+          line(c,[553,flagY-58,564,flagY-49,576,flagY-58],'#746e74',2);
+          if(mailDone)letter(c,'✓',567,flagY-37,14,'#377659');
+        }
+        const visible=cars.length?cars:[{mail:letterDone,track:0,dist:0,delay:0}];
+        for(const car of visible){
+          if(car.delay>0)continue;
+          const tr=tracks[car.track];let index=1;while(index<40&&tr.dists[index]<car.dist)index++;
+          const u=(index-1+limit((car.dist-tr.dists[index-1])/(tr.dists[index]-tr.dists[index-1]),0,1))/40;
+          const p=railPoint(car.track,u),h=railPoint(car.track,Math.min(1,u+.02));
+          train(p.x,p.y,Math.atan2(h.y-p.y,h.x-p.x),car.mail);
+        }
+      }
+      function tickCar(car,dt){
+        if(car.arrived)return;
+        if(car.delay>0){car.delay-=dt;return;}
+        car.dist+=dt*153;
+        if(car.dist<tracks[car.track].length)return;
+        const previous=car.track;
+        car.dist-=tracks[previous].length;
+        if(previous===0){car.track=aDown?2:1;return;}
+        if(previous===2){car.track=bDown?4:3;return;}
+        const dest=previous===1?0:previous===3?1:2;
+        car.dist=tracks[previous].length;car.arrived=true;
+        if(car.mail){
+          mailDone=dest===mailStop;
+          if(!mailDone)k.status('The mail cart missed the envelope flag. Dispatch it again.','郵車錯過信封旗了。可以重新發車。');
+        }else{
+          letterDone=letters[dest]===k.next();
+          if(!letterDone)k.hit(letters[dest]);
+          else if(!mailDone)k.status('Letter delivered! Route the mail cart to its envelope.','字母已送達！讓郵車開往信封旗。');
+        }
       }
       g.frame(dt=>{
         if(k.done())return;dt=Math.min(dt,.06);t+=dt;
         if(k.take('switchA'))change(0);if(k.take('switchB'))change(1);
         if(k.take('dispatch'))dispatch();
-        if(wait>0){wait-=dt;if(wait<=0){cart=0;dist=0;}}
+        if(wait>0){wait-=dt;if(wait<=0)cars=[];}
         else if(rolling){
-          dist+=dt*153;
-          if(dist>=tracks[cart].length){
-            dist-=tracks[cart].length;
-            if(cart===0)cart=aDown?2:1;
-            else if(cart===2)cart=bDown?4:3;
-            else {
-              const dest=cart===1?0:cart===3?1:2;
-              dist=tracks[cart].length;rolling=false;wait=.52;
-              if(k.hit(letters[dest])){if(k.done())return;edge++;letters=k.options(3);aDown=edge%2===1;bDown=edge%3===1;}
-              else k.status('Check the switches and try a different depot.','重新設定道岔，讓列車通往另一個車站。');
+          cars.forEach(car=>tickCar(car,dt));
+          if(cars.every(car=>car.arrived)){
+            rolling=false;wait=.52;
+            if(letterDone&&mailDone){
+              k.hit(k.next());if(k.done())return;delivery++;letters=k.options(3);prepare();aDown=delivery%2===1;bDown=delivery%3===1;
             }
           }
         }

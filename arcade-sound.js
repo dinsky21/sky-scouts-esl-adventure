@@ -64,7 +64,8 @@
         if(now!==ticket||!g.alive())return;
         onItem(i);usingAudio=true;
         let heard=false;
-        try{if(window.Radio?.speakToEnd)heard=await window.Radio.speakToEnd(items[i]);
+        try{if(!items[i]){usingAudio=false;await pause(460);heard=true;}
+          else if(window.Radio?.speakToEnd)heard=await window.Radio.speakToEnd(items[i]);
           else{g.speak(items[i]);await pause(1000);heard=true;}}catch{}
         if(now!==ticket||!g.alive())return;
         usingAudio=false;await pause(heard?190:850);
@@ -80,100 +81,118 @@
     bury:[2],escape:[2],habitat:[3],journey:[2],nature:[2],peek:[1],restless:[2],spy:[1],
     adult:[2],alive:[2],cover:[2],fur:[1],giant:[2],groom:[1],mammal:[2],offspring:[2]
   };
+  const stressAt={decide:2,relationship:2,believe:2,delicious:2,remarkable:2,escape:2,adult:2,alive:2};
+  // Score one syllable per pulse. Rhythm previews pay attention to scene changes and tab visibility.
+  function beatPlayer(g){
+    let timers=[];
+    function stop(){timers.forEach(clearTimeout);timers=[];}
+    function play(pattern,action,done,interval=440){
+      stop();
+      pattern.forEach((v,i)=>{timers.push(setTimeout(()=>{if(g.alive()&&!document.hidden)action(v,i);},i*interval));});
+      timers.push(setTimeout(()=>{if(g.alive())done?.();},pattern.length*interval));
+    }
+    g.on(document,'visibilitychange',()=>{if(document.hidden)stop();});return {play,stop};
+  }
   soundGame('sa-drums','Syllable Drums','音節鼓手','🥁',
-    'Listen to the word. Drum once for every syllable, then check your beat.',
-    '聽單字，每個音節敲一下鼓，再檢查節奏。',g=>{
-    const w=g.word,n=counts[w.word.toLowerCase()];let beats=0;
-    const root=board(g,'drums',focused(g)+'<div class="sa-instrument"><div class="sa-lights"></div>'+
-      button('tap','<span class="sa-drum-face">🥁</span><span>'+p(g,'Tap the drum','敲鼓')+'</span>','sa-drum')+
-      '</div><div class="sa-row">'+button('clear',p(g,'Start over','重新敲鼓'))+
-      button('check',p(g,'Check my beat','檢查拍數'),'sa-primary')+'</div>');
-    const lights=q(root,'.sa-lights');
-    function draw(){lights.innerHTML=Array.from({length:6},(_,i)=>'<i class="'+(i<beats?'on':'')+'"></i>').join('')+
-      '<b aria-live="polite">'+beats+'</b>';}
-    draw();
-    actions(g,root,act=>{
-      if(act==='clear'){beats=0;draw();return;}
-      if(act==='tap'){
-        if(beats===6){g.note('Reset the drum to play again.','按「重新敲鼓」再試一次。');return;}
-        beats++;tone(108+beats*7,.16,'triangle');draw();return;
+    'Build a drum part for each word. Give the stressed syllable a bass beat and the others light taps.',
+    '替單字編鼓譜。重讀音節敲大鼓，其他音節敲小鼓。',g=>{
+    const other=rivals(g,5).find(w=>counts[w.word][0]>1),score=[g.word];
+    if(g.round>1&&other)score.push(other);
+    let take=0,beats=[];const metronome=beatPlayer(g);
+    const root=board(g,'drums','<div class="sa-focus"></div><div class="sa-instrument"><div class="sa-lights" aria-live="polite"></div><div class="sa-drumkit">'+
+      button('bass','<b>●</b>'+p(g,'Bass','大鼓'),'sa-drum')+button('tap','<b>·</b>'+p(g,'Light tap','小鼓'),'sa-drum sa-rim')+'</div></div><div class="sa-row">'+
+      button('model','♫ '+p(g,'Model rhythm','參考鼓譜'))+button('play','▶ '+p(g,'My take','聽我的鼓譜'))+
+      button('undo','↶ '+p(g,'Undo beat','刪除一拍'))+button('check',p(g,'Record take','確認這段'),'sa-primary')+'</div>');
+    const current=()=>score[take];
+    function paint(){
+      q(root,'.sa-focus').innerHTML='<strong>'+esc(current().word)+'</strong><span>'+p(g,'Take '+(take+1)+' / '+score.length,'第 '+(take+1)+' / '+score.length+' 段')+'</span>'+button('hear','🔊 '+p(g,'Pronunciation','聽發音'));
+      q(root,'.sa-lights').innerHTML=Array.from({length:6},(_,i)=>'<i class="'+(beats[i]?'on '+beats[i]:'')+'"></i>').join('')+'<b>'+beats.length+'</b>';
+    }
+    function sound(type){tone(type==='bass'?100:340,type==='bass'?.25:.12,'triangle');}
+    function audition(arr){metronome.play(arr,(v,i)=>{sound(v);q(root,'.sa-meter').textContent=(i+1)+' '+(v==='bass'?'●':'·');},()=>{q(root,'.sa-meter').textContent='';});}
+    q(root,'.sa-instrument').insertAdjacentHTML('beforeend','<output class="sa-meter" aria-live="off"></output>');
+    paint();actions(g,root,act=>{
+      const w=current().word,allowed=counts[w],heavy=stressAt[w]||1;
+      if(act==='hear'){g.speak(w);return;}
+      if(act==='model'){audition(Array.from({length:allowed[0]},(_,i)=>i+1===heavy?'bass':'tap'));return;}
+      if(act==='play'){if(beats.length)audition(beats);return;}
+      metronome.stop();q(root,'.sa-meter').textContent='';
+      if(act==='bass'||act==='tap'){if(beats.length<6){beats.push(act);sound(act);}paint();return;}
+      if(act==='undo'){beats.pop();paint();return;}
+      if(act!=='check')return;
+      if(!allowed.includes(beats.length)){g.note('Your take has '+beats.length+' beats. Count the syllables again.','你的鼓譜有 '+beats.length+' 拍。再聽一次音節數。');g.speak(w);return;}
+      const accents=beats.reduce((s,v,i)=>v==='bass'?[...s,i+1]:s,[]);
+      if(accents.length!==1||!(accents[0]===heavy||(w==='adult'&&accents[0]===1))){
+        g.note('The model leans on beat '+heavy+'. Undo beats or compare the two takes.','參考發音重讀第 '+heavy+' 拍。可刪除拍子，或比較兩段鼓譜。');return;
       }
-      if(act==='check'){
-        if(n.includes(beats)){win(g,root);return;}
-        const tooFew=beats<Math.min(...n);
-        g.note(tooFew?'Listen again. Try another beat.':'Try fewer beats. Say the word slowly.',
-          tooFew?'再聽一次，試著多敲一拍。':'試著少敲幾拍，把單字慢慢唸一次。');
-        beats=0;draw();g.speak(w.word);
-      }
-    });
+      if(++take===score.length){win(g,root);return;}beats=[];paint();g.speak(current().word);
+      g.note('First take saved. Give the next word its own rhythm.','第一段鼓譜已錄好。接著替下一個單字編節奏。');
+    });return metronome.stop;
   });
 
   soundGame('sa-echo','Echo Lanterns','回聲燈陣','🏮',
-    'Watch and listen to the lanterns. Repeat their words in exactly the same order.',
-    '看燈光、聽單字，再依原來的順序點燈。',g=>{
-    const pads=terms(g,4),idx=pads.findIndex(w=>w.word===g.word.word);
-    const n=Math.min(5,2+g.round);
-    const sequence=g.shuffle([idx,...Array.from({length:n-1},()=>g.pick([0,1,2,3]))]);
-    const track=player(g);let cursor=0,demo=false,started=false;
-    const root=board(g,'echo','<div class="sa-sequence" aria-live="polite"></div><div class="sa-padgrid">'+
+    'Listen to the calls. Find their words, then answer in the order printed above the lanterns.',
+    '聽每通呼叫，找出對應單字，再按燈上方的規則回傳。',g=>{
+    const pads=terms(g,4),key=pads.indexOf(g.word),ordered=g.shuffle([key,...g.shuffle([0,1,2,3].filter(i=>i!==key)).slice(0,g.round===1?1:2)]);
+    const received=g.round===3?[g.pick([0,1,2,3]),...ordered]:ordered;
+    const expected=g.round===2?[...ordered].reverse():ordered;
+    const cues=received.map((i,j)=>g.round===1&&j===0?pads[i].word:pads[i].definition);
+    const rule=[['Reply from first to last.','從第一通開始依序回傳。'],['Reply backwards, starting with the last call.','從最後一通開始，倒序回傳。'],['The first call is a sound check. Skip it and reply to the rest in order.','第一通是試音。略過它，依序回傳後面的呼叫。']][g.round-1];
+    const track=player(g);let cursor=0,started=false,caption=false;
+    const root=board(g,'echo','<div class="sa-rule">'+p(g,...rule)+'</div><div class="sa-sequence" aria-live="polite"></div><div class="sa-padgrid">'+
       pads.map((w,i)=>button('pad','<b>'+['☀','☾','✦','☁'][i]+'</b><span lang="en">'+esc(w.word)+'</span>','sa-lantern l'+i,'data-i="'+i+'"')).join('')+
-      '</div><div class="sa-row">'+button('watch','▶ '+p(g,'Show sequence','播放順序'),'sa-primary')+
-      button('guide',p(g,'Show word strip','顯示單字順序'))+'</div><div class="sa-transcript" hidden></div>');
-    const keys=[...root.querySelectorAll('.sa-lantern')],strip=q(root,'.sa-transcript'),status=q(root,'.sa-sequence');
-    const progress=()=>{status.textContent=sequence.map((_,i)=>i<cursor?'●':'○').join('  ');};
-    function flash(i){keys.forEach((b,j)=>b.classList.toggle('lit',j===i));}
-    progress();
-    actions(g,root,(act,b)=>{
-      if(act==='guide'){
-        strip.hidden=!strip.hidden;strip.textContent=sequence.map(i=>pads[i].word).join(' → ');
-        b.innerHTML=p(g,strip.hidden?'Show word strip':'Hide word strip',strip.hidden?'顯示單字順序':'收起單字順序');
-        if(!strip.hidden){started=true;if(demo){track.stop();demo=false;flash(-1);cursor=0;progress();}}
-        return;
-      }
-      if(act==='watch'){
-        demo=true;started=true;cursor=0;progress();
-        track.play(sequence.map(i=>pads[i].word),step=>flash(sequence[step]),()=>{flash(-1);demo=false;progress();});
-        return;
-      }
-      if(act!=='pad'||demo)return;
-      const slot=Number(b.dataset.i);
-      if(!started){g.note('Play the sequence or open the word strip first.','先播放順序，或打開單字順序提示。');return;}
-      if(slot!==sequence[cursor]){
-        cursor=0;flash(-1);progress();g.note('Start from the first lantern. You can replay the sequence.','從第一盞燈重新開始，也可以重播。');return;
-      }
-      cursor++;flash(slot);progress();g.speak(pads[slot].word);
-      if(cursor===sequence.length)win(g,root);
-    });
-    return track.stop;
+      '</div><div class="sa-row">'+button('watch','▶ '+p(g,'Hear calls','聽所有呼叫'),'sa-primary')+button('guide',p(g,'Call log','呼叫字幕'))+'</div><ol class="sa-transcript" hidden></ol>');
+    const log=q(root,'.sa-transcript'),status=q(root,'.sa-sequence');
+    log.innerHTML=cues.map((s,i)=>'<li>'+button('cue','🔊 '+esc(s),'','data-i="'+i+'"')+'</li>').join('');
+    function progress(){status.textContent=expected.map((_,i)=>i<cursor?'●':'○').join('  ');}
+    progress();actions(g,root,(act,b)=>{
+      if(act==='watch'){started=true;track.play(cues,j=>{status.textContent='♫ '+(j+1)+' / '+cues.length;},progress);return;}
+      if(act==='guide'){started=true;caption=!caption;log.hidden=!caption;b.setAttribute('aria-expanded',String(caption));return;}
+      if(act==='cue'){started=true;track.stop();g.speak(cues[Number(b.dataset.i)]);return;}
+      if(act!=='pad')return;
+      if(!started){g.note('Listen to the calls or open the call log first.','請先聽呼叫，或打開呼叫字幕。');return;}
+      track.stop();const i=Number(b.dataset.i);
+      if(i!==expected[cursor]){const call=g.round===2?received.length-cursor:cursor+1+(g.round===3?1:0);
+        g.note('Keep the lights you earned. Listen to call '+call+' for the next word.','你已點亮的燈會保留。再聽第 '+call+' 通的線索。');g.speak(cues[call-1]);return;}
+      cursor++;root.querySelectorAll('.sa-lantern').forEach((el,j)=>el.classList.toggle('lit',j===i));progress();g.speak(pads[i].word);
+      if(cursor===expected.length)win(g,root);
+    });return track.stop;
   });
 
   soundGame('sa-pairs','Memory Records','唱片記憶翻牌','💿',
-    'Flip two records. Match each English word to its meaning and clear all three pairs.',
-    '一次翻兩張唱片，配對英文單字和意思，找出全部三組。',g=>{
-    const picks=terms(g,3),deck=g.shuffle(picks.flatMap((w,i)=>[{w,id:i,kind:'word'},{w,id:i,kind:'clue'}]));
-    const seen=new Set();let open=[];
-    const root=board(g,'pairs','<div class="sa-record-grid"></div><div class="sa-row sa-pair-foot"></div>');
-    const grid=q(root,'.sa-record-grid'),foot=q(root,'.sa-pair-foot');
+    'Match words and meanings. Two unmatched records move after a miss. Pin a sleeve to protect its position.',
+    '配對單字與意思。配錯時，有兩張未配成的唱片會交換位置。夾住一個唱片套就能讓它留在原位。',g=>{
+    const picks=terms(g,g.round+1),deck=g.shuffle(picks.flatMap((w,i)=>[{w,id:i,kind:'word'},{w,id:i,kind:'clue'}]));
+    const seen=new Set();let open=[],pin=-1,last='';
+    const root=board(g,'pairs','<div class="sa-record-grid"></div><div class="sa-row sa-pair-foot"></div><div class="sa-move-log" aria-live="polite"></div>');
     function draw(){
-      grid.innerHTML=deck.map((c,i)=>{
+      q(root,'.sa-record-grid').innerHTML=deck.map((c,i)=>{
         const done=seen.has(c.id),show=done||open.includes(i);
         const content=show?(c.kind==='word'?'<strong lang="en">'+esc(c.w.word)+'</strong>':p(g,c.w.definition,c.w.zh)):
           '<span aria-hidden="true">◉</span> '+p(g,'Record '+(i+1),'唱片 '+(i+1));
-        return button('flip',content,'sa-record '+(show?'revealed':'')+(done?' matched':''),'data-i="'+i+'" '+(done?'disabled':''));
+        return button('flip',(pin===i?'📍 ':'')+content,'sa-record '+(show?'revealed':'')+(done?' matched':''),'data-i="'+i+'" '+(done?'disabled':''));
       }).join('');
-      foot.innerHTML='<b>'+p(g,seen.size+' / 3 pairs',seen.size+' / 3 組')+'</b>'+
-        (open.length===2?button('hide',p(g,'Turn them back','蓋回這兩張'),'sa-primary'):'');
+      q(root,'.sa-pair-foot').innerHTML='<b>'+p(g,seen.size+' / '+picks.length+' pairs',seen.size+' / '+picks.length+' 組')+'</b>'+
+        (open.length?button('pin','📍 '+p(g,'Pin last sleeve','夾住剛翻的唱片套')):'')+
+        (open.length===2?button('hide',p(g,'Return records','放回唱片'),'sa-primary'):'');
+      q(root,'.sa-move-log').innerHTML=last;
     }
-    draw();
-    actions(g,root,(act,b)=>{
-      if(act==='hide'){open=[];draw();q(root,'[data-sa=flip]:not(:disabled)')?.focus({preventScroll:true});return;}
-      const i=Number(b.dataset.i),c=deck[i];if(!c||open.includes(i)||seen.has(c.id))return;
-      if(open.length===2){g.note('Turn the two records back first.','先把這兩張唱片蓋回去。');return;}
+    draw();actions(g,root,(act,b)=>{
+      if(act==='pin'){pin=open[open.length-1];draw();return;}
+      if(act==='hide'){
+        const movable=deck.map((_,i)=>i).filter(i=>!seen.has(deck[i].id)&&i!==pin);
+        const [a,b]=g.shuffle(movable).slice(0,2);
+        if(b!==undefined){[deck[a],deck[b]]=[deck[b],deck[a]];last=p(g,'Sleeves '+(a+1)+' and '+(b+1)+' traded places.','第 '+(a+1)+'、'+(b+1)+' 號唱片套交換了位置。');}
+        open=[];draw();q(root,'[data-sa=flip]:not(:disabled)')?.focus({preventScroll:true});return;
+      }
+      const i=Number(b.dataset.i),c=deck[i];if(!c||open.includes(i)||seen.has(c.id)||open.length===2)return;
       open.push(i);g.speak(c.kind==='word'?c.w.word:c.w.definition);
-      if(open.length===2 && deck[open[0]].id===c.id){seen.add(c.id);open=[];}
-      draw();
-      if(seen.size===3){win(g,root);return;}
-      (open.length===2?q(root,'[data-sa=hide]'):q(root,'[data-sa=flip][data-i="'+i+'"]:not(:disabled)')||q(root,'[data-sa=flip]:not(:disabled)'))?.focus({preventScroll:true});
+      if(open.length===2){
+        if(deck[open[0]].id===c.id){seen.add(c.id);if(open.includes(pin))pin=-1;open=[];last=p(g,'Pair saved.','配對成功。');}
+        else {last=p(g,'Different records. Memorize both, then choose a sleeve to pin before the shuffle.','兩張不成對。記住位置，可先夾住一張，再讓唱片交換。');g.note('Different records. Pin one sleeve or turn the pair back.','兩張不成對。可以夾住一張或把唱片放回。');}
+      }
+      draw();if(seen.size===picks.length){win(g,root);return;}
+      (q(root,'[data-sa=hide]')||q(root,'[data-sa=flip][data-i="'+i+'"]:not(:disabled)')||q(root,'[data-sa=flip]:not(:disabled)'))?.focus({preventScroll:true});
     });
   });
 
@@ -182,32 +201,36 @@
     return Array.from({length:n},(_,i)=>raw.slice(Math.round(i*raw.length/n),Math.round((i+1)*raw.length/n)).join(' '));
   }
   soundGame('sa-subtitles','Subtitle Splicer','字幕剪接室','🎞️',
-    'Hear the sentence. Edit the loose strips together to restore its original wording.',
-    '聽完整例句，把散開的字幕片段接回原來的順序。',g=>{
-    const parts=phraseParts(g.word.example,g.round===3?4:3);
-    const sorted=parts.map((_,i)=>i),bag=g.shuffle(sorted.slice());
-    if(bag.every((id,i)=>id===i))bag.push(bag.shift());
+    'Two scripts were mixed up. Screen the original, leave out the other takes, then splice and edit the right lines.',
+    '兩部片的台詞混在一起。聽原音，留下這部片需要的字幕，把片段剪回正確順序。',g=>{
+    const parts=phraseParts(g.word.example,g.round===3?4:3),other=rivals(g,1)[0];
+    const extras=phraseParts(other.example,3).filter(s=>!parts.includes(s)).slice(0,g.round);
+    const reels=[...parts,...extras],bag=g.shuffle(reels.map((_,i)=>i));
     let edit=[];
     const root=board(g,'subtitles','<div class="sa-row">'+button('example','▶ '+p(g,'Play original','播放原音'),'sa-primary')+
-      '</div><div class="sa-edit-bed"></div><div class="sa-strips"></div><div class="sa-row">'+
-      button('undo','↶ '+p(g,'Undo','上一步'))+button('cut',p(g,'Screen my cut','試映字幕'),'sa-primary')+'</div>');
+      button('word','🔊 '+p(g,'Isolate key word','單聽關鍵字'))+'</div><details class="sa-script"><summary>'+p(g,'Read original script','閱讀原劇本')+'</summary><p lang="en">'+esc(g.word.example)+'</p></details>'+
+      '<div class="sa-edit-bed"></div><div class="sa-strips"></div><div class="sa-row">'+button('undo','↶ '+p(g,'Undo','上一步'))+
+      button('cut',p(g,'Screen my cut','試映字幕'),'sa-primary')+'</div>');
     function draw(){
-      const bed=q(root,'.sa-edit-bed');bed.innerHTML=parts.map((_,i)=>'<span class="sa-film-slot '+(i<edit.length?'filled':'')+'">'+
-        (i<edit.length?esc(parts[edit[i]]):'<i>···</i>')+'</span>').join('');
-      q(root,'.sa-strips').innerHTML=bag.map(id=>button('clip',esc(parts[id]),'sa-strip','data-i="'+id+'"'+(edit.includes(id)?' disabled':''))).join('');
+      q(root,'.sa-edit-bed').innerHTML=parts.map((_,i)=>i<edit.length?
+        button('lift','<small>✂ '+(i+1)+'</small> '+esc(reels[edit[i]]),'sa-film-slot filled','data-i="'+i+'"'):
+        '<span class="sa-film-slot"><i>···</i></span>').join('');
+      q(root,'.sa-strips').innerHTML=bag.map(id=>button('clip',esc(reels[id]),'sa-strip','data-i="'+id+'"'+
+        (edit.includes(id)||edit.length>=parts.length?' disabled':''))).join('');
       q(root,'[data-sa=undo]').disabled=!edit.length;q(root,'[data-sa=cut]').disabled=edit.length!==parts.length;
     }
-    draw();
-    actions(g,root,(act,b)=>{
+    draw();actions(g,root,(act,b)=>{
       if(act==='example'){g.speak(g.word.example);return;}
-      if(act==='clip'){const i=Number(b.dataset.i);if(!edit.includes(i))edit.push(i);}
+      if(act==='clip')edit.push(Number(b.dataset.i));
+      else if(act==='lift')edit.splice(Number(b.dataset.i),1);
       else if(act==='undo')edit.pop();
       else if(act==='cut'){
         const first=edit.findIndex((id,i)=>id!==i);
-        if(first<0 && edit.length===parts.length){win(g,root);return;}
-        edit=edit.slice(0,first);
-        g.note('Listen for the next phrase. The opening you got right is still on the timeline.',
-          '再聽下一段。前面已經接對的字幕會留在軌道上。');g.speak(g.word.example);
+        if(first<0&&edit.length===parts.length){win(g,root);return;}
+        const foreign=edit[first]>=parts.length;edit=edit.slice(0,first);
+        g.note(foreign?'A line from the other film slipped into slot '+(first+1)+'. Your opening is saved.':
+          'Slot '+(first+1)+' is out of order. Your opening is saved. Listen for the next words.',
+          foreign?'第 '+(first+1)+' 格是另一部片的台詞。前面剪對的片段已保留。':'第 '+(first+1)+' 格順序不對。前面已保留，再聽下一段。');g.speak(g.word.example);
       }
       draw();(q(root,'.sa-strip:not(:disabled)')||q(root,'[data-sa=cut]'))?.focus({preventScroll:true});
     });
@@ -218,195 +241,218 @@
     w:'.--',x:'-..-',y:'-.--',z:'--..'};
   const signal=code=>code.replace(/\./g,'•').replace(/-/g,'━');
   soundGame('sa-morse','Morse Dispatch','摩斯電鍵台','📡',
-    'Hear the word. Send a dot-and-dash signal for each missing letter. The code book is yours to use.',
-    '聽單字，用短點和長劃補出空格裡的字母。需要時可以打開電碼本。',g=>{
-    const spelling=g.word.word.toLowerCase(),positions=g.shuffle([...spelling].map((v,i)=>/[a-z]/.test(v)?i:-1).filter(i=>i>=0))
-        .slice(0,2).sort((a,b)=>a-b);
-    let at=0,input='';
+    'Decode the incoming signal. Then listen for the word and send the missing letters back. A signal chart is available.',
+    '先破解收到的電碼，再聽單字，把其他缺字用電鍵發回去。可隨時查電碼表。',g=>{
+    const spelling=g.word.word.toLowerCase(),positions=g.shuffle([...spelling].map((v,i)=>i)).slice(0,g.round===3?3:2).sort((a,b)=>a-b);
+    const first=spelling[positions[0]],keys=g.shuffle([first,...g.shuffle(Object.keys(morse).filter(c=>c!==first)).slice(0,3)]);
+    const beeper=beatPlayer(g);let at=0,input='';
     const root=board(g,'morse','<div class="sa-row">'+listen(g)+'<small>'+p(g,g.word.definition,g.word.zh)+'</small></div>'+
-      '<div class="sa-paperword" aria-live="polite"></div><small class="sa-letter-pos"></small><div class="sa-signal" aria-live="polite"></div>'+
-      '<div class="sa-row">'+button('dot','• '+p(g,'Dot','短點'),'sa-key')+button('dash','━ '+p(g,'Dash','長劃'),'sa-key')+
-      button('erase','↶ '+p(g,'Erase','刪除'))+button('send',p(g,'Send letter','發送字母'),'sa-primary')+'</div>'+
+      '<div class="sa-paperword" aria-live="polite"></div><div class="sa-letter-pos"></div><div class="sa-signal" aria-live="polite"></div><div class="sa-radio-dir"></div>'+
       '<details class="sa-codebook"><summary>'+p(g,'Morse code book','摩斯電碼本')+'</summary><div>'+
-      Object.entries(morse).map(([letter,code])=>'<span><b>'+letter.toUpperCase()+'</b> '+signal(code)+'</span>').join('')+
-      '</div></details>');
+      Object.entries(morse).map(([c,code])=>'<span><b>'+c.toUpperCase()+'</b> '+signal(code)+'</span>').join('')+'</div></details>');
     function draw(){
-      const shown=[...spelling].map((ch,i)=>positions.slice(at).includes(i)?(i===positions[at]?'▣':'_'):ch);
-      q(root,'.sa-paperword').textContent=shown.join(' ');
-      q(root,'.sa-letter-pos').innerHTML=p(g,'Send letter '+(positions[at]+1)+' of '+spelling.length,'發送第 '+(positions[at]+1)+' 個字母，全字共 '+spelling.length+' 個字母');
-      q(root,'.sa-signal').textContent=signal(input)||'· · ·';
-      q(root,'[data-sa=send]').disabled=!input;
+      q(root,'.sa-paperword').textContent=[...spelling].map((ch,i)=>positions.slice(at).includes(i)?(i===positions[at]?'▣':'_'):ch).join(' ');
+      q(root,'.sa-letter-pos').innerHTML=p(g,(at?'Transmit':'Decode')+' letter '+(positions[at]+1)+' of '+spelling.length,
+        (at?'發出':'接收')+'第 '+(positions[at]+1)+' 個字母，全字共 '+spelling.length+' 個字母');
+      q(root,'.sa-signal').textContent=at?(signal(input)||'· · ·'):'◌';
+      q(root,'.sa-radio-dir').innerHTML=at?'<div class="sa-row">'+button('dot','• '+p(g,'Dot','短點'),'sa-key')+
+        button('dash','━ '+p(g,'Dash','長劃'),'sa-key')+button('erase','↶ '+p(g,'Erase','刪除'))+
+        button('send',p(g,'Send letter','發送字母'),'sa-primary',input?'':'disabled')+'</div>':
+        '<div class="sa-row">'+button('receive','♫ '+p(g,'Receive signal','聽來電'),'sa-primary')+
+        button('caption',p(g,'Print signal','印出來電'))+'</div><div class="sa-row">'+keys.map(c=>button('decode',c.toUpperCase(),'sa-key','data-letter="'+c+'"')).join('')+'</div>';
     }
-    draw();
-    actions(g,root,act=>{
+    draw();actions(g,root,(act,b)=>{
+      if(act==='receive'){
+        let showing='';beeper.play([...morse[first]],v=>{tone(680,v==='.'?.085:.27);showing+=v;q(root,'.sa-signal').textContent=signal(showing);},null,420);return;}
+      if(act==='caption'){beeper.stop();q(root,'.sa-signal').textContent=signal(morse[first]);return;}
+      if(act==='decode'){
+        if(b.dataset.letter!==first){g.note(b.dataset.letter.toUpperCase()+' would sound like '+signal(morse[b.dataset.letter])+'. Compare it with the incoming signal.',
+          b.dataset.letter.toUpperCase()+' 的電碼是 '+signal(morse[b.dataset.letter])+'。再比對收到的電碼。');return;}
+        beeper.stop();at++;g.note('Decoded. Now transmit the next missing letter.','破解成功。現在用電鍵發出下一個缺字。');draw();return;
+      }
       if(act==='dot'||act==='dash'){if(input.length<4){input+=act==='dot'?'.':'-';tone(610,act==='dot'?.09:.27);}}
       if(act==='erase')input=input.slice(0,-1);
       if(act==='send'){
-        if(input===morse[spelling[positions[at]]]){
-          at++;input='';if(at===positions.length){win(g,root);return;}
-        }else{
-          const decoded=Object.keys(morse).find(letter=>morse[letter]===input);
-          g.note(decoded?'That signal spells '+decoded.toUpperCase()+'. Try the missing letter.':'Check the dots and dashes in the code book.',
-            decoded?'這串電碼是 '+decoded.toUpperCase()+'，再試試空格裡的字母。':'打開電碼本，再看看短點和長劃。');input='';
-        }
+        if(input===morse[spelling[positions[at]]]){at++;input='';if(at===positions.length){win(g,root);return;}}
+        else {const decoded=Object.keys(morse).find(letter=>morse[letter]===input);
+          g.note(decoded?'Your signal spells '+decoded.toUpperCase()+'. Listen for the missing letter.':'This sequence is absent from the letter chart.',
+            decoded?'你發出的電碼是 '+decoded.toUpperCase()+'。再聽單字找缺字。':'字母表中找不到這段電碼。');input='';}
       }
       draw();
-    });
+    });return beeper.stop;
   });
 
   soundGame('sa-runway','Karaoke Runway','節拍朗讀跑道','🎤',
-    'Read each part of the sentence aloud. Tap when it reaches the glowing line, or choose your own pace.',
-    '把跑道上的例句片段唸出來，到達亮線就點拍。也可以切換成自己速度。',g=>{
-    const chunks=phraseParts(g.word.example,3);
-    let current=0,phase=0,running=false,manual=window.matchMedia('(prefers-reduced-motion: reduce)').matches,near=false;
+    'Hear the sentence. Catch its next lyric on the beat and mute lines from the wrong song. You can also conduct without a timer.',
+    '先聽例句。在亮帶接住下一句歌詞，遇到別首歌的詞就靜音。也可切到不限時指揮。',g=>{
+    const chunks=phraseParts(g.word.example,3),others=phraseParts(rivals(g,1)[0].example,3).filter(s=>!chunks.includes(s));
+    const queue=chunks.map(s=>({s,keep:true}));
+    others.slice(0,g.round).forEach((s,i)=>queue.splice(Math.min(queue.length,g.round===1?1:i*2),0,{s,keep:false}));
+    let current=0,phase=0,running=false,manual=window.matchMedia('(prefers-reduced-motion: reduce)').matches,near=false,pace=3.05;
     const root=board(g,'runway','<div class="sa-transport">'+button('example','🔊 '+p(g,'Hear sentence','聽例句'))+
-      button('mode','','sa-mode')+'</div><div class="sa-runlane"><i class="sa-hitline"></i><span class="sa-run-note" lang="en"></span></div>'+
-      '<div class="sa-run-info"><span class="sa-progress"></span>'+button('beat','', 'sa-primary sa-hit')+'</div>');
-    const note=q(root,'.sa-run-note'),lane=q(root,'.sa-runlane'),tap=q(root,'[data-sa=beat]'),mode=q(root,'[data-sa=mode]');
+      button('mode','','sa-mode')+'</div><details class="sa-script"><summary>'+p(g,'Read lyric sheet','閱讀原歌詞')+'</summary><p lang="en">'+esc(g.word.example)+'</p></details>'+
+      '<div class="sa-runlane"><i class="sa-hitline"></i><span class="sa-run-note" lang="en"></span></div>'+
+      '<div class="sa-run-info"><span class="sa-progress"></span>'+button('start',p(g,'Start beat','開始節拍'),'sa-primary')+
+      button('beat','♫ '+p(g,'Catch lyric','接住歌詞'),'sa-primary')+button('mute','▧ '+p(g,'Mute extra','略過雜句'))+'</div>');
+    const note=q(root,'.sa-run-note'),lane=q(root,'.sa-runlane');
     function paint(){
-      note.textContent=chunks[current];note.style.top=manual?'73%':(12+phase*79)+'%';
-      q(root,'.sa-progress').textContent=(current+1)+' / '+chunks.length;
-      tap.innerHTML=manual?p(g,'I read this phrase','我唸完這一段了'):running?p(g,'Tap the beat','點拍'):p(g,'Start the beat','開始節拍');
-      mode.innerHTML=manual?p(g,'Try timed beat','切換跟拍'):p(g,'Use my own pace','用自己的速度');
-      lane.classList.toggle('selfpaced',manual);
+      note.textContent=queue[current].s;note.style.top=manual?'73%':(12+phase*79)+'%';
+      q(root,'.sa-progress').textContent=(current+1)+' / '+queue.length;
+      q(root,'[data-sa=mode]').innerHTML=manual?p(g,'Try timed beat','切換跟拍'):p(g,'Use my own pace','用自己的速度');
+      q(root,'[data-sa=start]').hidden=manual||running;
+      ['beat','mute'].forEach(act=>q(root,'[data-sa='+act+']').disabled=!manual&&!running);
+      lane.classList.toggle('selfpaced',manual);lane.classList.toggle('in-time',near);
     }
-    function advance(){current++;if(current===chunks.length){win(g,root);return;}phase=0;near=false;lane.classList.remove('in-time');paint();}
-    paint();
-    g.frame(dt=>{
+    function reset(){phase=0;near=false;paint();}
+    paint();g.frame(dt=>{
       if(!running||manual||!g.alive()||root.dataset.won||document.hidden)return;
-      phase=(phase+dt/2.85)%1;
-      const okay=phase>=.64&&phase<=.91;
-      if(okay&&!near)tone(328,.075);
-      near=okay;lane.classList.toggle('in-time',okay);note.style.top=(12+phase*79)+'%';
+      phase+=dt/pace;if(phase>=1){phase=0;pace=Math.min(4.4,pace+.22);}
+      const okay=phase>=.62&&phase<=.94;
+      if(okay&&!near)tone(328,.075);near=okay;lane.classList.toggle('in-time',okay);note.style.top=(12+phase*79)+'%';
     });
     actions(g,root,act=>{
-      if(act==='example'){running=false;phase=0;near=false;lane.classList.remove('in-time');paint();g.speak(g.word.example);return;}
-      if(act==='mode'){manual=!manual;running=false;phase=0;near=false;lane.classList.remove('in-time');paint();return;}
-      if(act!=='beat')return;
-      if(manual){advance();return;}
-      if(!running){running=true;phase=0;paint();return;}
-      if(near)advance();
-      else g.note('Tap as the phrase enters the bright band. The phrase will come around again.',
-        '片段進入亮帶時再點拍，這一段會自動再來一次。');
+      if(act==='example'){running=false;reset();g.speak(g.word.example);return;}
+      if(act==='mode'){manual=!manual;running=false;reset();return;}
+      if(act==='start'){running=true;reset();return;}
+      if(act!=='beat'&&act!=='mute')return;
+      if(!manual&&!near){pace=Math.min(4.4,pace+.25);reset();g.note('Watch for the bright band. This pass will be slower.','等亮帶發光再按，這次速度會放慢。');return;}
+      if((act==='beat')!==queue[current].keep){
+        pace=Math.min(4.4,pace+.35);reset();
+        g.note(queue[current].keep?'That lyric belongs to the song. Catch it on the next pass.':'That phrase comes from the other song. Mute it on the next pass.',
+          queue[current].keep?'這句是原歌詞。下一次接住它。':'這句屬於別首歌。下一次讓它靜音。');return;}
+      tone(act==='beat'?510:205,.1);if(++current===queue.length){win(g,root);return;}
+      pace=Math.max(2.15,pace-.17);reset();
     });
   });
 
   soundGame('sa-auction','Word Auction','單字拍賣會','🪙',
-    'Buy the definition and the example for your word. You have six coins. Wait for a lower price or pass on the wrong lots.',
-    '用六枚金幣買下目標單字的釋義和例句。你可以等降價，遇到不對的拍品就跳過。',g=>{
-    const others=rivals(g,3);
-    const lots=[{s:g.word.definition,good:true},{s:g.word.example,good:true},{s:others[0].definition},
-      {s:others[1].example},{s:others[2].definition}];
-    let market=[],index=0,price=4,coins=6,owned=[],over=false;
-    const root=board(g,'auction',focused(g)+'<div class="sa-wallet"></div><div class="sa-lot"><small></small><p lang="en"></p>'+
-      button('hear','🔊 '+p(g,'Hear lot','聽拍品'))+'</div><div class="sa-market-actions"></div><div class="sa-purchases"></div>');
-    function reset(){market=g.shuffle(lots.slice());index=0;price=4;coins=6;owned=[];over=false;draw();}
+    'Build a collection with one meaning and one example for your word. Bid before your rival buys. Passing a wrong lot earns one reservation.',
+    '收集目標詞的釋義和例句各一件。要比對手先買下；跳過不相關拍品可取得一張保留券。',g=>{
+    const others=rivals(g,3),budget=[7,6,7][g.round-1];
+    const lots=[{s:g.word.definition,kind:'meaning',floor:[1,2,3][g.round-1]},
+      {s:g.word.example,kind:'example',floor:2},
+      {s:others[0].definition,kind:'other',floor:2},{s:others[1].example,kind:'other',floor:3},
+      {s:others[2].definition,kind:'other',floor:1}];
+    let market,idx,price,cash,owned,voucher,protectedLot,over;
+    const root=board(g,'auction',focused(g)+'<div class="sa-wallet"></div><div class="sa-contract"></div>'+
+      '<div class="sa-lot"><small></small><p lang="en"></p><div class="sa-rival"></div>'+button('hear','🔊 '+p(g,'Hear lot','聽拍品'))+
+      '</div><div class="sa-market-actions"></div><div class="sa-purchases"></div>');
+    const owns=kind=>owned.some(item=>item.kind===kind);
+    function startLot(){price=market[idx].floor+3;protectedLot=false;}
+    function reset(){market=g.shuffle([...lots]);cash=budget;idx=0;owned=[];voucher=false;over=false;startLot();draw();}
     function draw(){
-      q(root,'.sa-wallet').innerHTML='<strong>🪙 '+coins+'</strong> <span>'+p(g,'Bought '+owned.length+' / 2','已買 '+owned.length+' / 2')+'</span>';
-      const lot=q(root,'.sa-lot'),bars=q(root,'.sa-market-actions');
-      lot.hidden=over;
-      if(over)bars.innerHTML=button('again',p(g,'Open another market','再開一場拍賣'),'sa-primary');
+      q(root,'.sa-wallet').innerHTML='<strong>🪙 '+cash+'</strong><span>'+p(g,'Reservation × '+Number(voucher),'保留券 × '+Number(voucher))+'</span>';
+      q(root,'.sa-contract').innerHTML=['meaning','example'].map((kind,i)=>'<span>'+(owns(kind)?'✓ ':'□ ')+p(g,i?'Example':'Meaning',i?'例句':'釋義')+'</span>').join('');
+      const lot=q(root,'.sa-lot'),bars=q(root,'.sa-market-actions');lot.hidden=over;
+      if(over)bars.innerHTML=button('again',p(g,'Open another market','重新開市'),'sa-primary');
       else {
-        q(lot,'small').innerHTML=p(g,'Lot '+(index+1)+' / '+market.length,'拍品 '+(index+1)+' / '+market.length);
-        q(lot,'p').textContent=market[index].s;
+        const item=market[idx];q(lot,'small').innerHTML=p(g,'Lot '+(idx+1)+' / '+market.length,'拍品 '+(idx+1)+' / '+market.length);
+        q(lot,'p').textContent=item.s;
+        q(lot,'.sa-rival').innerHTML=protectedLot?p(g,'Reserved for you. Safe to wait until 1 coin.','已為你保留，可安心等到 1 枚金幣。'):
+          p(g,'Rival buys at '+item.floor+' coins.','對手會在 '+item.floor+' 枚金幣時出手。');
         bars.innerHTML=button('buy','🪙 '+price+' · '+p(g,'Buy','買下'),'sa-primary')+
-          button('wait',p(g,'Wait for a discount','等降價'),'',price<=2?'disabled':'')+button('pass',p(g,'Pass','跳過'));
+          button('wait','−1 '+p(g,'Lower price','降價'),'',price<=1?'disabled':'')+
+          button('hold','🎟 '+p(g,'Reserve lot','保留拍品'),'',!voucher||protectedLot?'disabled':'')+button('pass',p(g,'Pass','跳過'));
       }
-      q(root,'.sa-purchases').innerHTML=owned.map(s=>'<span>✓ '+esc(s)+'</span>').join('');
+      q(root,'.sa-purchases').innerHTML=owned.map(it=>'<span>'+(it.kind==='other'?'◌':'✓')+' '+esc(it.s)+'</span>').join('')+
+        (owns('other')&&!over?button('sell',p(g,'Resell a spare for 1 coin','轉賣一件多餘拍品換 1 枚金幣')):'');
     }
     function next(){
-      index++;price=4;
-      if(owned.length===2){win(g,root);return;}
-      if(index===market.length||coins<2){over=true;g.note('Open a fresh market. Save enough coins for both matching lots.',
-        '再開一場拍賣，預留買下兩個正確拍品的金幣。');}
-      draw();
+      if(owns('meaning')&&owns('example')){win(g,root);return;}
+      if(++idx===market.length){over=true;draw();g.note('The market closed. Compare the rival price and keep coins for both pieces.','本場收市。下次看好對手出價，為兩件收藏留夠金幣。');return;}
+      startLot();draw();
     }
-    reset();
-    actions(g,root,act=>{
+    reset();actions(g,root,act=>{
       if(act==='again'){reset();return;}
-      if(over)return;
-      const item=market[index];
+      if(over)return;const item=market[idx];
       if(act==='hear'){g.speak(item.s);return;}
-      if(act==='wait'){price=Math.max(2,price-1);tone(350+60*price);draw();q(root,'[data-sa=buy]')?.focus({preventScroll:true});return;}
+      if(act==='sell'){owned.splice(owned.findIndex(it=>it.kind==='other'),1);cash++;draw();return;}
+      if(act==='hold'){voucher=false;protectedLot=true;draw();return;}
+      if(act==='wait'){
+        --price;
+        if(!protectedLot&&price<=item.floor){g.note('Sold to your rival for '+price+' coins. A reservation would hold it for you.',
+          '對手用 '+price+' 枚金幣買走了。使用保留券能留下拍品。');next();return;}
+        tone(340+price*44);draw();return;
+      }
       if(act==='buy'){
-        if(coins<price){g.note('That price exceeds your coins. Wait for a discount or pass.','金幣不夠。可以等降價或跳過。');return;}
-        coins-=price;
-        if(item.good){owned.push(item.s);tone(620);}
-        else g.note('That lot belongs to another word. Check the meaning before bidding.','那是另一個單字的拍品。出價前先聽聽意思。');
-      }else if(act==='pass' && item.good)g.note('That was a matching lot. It can return in the next market.',
-        '剛才那個拍品符合目標，可以再開一場拍賣找回它。');
+        if(cash<price){g.note('Your wallet is short by '+(price-cash)+' coins. Compare the rival price before waiting.',
+          '你還差 '+(price-cash)+' 枚金幣。降價前先看對手的出價。');return;}
+        cash-=price;owned.push(item);tone(item.kind==='other'?190:620);
+        if(item.kind==='other')g.note('This lot belongs to another word. You may resell it for one coin.',
+          '它屬於另一個單字。可以轉賣換回一枚金幣。');
+      }else if(act==='pass'){
+        if(item.kind==='other'){voucher=true;g.note('Good pass. You have a reservation for a future lot.','這件可以跳過。你得到一張保留券。');}
+        else g.note('That lot fit your collection. It can return when the market starts over.','那件符合你的收藏，可重新開市再買。');
+      }else return;
       next();
     });
   });
 
   soundGame('sa-switchboard','Signal Switchboard','電台轉接盤','☎️',
-    'Send the spoken word to the station with its definition. Set the two track switches, then send the signal.',
-    '把單字訊號送往符合釋義的電台。扳動兩個轉轍器，再發送訊號。',g=>{
-    const receivers=terms(g,3),target=receivers.findIndex(w=>w.word===g.word.word);
-    let one=target===0,two=false,flight=-1;
-    const root=board(g,'switchboard',focused(g)+'<canvas class="sa-circuit" width="620" height="178" role="img"></canvas>'+
-      '<div class="sa-patch-controls">'+button('one','')+button('two','')+button('send',p(g,'Send signal','傳送訊號'),'sa-primary')+'</div>'+
-      '<div class="sa-stations">'+receivers.map((w,i)=>button('station','<b>'+letters[i]+'</b><span>'+
-        p(g,w.definition,w.zh)+'</span><em aria-hidden="true">🔊</em>','sa-station','data-i="'+i+'"')).join('')+'</div>');
+    'Hear a caller and route its word to the station with the matching meaning. Watch which wire the next call arrives on.',
+    '聽來電的單字，把它接到釋義相符的電台。每通的來電線路可能不同。',g=>{
+    const stations=terms(g,3),focal=stations.indexOf(g.word),calls=[focal,...g.shuffle([0,1,2].filter(i=>i!==focal)).slice(0,g.round===1?1:2)];
+    const sources=g.shuffle([0,1,2]);let at=0,switches=[false,false,false],flight=-1;
+    const root=board(g,'switchboard','<div class="sa-row"><strong class="sa-caller"></strong>'+button('hear','☎ '+p(g,'Hear caller','聽來電'),'sa-primary')+
+      '<details class="sa-script"><summary>'+p(g,'Caller transcript','來電文字')+'</summary><span class="sa-caller-text" lang="en"></span></details></div>'+
+      '<canvas class="sa-circuit" width="620" height="178" role="img"></canvas><div class="sa-patch-controls">'+
+      [0,1,2].map(i=>button('wire','','','data-i="'+i+'"')).join('')+button('send',p(g,'Send signal','傳送訊號'),'sa-primary')+'</div>'+
+      '<div class="sa-stations">'+stations.map((w,i)=>button('station','<b>'+letters[i]+'</b><span>'+p(g,w.definition,w.zh)+'</span><em>🔊</em>',
+        'sa-station','data-i="'+i+'"')).join('')+'</div>');
     const c=q(root,'canvas'),ctx=c.getContext('2d');
-    const dest=()=>one?(two?2:1):0;
-    function rows(start){
-      const mid=one&&start<2?1-start:start;
-      return [start,start,mid,mid,two&&mid>0?3-mid:mid,two&&mid>0?3-mid:mid];
+    function rows(source){
+      let row=source;const path=[row];
+      switches.forEach((cross,i)=>{path.push(row);const low=i===1?1:0;if(cross&&(row===low||row===low+1))row=low+(row===low?1:0);path.push(row);});
+      return [...path,row];
     }
-    function draw(updateControls=true){
-      const xs=[35,145,235,338,428,567],ys=[35,89,143],paths=[];
+    const dest=()=>rows(sources[at]).at(-1);
+    function draw(controls=true){
+      const xs=[28,85,162,233,312,385,460,560],ys=[35,89,143],source=sources[at];
       if(ctx){
         ctx.clearRect(0,0,620,178);
-        for(let start=0;start<3;start++){
-          const pts=rows(start).map((v,i)=>[xs[i],ys[v]]);paths.push(pts);
-          ctx.strokeStyle=start===0?'#66edcc':'#547a82';ctx.lineWidth=start===0?6:3;
-          ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
+        for(const start of [0,1,2].filter(s=>s!==source).concat(source)){
+          const path=rows(start);ctx.strokeStyle=start===source?'#66edcc':'#547a82';ctx.lineWidth=start===source?6:3;
+          ctx.beginPath();path.forEach((v,i)=>i?ctx.lineTo(xs[i],ys[v]):ctx.moveTo(xs[i],ys[v]));ctx.stroke();
         }
-        ctx.font='bold 18px sans-serif';ctx.textBaseline='middle';ctx.fillStyle='#ffe294';ctx.fillText('●',11,ys[0]);
+        ctx.font='bold 18px sans-serif';ctx.textBaseline='middle';ctx.fillStyle='#ffe294';ctx.fillText('●',7,ys[source]);
         for(let i=0;i<3;i++){ctx.fillStyle='#c5e0db';ctx.fillText(letters[i],578,ys[i]);}
-        if(flight>=0){
-          const f=Math.min(4.999,flight*5),j=Math.floor(f),fraction=f-j,[a,b]=[paths[0][j],paths[0][j+1]];
-          ctx.fillStyle='#ffcf62';ctx.beginPath();ctx.arc(a[0]+(b[0]-a[0])*fraction,a[1]+(b[1]-a[1])*fraction,9,0,Math.PI*2);ctx.fill();
-        }
+        if(flight>=0){const path=rows(source),f=Math.min(6.999,flight*7),i=Math.floor(f),mix=f-i;
+          ctx.fillStyle='#ffcf62';ctx.beginPath();ctx.arc(xs[i]+(xs[i+1]-xs[i])*mix,ys[path[i]]+(ys[path[i+1]]-ys[path[i]])*mix,9,0,Math.PI*2);ctx.fill();}
       }
-      if(!updateControls)return;
-      c.setAttribute('aria-label','Signal route '+letters[dest()]+' / 訊號通往 '+letters[dest()]);
-      ['one','two'].forEach((id,i)=>{
-        const on=i===0?one:two,b=q(root,'[data-sa='+id+']');
-        b.innerHTML='<b>'+(i+1)+'</b> '+p(g,on?'Cross':'Straight',on?'交叉':'直走');b.setAttribute('aria-pressed',String(on));b.disabled=flight>=0;
-      });
-      q(root,'[data-sa=send]').disabled=flight>=0;
+      if(!controls)return;
+      q(root,'.sa-caller').innerHTML=p(g,'Call '+(at+1)+' / '+calls.length+' · input '+(source+1),'來電 '+(at+1)+' / '+calls.length+' · 線路 '+(source+1));
+      q(root,'.sa-caller-text').textContent=stations[calls[at]].word;
+      c.setAttribute('aria-label','Input '+(source+1)+' ends at '+letters[dest()]+' / 線路 '+(source+1)+' 通往 '+letters[dest()]);
+      root.querySelectorAll('[data-sa=wire]').forEach((b,i)=>{b.innerHTML='<b>'+(i+1)+'</b> '+p(g,switches[i]?'Cross':'Straight',switches[i]?'交叉':'直走');
+        b.setAttribute('aria-pressed',String(switches[i]));b.disabled=flight>=0;});q(root,'[data-sa=send]').disabled=flight>=0;
     }
     function arrived(){
-      flight=-1;draw();
-      if(dest()===target){win(g,root);return;}
-      g.note('Station '+letters[dest()]+' has a different meaning. Follow your signal line and try again.',
-        '電台 '+letters[dest()]+' 的意思不符合。沿著訊號線調整轉轍器再試。');
+      flight=-1;
+      if(dest()!==calls[at]){g.note('Station '+letters[dest()]+' means '+stations[dest()].word+'. Check the caller and reroute.',
+        '電台 '+letters[dest()]+' 的釋義是 '+stations[dest()].word+'。再聽來電，調整線路。');draw();return;}
+      if(++at===calls.length){win(g,root);return;}
+      g.note('Connected. A new caller is waiting on input '+(sources[at]+1)+'.','接通了。下一通來電在線路 '+(sources[at]+1)+'。');draw();g.speak(stations[calls[at]].word);
     }
-    draw();
-    g.frame(dt=>{
-      if(flight<0||!g.alive()||root.dataset.won)return;
-      flight=Math.min(1,flight+dt/0.9);draw(false);if(flight>=1)arrived();
-    });
+    draw();g.frame(dt=>{if(flight<0||!g.alive()||root.dataset.won)return;flight=Math.min(1,flight+dt/.65);draw(false);if(flight>=1)arrived();});
     actions(g,root,(act,b)=>{
-      if(act==='station'){g.speak(receivers[Number(b.dataset.i)].definition);return;}
-      if(flight>=0)return;
-      if(act==='one')one=!one;if(act==='two')two=!two;
-      if(act==='send'){
-        if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){arrived();return;}
-        flight=0;tone(460);
-      }
+      if(act==='station'){g.speak(stations[Number(b.dataset.i)].definition);return;}
+      if(act==='hear'){g.speak(stations[calls[at]].word);return;}if(flight>=0)return;
+      if(act==='wire'){const i=Number(b.dataset.i);switches[i]=!switches[i];}
+      if(act==='send'){if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){arrived();return;}flight=0;tone(460);}
       draw();
     });
   });
 
   soundGame('sa-loop','Loop Cutter','循環取樣剪輯','🎛️',
-    'Cut a two-word loop from the tape. Move its start and end to capture the two meanings in order.',
-    '從錄音帶剪出兩個連續的單字。移動起點和終點，依序對上兩個意思。',g=>{
+    'Cut two words from the tape. Then mix the two samples and drum accents to remake the producer’s four-beat loop.',
+    '從錄音帶剪出符合釋義的兩個單字，再混合兩個音軌和鼓點，重現製作人的四拍編曲。',g=>{
     const others=rivals(g,4),partner=others[0],pair=[g.word,partner],tape=others.slice(1);
     const start=g.pick([0,1,2,3]);tape.splice(start,0,...pair);
-    let left=0,right=tape.length-1,reveal=false,lit=-1;
+    let left=0,right=tape.length-1,reveal=false,lit=-1,mixing=false;
+    // Each beat can contain one voice and an independently layered kick drum.
+    const reference=[[1,0,2,0],[2,1,0,2],[0,2,1,2]][g.round-1];
+    const rhythm=[[1,0,1,0],[1,0,0,1],[1,1,0,1]][g.round-1];
+    const voice=[0,0,0,0],drum=[0,0,0,0];
     const playback=player(g);
     const root=board(g,'loop','<ol class="sa-orders">'+pair.map(w=>'<li>'+p(g,w.definition,w.zh)+'</li>').join('')+'</ol>'+
       '<div class="sa-tape"></div><div class="sa-sliders">'+['in','out'].map((name,i)=>'<label><span>'+
@@ -422,6 +468,25 @@
       q(root,'[data-bound=in]').textContent=left+1;q(root,'[data-bound=out]').textContent=right+1;
       q(root,'[data-edge=in]').value=left+1;q(root,'[data-edge=out]').value=right+1;
     }
+    function mixBoard(){
+      mixing=true;root.innerHTML='<div class="sa-rule">'+p(g,'Mix four beats. Cycle each voice between rest, A, and B. Add the kick drum on its own track.',
+        '混合四拍。每拍可切換休止、A 或 B，底鼓可以獨立疊在聲音下方。')+'</div><div class="sa-row">'+
+        pair.map((w,i)=>button('sample','🔊 '+(i?'B':'A')+' · '+esc(w.word),'','data-i="'+i+'"')).join('')+'</div>'+
+        '<div class="sa-mix-grid"></div><div class="sa-row">'+button('reference','▶ '+p(g,'Producer’s loop','製作人的編曲'))+
+        button('myloop','♬ '+p(g,'Preview mix','試聽我的混音'))+button('sheet',p(g,'Producer’s score','製作人的樂譜'))+
+        button('export',p(g,'Release mix','發布混音'),'sa-primary')+'</div><div class="sa-transcript" hidden></div>';
+      q(root,'.sa-transcript').innerHTML=reference.map((v,i)=>'<span>'+(i+1)+' · '+(v?esc(pair[v-1].word):p(g,'Rest','休止'))+
+        (rhythm[i]?' 🥁':'')+'</span>').join('　');paintMix();
+    }
+    function paintMix(){
+      q(root,'.sa-mix-grid').innerHTML=[0,1,2,3].map(i=>'<div class="sa-mix-step '+(lit===i?'lit':'')+'"><small>'+(i+1)+'</small>'+
+        button('voice',voice[i]?(voice[i]===1?'A':'B')+' · '+esc(pair[voice[i]-1].word):p(g,'Rest','休止'),'','data-i="'+i+'"')+
+        button('kick','🥁 '+(drum[i]?p(g,'On','開'):p(g,'Off','關')),'','data-i="'+i+'" aria-pressed="'+Boolean(drum[i])+'"')+'</div>').join('');
+    }
+    function playMix(voices,drums){
+      playback.play(voices.map(v=>v?pair[v-1].word:null),i=>{lit=i;if(drums[i])tone(90,.23,'triangle');paintMix();},
+        ()=>{lit=-1;paintMix();});
+    }
     paintTape();
     function play(a,b){playback.play(tape.slice(a,b+1).map(w=>w.word),i=>{lit=a+i;paintTape();},()=>{lit=-1;paintTape();});}
     g.on(root,'input',e=>{
@@ -432,13 +497,26 @@
       else{right=pos;left=Math.min(left,right);}paintTape();
     });
     actions(g,root,(act,b)=>{
+      if(mixing){
+        const i=Number(b.dataset.i);
+        if(act==='sample'){playback.stop();lit=-1;paintMix();g.speak(pair[i].word);return;}
+        if(act==='reference'||act==='myloop'){playMix(act==='reference'?reference:voice,act==='reference'?rhythm:drum);return;}
+        if(act==='sheet'){const sheet=q(root,'.sa-transcript');sheet.hidden=!sheet.hidden;b.setAttribute('aria-expanded',String(!sheet.hidden));return;}
+        if(act==='voice'||act==='kick'){playback.stop();lit=-1;if(act==='voice'){voice[i]=(voice[i]+1)%3;if(voice[i])g.speak(pair[voice[i]-1].word);}
+          else{drum[i]=1-drum[i];if(drum[i])tone(90,.23,'triangle');}paintMix();q(root,'[data-sa='+act+'][data-i="'+i+'"]').focus({preventScroll:true});return;}
+        if(act==='export'){playback.stop();lit=-1;paintMix();const i=voice.findIndex((v,j)=>v!==reference[j]),j=drum.findIndex((v,k)=>v!==rhythm[k]);
+          if(i>=0)g.note('The vocal on beat '+(i+1)+' differs. Compare that beat in the two loops.','第 '+(i+1)+' 拍人聲不同。比較兩段編曲的這一拍。');
+          else if(j>=0)g.note('The voices match. Listen for the kick drum on beat '+(j+1)+'.','人聲已對上。請聽第 '+(j+1)+' 拍有沒有底鼓。');
+          else win(g,root);
+        }return;
+      }
       if(act==='full'){play(0,tape.length-1);return;}
       if(act==='excerpt'){play(left,right);return;}
       if(act==='clip'){const i=Number(b.dataset.i);play(i,i);return;}
       if(act==='captions'){reveal=!reveal;b.setAttribute('aria-pressed',String(reveal));paintTape();return;}
       if(act==='save'){
         playback.stop();lit=-1;paintTape();
-        if(left===start && right===start+1){win(g,root);return;}
+        if(left===start && right===start+1){mixBoard();g.note('Samples locked. Rebuild the producer’s loop.','音段已鎖定。接著重現製作人的編曲。');return;}
         g.note(right-left!==1?'The loop needs exactly two clips.':'Listen again. Match the first meaning before setting the end.',
           right-left!==1?'取樣剛好要包含兩段錄音。':'再聽一次。先對上第一個意思，再設定終點。');
       }

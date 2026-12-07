@@ -39,10 +39,34 @@
     };
     render(selectedArea);
   }
+  const wordAreas=new Set(['action','puzzle','sound','table']);
+  function practiceCounts(state){
+    if(state?.practice)return state.practice;
+    const counts={};
+    for(const word of (Array.isArray(state?.deck)?state.deck:[]).slice(0,state?.index||0))counts[word]=(counts[word]||0)+1;
+    return counts;
+  }
+  function hangarCounts(){
+    const counts={};
+    for(const game of games.values())if(wordAreas.has(game.area)){
+      for(const [word,n] of Object.entries(practiceCounts(Sky.arcadeRead(game.id))))counts[word]=(counts[word]||0)+n;
+    }
+    return counts;
+  }
   function play(root,id){
     const game=games.get(id);
     let state=Sky.arcadeRead(id)||{},live=true,stopRound=()=>{};
-    const fresh=()=>({deck:shuffle(window.WORDS).slice(0,3).map(w=>w.word),index:0,clears:state.clears||0});
+    const usesWords=wordAreas.has(game.area);
+    const fresh=()=>{
+      const pool=shuffle(window.WORDS).map(w=>w.word);
+      const next={index:0,clears:state.clears||0};
+      if(usesWords){
+        const counts=hangarCounts();
+        pool.sort((a,b)=>(counts[a]||0)-(counts[b]||0));
+        next.practice=practiceCounts(state);
+      }
+      return {...next,deck:pool.slice(0,3)};
+    };
     if(!Array.isArray(state.deck)||state.deck.length!==3||!state.deck.every(v=>window.WORDS.some(w=>w.word===v))||!Number.isInteger(state.index)||state.index<0||state.index>3)state=fresh();
     const save=()=>Sky.arcadeSave(id,{...state});
     function show(){
@@ -50,9 +74,13 @@
       const over=state.index===3;
       const top='<div class="arc-top"><a class="mini" href="#hangar">'+pair('Game hangar','遊戲大廳')+'</a><span>'+pair(...areas[game.area])+'</span></div>';
       root.innerHTML='<section class="arc-room cat-'+game.area+'">'+top+'<div class="arc-gamehead"><span aria-hidden="true" class="arc-bug">'+game.icon+'</span><h1>'+pair(...game.title)+'</h1><span class="arc-round">'+(over?'✓':(state.index+1)+' / 3')+'</span></div>'+(over?
-        '<div class="arc-victory"><span aria-hidden="true">🏆</span><h2>'+pair('Three rounds cleared!','三回合通關！')+'</h2><button class="primary-action" data-replay>'+pair('Play again','再玩一次')+'</button> <a class="mini" href="#hangar">'+pair('Choose a game','選下一款遊戲')+'</a></div>':
+        '<div class="arc-victory"><span aria-hidden="true">🏆</span><h2>'+pair('Three rounds cleared!','三回合通關！')+'</h2>'+(usesWords?'<div class="arc-word-log">'+state.deck.map(w=>'<button class="mini" data-word-audio="'+w+'">🔊 '+w+'</button>').join(' ')+'</div><p>'+pair('Exam words practised in the hangar: '+Object.keys(hangarCounts()).length+' / 32','已在遊戲大廳練過的考試單字：'+Object.keys(hangarCounts()).length+' / 32')+'</p>':'')+'<button class="primary-action" data-replay>'+pair('Play again','再玩一次')+'</button> <a class="mini" href="#hangar">'+pair('Choose a game','選下一款遊戲')+'</a></div>':
         '<p class="arc-rule">'+pair(...game.help)+'</p><div class="arc-stage"></div><div class="arc-foot"><span class="arc-feedback" aria-live="polite"></span><button class="mini" data-retry>'+pair('Restart round','本回合重來')+'</button><button class="primary-action" data-next hidden></button></div>')+'</section>';
-      if(over){root.querySelector('[data-replay]').onclick=()=>{state=fresh();save();show();};return;}
+      if(over){
+        for(const button of root.querySelectorAll('[data-word-audio]'))button.onclick=()=>Radio.speak(button.dataset.wordAudio);
+        root.querySelector('[data-replay]').onclick=()=>{state=fresh();save();show();};
+        return;
+      }
       const stage=root.querySelector('.arc-stage'), note=root.querySelector('.arc-feedback'),next=root.querySelector('[data-next]'),retry=root.querySelector('[data-retry]');
       const controller=new AbortController(), frames=new Set();
       let active=true,completed=false,cleanup;
@@ -65,6 +93,10 @@
         frame:fn=>{let last=0,elapsed=0,handle;function loop(stamp){frames.delete(handle);if(!active||completed)return;const dt=document.hidden?0:Math.min(.08,last?(stamp-last)/1000:0);last=stamp;elapsed+=dt;if(!document.hidden)fn(dt,elapsed);if(active&&!completed){handle=requestAnimationFrame(loop);frames.add(handle);}}handle=requestAnimationFrame(loop);frames.add(handle);},
         win:()=>{
           if(!active||completed||!live)return;completed=true;stage.inert=true;retry.hidden=true;Radio.effect('correct');
+          if(usesWords){
+            const previous=practiceCounts(state);
+            state.practice={...previous,[word.word]:(previous[word.word]||0)+1};
+          }
           state={...state,index:state.index+1};if(state.index===3)state.clears++;
           save();note.innerHTML='✓ '+pair('Round cleared!','本回合成功！');
           next.innerHTML=state.index===3?pair('Finish','完成'):pair('Next round','下一回合');next.hidden=false;next.focus({preventScroll:true});
